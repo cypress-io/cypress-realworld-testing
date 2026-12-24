@@ -113,19 +113,10 @@ export default function MobileProgressMenu({
               <div className="">
                 <Link href="/real-world-examples">
                   <a
-                    className="block pb-4 text-base font-medium text-gray-900 hover:text-gray-700"
+                    className="text-base font-medium text-gray-900 hover:text-gray-700"
                     {...fsLabel("Learn Header - Real World Examples")}
                   >
                     Real World Examples
-                  </a>
-                </Link>
-
-                <Link href="/tutorials">
-                  <a
-                    className="text-base font-medium text-gray-900 hover:text-gray-700"
-                    {...fsLabel("Learn Header - Tutorials")}
-                  >
-                    Tutorials
                   </a>
                 </Link>
               </div>

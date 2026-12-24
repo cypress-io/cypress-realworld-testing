@@ -6,7 +6,7 @@ Contains all of the React components used in the app.
 
 ### /content
 
-Contains all of the markdown files for the course lesson pages, real world examples, and tutorials
+Contains all of the markdown files for the course lesson pages and real world examples
 
 ### /cypress
 
@@ -14,7 +14,7 @@ Contains everything necessary for our Cypress E2E tests
 
 ### /data
 
-Contains all of the data for the courses, real world examples and tutorials
+Contains all of the data for the courses and real world examples
 
 ### /docs
 
