@@ -57,6 +57,7 @@ type Props = {
   lessonPath: string
   tutorialsJson: object
   sections: string[]
+  section: string
 }
 
 export default function TutorialLessonPage({
@@ -68,6 +69,7 @@ export default function TutorialLessonPage({
   lessonPath,
   tutorialsJson,
   sections,
+  section,
 }: Props) {
   return (
     <Layout
@@ -90,6 +92,7 @@ export default function TutorialLessonPage({
         lessonPath={lessonPath}
         lessonData={lessonData}
         course="tutorials"
+        section={section}
       />
 
       <CompleteLessonBtn
@@ -145,6 +148,7 @@ export const getStaticProps = async ({ params }) => {
       lessonPath: `tutorials/${params.slug}`,
       tutorialsJson,
       sections,
+      section,
     },
   }
 }
