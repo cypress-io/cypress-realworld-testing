@@ -1,4 +1,5 @@
 import { useActor } from "@xstate/react"
+import { trackFullStoryEvent } from "../../utils/fullstory"
 
 type Props = {
   progressService: any
@@ -15,6 +16,10 @@ export default function LessonChallenge({ progressService }: Props) {
       type: "DISABLE_CHALLENGES",
       value,
     })
+    trackFullStoryEvent(
+      value ? "Challenges Disabled" : "Challenges Enabled",
+      {}
+    )
   }
 
   return (
@@ -22,6 +27,7 @@ export default function LessonChallenge({ progressService }: Props) {
       <hr />
       <div className="flex items-center justify-center py-6">
         <input
+          id="skip-challenge"
           data-test="skip-challenge-input"
           name="answer"
           type="checkbox"
@@ -29,7 +35,10 @@ export default function LessonChallenge({ progressService }: Props) {
           checked={progressService.state.context.disableChallenges}
           onChange={handleInputChange}
         />
-        <label className="ml-4 leading-6 text-gray-700">
+        <label
+          htmlFor="skip-challenge"
+          className="ml-4 leading-6 text-gray-700"
+        >
           Disable questions on upcoming lessons
         </label>
       </div>

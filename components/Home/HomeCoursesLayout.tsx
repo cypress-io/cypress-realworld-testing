@@ -2,6 +2,7 @@ import { useState } from "react"
 import { RadioGroup } from "@headlessui/react"
 import Image from "next/image"
 import dynamic from "next/dynamic"
+import { fsLabel } from "../../utils/fullstory"
 
 const HomeProgress = dynamic(() => import("./HomeProgress"), {})
 
@@ -70,7 +71,8 @@ export default function HomeCoursesLayout({
                               <Image
                                 className="h-8 w-auto sm:h-10"
                                 src={`/images/home/course-icons/${course}.svg`}
-                                alt="Cypress Logo"
+                                alt=""
+                                aria-hidden="true"
                                 height={62}
                                 width={75}
                               />
@@ -88,11 +90,15 @@ export default function HomeCoursesLayout({
                         >
                           <a
                             href={`/${content[course].slug}`}
+                            {...fsLabel("Learn Home - Course Card", {
+                              "course-slug": content[course].slug,
+                            })}
                             className="inline-flex px-4 py-2 text-base font-medium text-white"
                           >
                             <img
                               src={`/images/home/course-icons/chevron-right.svg`}
-                              alt=""
+                              alt="Right Arrow"
+                              aria-hidden="true"
                               className="hidden lg:block"
                             />
                           </a>
@@ -115,7 +121,7 @@ export default function HomeCoursesLayout({
         </div>
 
         {/* Course Progress */}
-        <main className="course-progress lg:col-span-6">
+        <div className="course-progress lg:col-span-6">
           <div className="relative overflow-hidden bg-white">
             <div className="relative lg:px-8">
               <HomeProgress
@@ -125,7 +131,7 @@ export default function HomeCoursesLayout({
               />
             </div>
           </div>
-        </main>
+        </div>
       </div>
     </div>
   )

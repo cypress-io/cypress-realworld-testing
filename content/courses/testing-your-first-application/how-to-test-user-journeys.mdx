@@ -28,7 +28,7 @@ What makes a user journey test so valuable is the fact that you are testing ever
 
 First, let's create a new test called `cypress/e2e/user-journey.cy.ts`
 
-```jsx
+```ts
 describe("User Journey", () => {
   it("a user can find a course on the home page and complete the courses lessons", () => {})
 })
@@ -36,10 +36,10 @@ describe("User Journey", () => {
 
 First, we need to visit the home page of our application.
 
-```jsx
+```ts
 describe("User Journey", () => {
   it("a user can find a course on the home page and complete the courses lessons", () => {
-    cy.visit("http://localhost:3000")
+    cy.visit("/")
   })
 })
 ```
@@ -52,10 +52,10 @@ You can click on the images to enlarge them.
 
 Next, we need to get the “Get started” button of one of our courses
 
-```jsx
+```ts
 describe("User Journey", () => {
   it("a user can find a course on the home page and complete the courses lessons", () => {
-    cy.visit("http://localhost:3000")
+    cy.visit("/")
     cy.getByData("course-0").find("a").contains('Get started').click()
   })
 })
@@ -65,10 +65,10 @@ describe("User Journey", () => {
 
 Then we will write an assertion that the “Get started” button has navigated the user to the correct course page.
 
-```jsx
+```ts
 describe("User Journey", () => {
   it("a user can find a course on the home page and complete the courses lessons", () => {
-    cy.visit("http://localhost:3000")
+    cy.visit("/")
     cy.getByData("course-0").find("a").contains('Get started').click()
     cy.location("pathname").should("equal", "/testing-your-first-application")
   })
@@ -77,10 +77,10 @@ describe("User Journey", () => {
 
 Next, we need to get the “Start Course” button and click on it.
 
-```jsx
+```ts
 describe("User Journey", () => {
   it("a user can find a course on the home page and complete the courses lessons", () => {
-    cy.visit("http://localhost:3000")
+    cy.visit("/")
     cy.getByData("course-0").find("a").contains('Get started').click()
     cy.location("pathname").should("equal", "/testing-your-first-application")
     cy.getByData("next-lesson-button").click()
@@ -92,10 +92,10 @@ describe("User Journey", () => {
 
 We will then write another assertion to verify that the “Start Course” button has navigated our user to the correct lesson page.
 
-```jsx
+```ts
 describe("User Journey", () => {
   it("a user can find a course on the home page and complete the courses lessons", () => {
-    cy.visit("http://localhost:3000")
+    cy.visit("/")
     cy.getByData("course-0").find("a").contains('Get started').click()
     cy.location("pathname").should("equal", "/testing-your-first-application")
     cy.getByData("next-lesson-button").click()
@@ -115,10 +115,10 @@ Then we need to complete the quiz at the bottom of the page.
 In this demo application, all of the answers are true.
 :::
 
-```jsx
+```ts
 describe("User Journey", () => {
   it("a user can find a course on the home page and complete the courses lessons", () => {
-    cy.visit("http://localhost:3000")
+    cy.visit("/")
     cy.getByData("course-0").find("a").contains('Get started').click()
     cy.location("pathname").should("equal", "/testing-your-first-application")
     cy.getByData("next-lesson-button").click()
@@ -135,10 +135,10 @@ describe("User Journey", () => {
 
 We then want to assert that the “Next Lesson” button has appeared on the page and then click it.
 
-```jsx
+```ts
 describe("User Journey", () => {
   it("a user can find a course on the home page and complete the courses lessons", () => {
-    cy.visit("http://localhost:3000")
+    cy.visit("/")
     cy.getByData("course-0").find("a").contains('Get started').click()
     cy.location("pathname").should("equal", "/testing-your-first-application")
     cy.getByData("next-lesson-button").click()
@@ -156,10 +156,10 @@ describe("User Journey", () => {
 
 Finally, we write our final assertion that verifies that the “Next Lesson” takes the user to the correct lesson page.
 
-```jsx
+```ts
 describe("User Journey", () => {
   it("a user can find a course on the home page and complete the courses lessons", () => {
-    cy.visit("http://localhost:3000")
+    cy.visit("/")
     cy.getByData("course-0").find("a").contains('Get started').click()
     cy.location("pathname").should("equal", "/testing-your-first-application")
     cy.getByData("next-lesson-button").click()
@@ -191,10 +191,10 @@ If you get stuck the answers are provided below.
 
 <Disclosure>
 
-```jsx
+```ts
 describe("User Journey", () => {
   it("a user can find a course on the home page and complete the courses lessons", () => {
-    cy.visit("http://localhost:3000")
+    cy.visit("/")
     cy.getByData("course-0").find("a").contains('Get started').click()
     cy.location("pathname").should("equal", "/testing-your-first-application")
     cy.getByData("next-lesson-button").click()
@@ -217,7 +217,7 @@ describe("User Journey", () => {
       "/testing-your-first-application/setting-up-data-before-each-test"
     )
     cy.getByData("challenge-answer-0").click()
-    cy.getByData("next-lesson-button").should("exist").click()
+    cy.getByData("next-lesson-button").should("exist").contains("Complete Course").click()
 
     cy.location("pathname").should("equal", "/")
   })

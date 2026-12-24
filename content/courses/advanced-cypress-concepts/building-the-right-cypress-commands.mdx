@@ -32,7 +32,7 @@ cy.getBySel("signup-confirmPassword").type("s3cret")
 
 Let's see how to create the custom command `cy.getBySel()`. You can create your own custom commands by placing them inside of **cypress/support/commands.js**.
 
-Here is what the `cy.getBysel()` looks like:
+Here is what the `cy.getBySel()` looks like:
 
 ```js
 Cypress.Commands.add("getBySel", (selector, ...args) => {
@@ -69,7 +69,7 @@ describe("POST /login", () => {
 
 ## Practice
 
-If you would like to practice how to build custom Cypress Commands, we have created a special repo which can be found [here](https://github.com/cypress-io/cypress-realworld-testing-blog). The installation instructions are located in the **README.md** file.
+If you would like to practice how to build custom Cypress Commands, we have created the [cypress-realworld-testing-blog repository](https://github.com/cypress-io/cypress-realworld-testing-blog). The installation instructions are located in the **README.md** file.
 
 The practice file you are looking for can be found in **cypress/e2e/Practice/cypress-commands.spec.js**.
 

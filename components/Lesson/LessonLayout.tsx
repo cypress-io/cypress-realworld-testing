@@ -10,6 +10,10 @@ const LessonCourseProgress = dynamic(() => import("./LessonCourseProgress"), {
   ssr: false,
 })
 
+// Lessons can have dozens of screenshots; only fetch them as they scroll near.
+// eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+const LazyImage = (props) => <img loading="lazy" decoding="async" {...props} />
+
 type Props = {
   toc: LessonTableOfContents[]
   source: MDXRemoteSerializeResult<Record<string, unknown>>
@@ -60,11 +64,14 @@ export default function LessonLayout({
           </div>
 
           {/* Main Content */}
-          <main className="lg:col-span-9 xl:col-span-8">
+          <div className="lg:col-span-9 xl:col-span-8">
             <div className="prose prose-lg prose-indigo mx-auto px-4 text-gray-500 sm:px-0">
-              <MDXRemote {...source} components={components} />
+              <MDXRemote
+                {...source}
+                components={{ img: LazyImage, ...components }}
+              />
             </div>
-          </main>
+          </div>
 
           {/* Table of Contents */}
           <aside className="hidden xl:col-span-2 xl:block">

@@ -134,6 +134,7 @@ input[type="search"]:focus {
 
 /* default for custom types */
 .admonition {
+  color: #646b78;
   background-color: rgba(118, 51, 219, 0.1);
   border-left: 8px solid #7633db;
 }
@@ -164,16 +165,16 @@ input[type="search"]:focus {
 
 .admonition-tip {
   background-color: rgba(46, 204, 113, 0.1);
-  border-left: 8px solid #2ecc71;
+  border-left: 8px solid #25a259;
 }
 
 .admonition-tip h5 {
-  color: #2ecc71;
+  color: #1d8147;
 }
 
 .admonition-tip .admonition-icon svg {
-  stroke: #2ecc71;
-  fill: #2ecc71;
+  stroke: #1d8147;
+  fill: #1d8147;
 }
 
 .admonition-warning {
@@ -221,4 +222,33 @@ input[type="search"]:focus {
 /* hides the osano widget */
 .osano-cm-widget {
   display: none;
+}
+
+/*
+  Prism (prism-tomorrow) TypeScript syntax support
+
+  Our code samples are written in TypeScript and tagged with ```ts. The
+  prism-tomorrow theme loaded in pages/_document.js predates a few of the
+  token types Prism emits for TypeScript/TSX, so type references, component
+  names, and generic call expressions render in the default foreground color
+  instead of being highlighted. These rules color those tokens to match the
+  theme's existing palette so TypeScript is styled consistently with JS.
+*/
+.token.maybe-class-name {
+  /* type/component references, e.g. NavbarProps, Link — match .class-name */
+  color: #f8c555;
+}
+
+.token.generic-function,
+.token.generic .token.function {
+  /* generic call expressions, e.g. useState<string>() — match .function */
+  color: #f08d49;
+}
+
+/* FullStory reports a click on a nested <span>, <img>, or <svg> by its own CSS
+   path instead of the labeled ancestor's data-fs-element, so clicks inside labeled
+   links and buttons land on the labeled element itself. See utils/fullstory.ts. */
+a[data-fs-element] *,
+button[data-fs-element] * {
+  pointer-events: none;
 }

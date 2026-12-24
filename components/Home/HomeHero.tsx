@@ -1,10 +1,11 @@
 import Image from "next/image"
+import { fsLabel } from "../../utils/fullstory"
 
 export default function HomeHero() {
   return (
     <>
       <div className="relative overflow-hidden">
-        <main>
+        <div>
           <div className="bg-jade-300 bg-course-hero bg-cover bg-center bg-no-repeat pt-14 md:py-28">
             <div className="mx-auto w-full lg:pl-8">
               <div className="lg:grid lg:grid-cols-2 lg:gap-8">
@@ -57,13 +58,14 @@ export default function HomeHero() {
                       <a
                         className="inline-flex items-center rounded-md bg-indigo-500 px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                         href="#courses"
+                        {...fsLabel("Learn Home - Hero - Start Learning")}
                       >
                         Start Learning
                       </a>
 
                       {/* <button
                         type="button"
-                        className="ml-2 inline-flex items-center rounded-md bg-white px-4 py-2 text-base font-medium text-indigo-500 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 md:ml-6"
+                        className="inline-flex items-center px-4 py-2 ml-2 text-base font-medium text-indigo-500 bg-white rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 md:ml-6"
                       >
                         Get Course Updates
                       </button> */}
@@ -88,7 +90,7 @@ export default function HomeHero() {
               </div>
             </div>
           </div>
-        </main>
+        </div>
       </div>
     </>
   )

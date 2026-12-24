@@ -1,5 +1,6 @@
 import Link from "next/link"
 import Image from "next/image"
+import { fsLabel } from "../../utils/fullstory"
 
 export default function HomeRealWorldExamples() {
   return (
@@ -10,13 +11,16 @@ export default function HomeRealWorldExamples() {
           <h3 className="mt-2 mb-8 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
             Real World Examples
           </h3>
-          <p className="mt-3 text-base text-gray-600 lg:w-9/12">
+          <p className="mt-3 text-base text-gray-700 lg:w-9/12">
             A payment application to demonstrate real-world usage of Cypress
             testing methods, patterns, and workflows.
           </p>
 
           <Link href="/real-world-examples">
-            <a className="mt-12 inline-block rounded-md bg-indigo-500 py-2 px-4 text-center text-base text-gray-50 lg:w-6/12">
+            <a
+              className="mt-12 inline-block rounded-md bg-indigo-500 px-4 py-2 text-center text-base text-gray-50 lg:w-6/12"
+              {...fsLabel("Learn Home - Real World Examples - See Examples")}
+            >
               See Examples
             </a>
           </Link>
