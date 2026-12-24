@@ -1,6 +1,9 @@
 # Installing Cypress and writing your first test
 
-<YouTube id="x0QuiEJUf6s" title="Testing your first application - Lesson 02 - Installing Cypress and writing your first test"/>
+<YouTube
+  id="x0QuiEJUf6s"
+  title="Testing your first application - Lesson 02 - Installing Cypress and writing your first test"
+/>
 
 ## Installing Cypress
 
@@ -247,7 +250,10 @@ Congratulations! You just wrote your first Cypress E2E test 🎉
 
 ## Aside: Command Chaining
 
-<YouTube id="WHDvViZazWI" title="Real World Testing with Cypress - Command Chaining"/>
+<YouTube
+  id="WHDvViZazWI"
+  title="Real World Testing with Cypress - Command Chaining"
+/>
 
 Let's take a closer look at this line:
 
@@ -356,7 +362,7 @@ Using dev tools to inspect one of these features reveals the following markup:
       stroke-width="2"
       stroke="currentColor"
       aria-hidden="true"
-      class="absolute w-6 h-6 text-blue-500"
+      class="absolute h-6 w-6 text-blue-500"
     >
       <path
         stroke-linecap="round"
@@ -364,9 +370,9 @@ Using dev tools to inspect one of these features reveals the following markup:
         d="M5 13l4 4L19 7"
       ></path>
     </svg>
-    <p class="text-lg font-medium leading-6 text-gray-500 ml-9">4 Courses</p>
+    <p class="ml-9 text-lg font-medium leading-6 text-gray-500">4 Courses</p>
   </dt>
-  <dd class="mt-2 text-base text-gray-500 ml-9"></dd>
+  <dd class="mt-2 ml-9 text-base text-gray-500"></dd>
 </div>
 ```
 
@@ -497,8 +503,11 @@ it.only("the features on the homepage are correct", () => {
 You can also pass a regular expression to `contains()`. To make a case-insensitive comparison, use:
 
 ```ts
-cy.get("dt").eq(0).contains(/4 courses/i)
+cy.get("dt")
+  .eq(0)
+  .contains(/4 courses/i)
 ```
+
 :::
 
 Here's our entire spec file so far:
@@ -567,7 +576,7 @@ cy.visit("http://localhost:3000")
 
 This isn't a problem with only two tests, but again, what happens when the file has dozens?
 
-We can move that duplicated `cy.visit()` into a single [beforeEach() hook](https://mochajs.org/#hooks), a function that runs before each test, which is exactly what we want.
+We can move that duplicated `cy.visit()` into a single [beforeEach() hook](https://mochajs.org/features/hooks/), a function that runs before each test, which is exactly what we want.
 
 Update your test to look like this:
 

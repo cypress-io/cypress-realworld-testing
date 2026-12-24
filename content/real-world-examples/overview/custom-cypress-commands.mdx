@@ -76,7 +76,7 @@ return cy
       win.createTransactionService.send("SET_USERS", payload);
 ```
 
-We then create the payload for our transaction. [Pick](https://lodash.com/docs/4.17.15#pick) is a method from [Lodash](https://lodash.com/).
+We then create the payload for our transaction. [Pick](https://lodash.com/docs/#pick) is a method from [Lodash](https://lodash.com/).
 
 ```js
 const createPayload = pick(
@@ -382,7 +382,7 @@ if (rememberUser) {
 }
 ```
 
-Finally, we click on the sign-in button and wait on the `@loginUser` intercept alias. We then use `log.set()` to set some of the login information in our [Cypress.log()](https://docs.cypress.io/api/cypress-api/cypress-log). We then take a final DOM snapshot and <apiLink apiName="end" displayName=".end()" /> our log.
+Finally, we click on the sign-in button and wait on the `@loginUser` intercept alias. We then use `log.set()` to set some of the login information in our [Cypress.log()](https://docs.cypress.io/api/cypress-api/cypress-log). We then take a final DOM snapshot and use `log.end()` to finish our log.
 
 ```js
 cy.getBySel("signin-submit").click()
@@ -877,7 +877,7 @@ Cypress.Commands.add("reactComponent", { prevSubject: "element" }, ($el) => {
 
 This command allows us to get access to a React component's props, in order to programmatically interact with them.
 
-For instance, in the `setTransactionAmountRange` command, we need to trigger the `onChange` event for our React component. Still, to do that, we need the actual component, not the DOM element that <apiLink apiName="get" displayName="cy.get()" /> would return us. `cy.reactComponent()` queries the previously chained element for the [React Fiber instance](https://reactjs.org/docs/faq-internals.html#what-is-react-fiber) to retrieve the props containing the `onChange` to call programmatically.
+For instance, in the `setTransactionAmountRange` command, we need to trigger the `onChange` event for our React component. Still, to do that, we need the actual component, not the DOM element that <apiLink apiName="get" displayName="cy.get()" /> would return us. `cy.reactComponent()` queries the previously chained element for the [React Fiber instance](https://legacy.reactjs.org/docs/faq-internals.html#what-is-react-fiber) to retrieve the props containing the `onChange` to call programmatically.
 
 ## cy.setTransactionAmountRange()
 

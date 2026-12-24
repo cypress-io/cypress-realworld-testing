@@ -220,7 +220,7 @@ Once we have the string located within the **data-test** attribute, we use `.spl
 // "183VHWyuQMS"
 ```
 
-Then, we use `_.find()` from [Lodash](https://lodash.com/docs/4.17.15#find) to locate the transaction from the `@mockedPublicTransactions` request. using the ID we just located from the DOM .
+Then, we use `_.find()` from [Lodash](https://lodash.com/docs/#find) to locate the transaction from the `@mockedPublicTransactions` request. using the ID we just located from the DOM .
 
 ```js
 return _.find(transactions, (transaction) => {
@@ -275,7 +275,7 @@ Here is the transaction from the fixture:
     },
 ```
 
-We then use a 3rd part library called [Dinero.js](https://dinerojs.com/) to properly format the amount.
+We then use a 3rd part library called [Dinero.js](https://www.dinerojs.com/) to properly format the amount.
 
 ```js
 const formattedAmount = Dinero({
