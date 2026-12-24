@@ -29,10 +29,9 @@ In this example, we intercept any **POST** request to `/users` and name it `sign
 
 To return a fake response, pass it to `cy.intercept()` after the method and URL. The request never reaches your server, so you decide exactly what your application gets back. This is called **stubbing** a response.
 
-A common way to do this is with a [fixture](https://on.cypress.io/network-requests#Fixtures), which is a file that holds your test data. Let's create one:
+A common way to do this is with a [fixture](https://on.cypress.io/network-requests#Fixtures), which is a file that holds your test data. Let's create one named `cypress/fixtures/public-transactions.json`:
 
 ```json
-// cypress/fixtures/public-transactions.json
 {
   "results": [{ "id": 1, "description": "Coffee with Ada" }]
 }
