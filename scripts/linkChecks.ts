@@ -42,7 +42,6 @@ const attributeValues = (html: string, tag: string, attribute: string) => {
     .map((match) => decodeEntities(match[1] ?? match[2] ?? match[3]))
 }
 
-/** The http(s) address of every `<a href>` on a page. */
 export function getPageLinks(html: string, pageUrl: string): string[] {
   const links = attributeValues(html, "a", "href").flatMap((href) => {
     try {
@@ -85,7 +84,6 @@ export function hasAnchor(html: string, hash: string): boolean {
   return [raw, decoded, `user-content-${decoded}`].some((id) => ids.has(id))
 }
 
-/** The short links listed in on.cypress.io/llms-links.txt, in lower case. */
 export function parseOnLinks(text: string): Set<string> {
   const links = Array.from(text.matchAll(/^- \[[^\]]+\]\((https?:[^)\s]+)\)/gm))
   return new Set(links.map((match) => match[1].toLowerCase()))
@@ -155,7 +153,6 @@ export async function checkLink(
   }
 }
 
-/** Runs `worker` over `items`, at most `limit` at a time, keeping their order. */
 export async function mapWithLimit<T, R>(
   items: T[],
   limit: number,

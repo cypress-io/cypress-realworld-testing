@@ -39,7 +39,6 @@ async function getOnLinks(): Promise<Set<string>> {
   }
 }
 
-// Every link in the pages that were crawled, with all the pages it appears on.
 async function getLinkParents(pages: string[]): Promise<Map<string, string[]>> {
   const parents = new Map<string, string[]>()
   const pageLinks = await mapWithLimit(pages, 10, async (page) => {
