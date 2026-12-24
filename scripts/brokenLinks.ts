@@ -22,7 +22,8 @@ async function getSitemapPages(): Promise<string[]> {
   }
   const sitemap = await response.text()
   return Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(
-    ([, loc]) => SITE_URL + new URL(loc).pathname
+    // Without SITE_URL set at build time, next-sitemap writes "undefined" as the origin.
+    ([, loc]) => SITE_URL + loc.replace(/^(undefined|https?:\/\/[^/]+)/, "")
   )
 }
 
