@@ -650,8 +650,59 @@ describe("home page", () => {
 
 Cypress will automatically prepend the `baseUrl` to the relative path, so `cy.visit("/")` is the same as visiting `http://localhost:3000/`. If we save our file and run the tests again, everything is still passing—but now our spec files no longer need to know the full address of our application. For the rest of this course, we will use relative paths together with our `baseUrl`.
 
+## Making Chrome the default browser
+
+So far, we have picked Chrome by hand every time we opened Cypress. What if we want everyone on our team to run these tests in the same browser, without having to remember to choose it?
+
+We can set that once for the whole project. While you still have `cypress.config.ts` open, add [defaultBrowser](https://docs.cypress.io/app/references/configuration#Browser) just above the `e2e` object:
+
+```ts
+// cypress.config.ts
+import { defineConfig } from "cypress"
+
+export default defineConfig({
+  defaultBrowser: "chrome",
+  e2e: {
+    baseUrl: "http://localhost:3000",
+    setupNodeEvents(on, config) {
+      // implement node event listeners here
+    },
+  },
+})
+```
+
+Save the file, close Cypress, and launch it again:
+
+```bash
+npx cypress open
+```
+
+This time, Cypress opens Chrome as soon as you click “E2E Testing.” You can still switch to another browser whenever you like.
+
+The same setting applies when you run your tests from the terminal. Make sure your dev server is still running, then try it out:
+
+```bash
+npx cypress run
+```
+
+This command runs all of your spec files from start to finish and prints the results in your terminal. Chrome runs “headless” here, which means you won't see a browser window. To confirm which browser was used, look for the “Browser” line near the top of the output.
+
+If you ever want to use a different browser for a single run, pass its name in lowercase with the [--browser](https://docs.cypress.io/app/references/launching-browsers) flag. It takes priority over `defaultBrowser`:
+
+```bash
+npx cypress run --browser firefox
+```
+
+:::info
+The browser you choose has to be installed on every machine that runs your tests, including your teammates' computers and your continuous integration (CI) server. If it isn't, Cypress will tell you that the browser “was not found on your system.”
+:::
+
+:::tip
+Chrome updates itself automatically, so its version can change from one run to the next. For more consistent results, we recommend [Chrome for Testing](https://docs.cypress.io/app/references/launching-browsers#Chrome-Browsers), a version of Chrome made for automated testing that never updates on its own. Once it's installed, set `defaultBrowser` to `"chrome-for-testing"`.
+:::
+
 ## Wrap up
 
-In this lesson you installed Cypress and configured it for E2E testing. You created a spec file, wrote your first tests, and picked up some best practices for getting elements. Along the way, you learned some Cypress best practices for getting elements, including setting a global `baseUrl` so you can visit relative paths instead of hardcoding full URLs. Finally, you learned how to refactor and clean up your tests using a beforeEach hook.
+In this lesson you installed Cypress and configured it for E2E testing. You created a spec file, wrote your first tests, and picked up some best practices for getting elements. Along the way, you learned some Cypress best practices for getting elements, including setting a global `baseUrl` so you can visit relative paths instead of hardcoding full URLs. You also made Chrome the default browser for your project, both in the Cypress App and in the terminal. Finally, you learned how to refactor and clean up your tests using a beforeEach hook.
 
 In the next lesson, you'll learn how to test forms and how to create and use custom Cypress commands.
