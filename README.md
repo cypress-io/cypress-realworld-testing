@@ -81,3 +81,42 @@ yarn cypress:run:mobile
 ```
 
 > **Note:** The end-to-end tests run against the application, so make sure the dev server (`yarn dev`) is running first.
+
+## Deploying
+
+[learn.cypress.io](https://learn.cypress.io/) is a static site hosted on [Cloudflare Pages](https://pages.cloudflare.com/). Every push to `main` deploys to production, and every other branch gets a preview deploy. The **Cloudflare Pages** check on a commit or pull request links to its build.
+
+Cloudflare builds the site with these settings:
+
+| Setting                | Value                                                             |
+| ---------------------- | ----------------------------------------------------------------- |
+| Build command          | `yarn build && yarn export`                                       |
+| Build output directory | `out`                                                             |
+| Node.js version        | From [`.nvmrc`](./.nvmrc)                                         |
+| Yarn version           | Yarn 1, from `packageManager` in [`package.json`](./package.json) |
+
+To build the same static site locally, run:
+
+```bash
+yarn build && yarn export
+```
+
+The finished site is written to `out/`.
+
+### Environment variables
+
+These are set in the Cloudflare Pages project and read at build time, so a change only takes effect on the next deploy.
+
+| Variable                             | Used for                                                        |
+| ------------------------------------ | --------------------------------------------------------------- |
+| `NEXT_PUBLIC_ALGOLIA_APP_ID`         | Site search                                                     |
+| `NEXT_PUBLIC_ALGOLIA_SEARCH_API_KEY` | Site search (the public, search-only key)                       |
+| `NEXT_PUBLIC_GOOGLE_ANALYTICS`       | Google Analytics                                                |
+| `FULLSTORY_ORG_ID`                   | FullStory (Production only, so preview deploys aren't recorded) |
+| `SITE_URL`                           | The sitemap and `robots.txt`                                    |
+
+### Redirects and headers
+
+`next export` ignores `redirects()` in [`next.config.js`](./next.config.js), so Cloudflare reads [`public/_redirects`](./public/_redirects) instead. Keep the two lists in sync: [`tests/redirects.spec.ts`](./tests/redirects.spec.ts) fails if they drift apart.
+
+Response headers, such as long-lived caching for `/_next/static/` files, live in [`public/_headers`](./public/_headers).

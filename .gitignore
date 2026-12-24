@@ -31,9 +31,6 @@ yarn-error.log*
 .env.test.local
 .env.production.local
 
-# vercel
-.vercel
-
 # Cypress
 cypress/videos
 cypress/screenshots
