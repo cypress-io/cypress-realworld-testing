@@ -1,0 +1,160 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Read by next-sitemap at build time and by cypress/e2e/robots.cy.ts at test
+  # time, so both jobs need the same value.
+  SITE_URL: https://learn.cypress.io
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CYPRESS_INSTALL_BINARY: 0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - run: yarn types
+      - run: yarn lint
+      - run: yarn test:unit
+
+  # Build the Next.js site exactly once and share the output (.next + the
+  # next-sitemap output in public) with every downstream job as an artifact.
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      containers: ${{ steps.containers.outputs.containers }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - uses: cypress-io/github-action@v7
+        with:
+          runTests: false
+          build: yarn build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: |
+            .next
+            !.next/cache
+            public
+          include-hidden-files: true
+          if-no-files-found: error
+          # Long enough to re-run failed test jobs later.
+          retention-days: 7
+      # Cypress Cloud splits the specs between containers. Without the record
+      # key (forks and Dependabot) every container would run every spec, so
+      # use one.
+      - name: Choose the number of UI test containers
+        id: containers
+        env:
+          CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}
+        run: |
+          if [[ -n "$CYPRESS_RECORD_KEY" ]]; then
+            echo 'containers=[1, 2, 3, 4, 5, 6]' >> "$GITHUB_OUTPUT"
+          else
+            echo 'containers=[1]' >> "$GITHUB_OUTPUT"
+          fi
+
+  ui-tests:
+    name: UI Tests - Chrome - ${{ matrix.viewport.group }} (${{ matrix.container }})
+    needs: build
+    runs-on: ubuntu-24.04
+    # Cypress's own image, with Chrome already installed. The full tag pins the
+    # browser versions: https://hub.docker.com/r/cypress/browsers/tags
+    # Use a Node 24 tag: images for Node 26 and up don't include Yarn. The tests
+    # themselves run on the version in .node-version, from setup-node below.
+    container:
+      image: cypress/browsers:node-24.22.1-chrome-156.0.8078.73-1-ff-159.0-edge-156.0.4314.50-1
+      # Matches the owner of the home directory GitHub Actions creates.
+      options: --user 1001
+    timeout-minutes: 30
+    strategy:
+      # Let the other containers finish their share of the specs.
+      fail-fast: false
+      matrix:
+        container: ${{ fromJSON(needs.build.outputs.containers) }}
+        viewport:
+          - group: Desktop
+            config: viewportWidth=1400,viewportHeight=1000
+          - group: Mobile
+            config: viewportWidth=375,viewportHeight=667
+    env:
+      CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}
+      # pull_request runs check out a temporary merge commit. Report the pull
+      # request's own commit so Cypress Cloud posts its status there.
+      COMMIT_INFO_BRANCH: ${{ github.head_ref || github.ref_name }}
+      COMMIT_INFO_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      COMMIT_INFO_MESSAGE: ${{ github.event.pull_request.title || github.event.head_commit.message }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+      - uses: cypress-io/github-action@v7
+        with:
+          start: yarn start
+          wait-on: http://localhost:3000
+          browser: chrome
+          config: ${{ matrix.viewport.config }}
+          record: ${{ env.CYPRESS_RECORD_KEY != '' }}
+          parallel: ${{ env.CYPRESS_RECORD_KEY != '' }}
+          group: ${{ env.CYPRESS_RECORD_KEY != '' && matrix.viewport.group || '' }}
+          # The default ID is the same on a re-run, which Cypress Cloud rejects.
+          ci-build-id: ${{ github.run_id }}-${{ github.run_attempt }}
+
+  check-links:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CYPRESS_INSTALL_BINARY: 0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+      - name: Start server
+        run: yarn start &
+      - name: Wait for server
+        run: curl -sSf --retry 60 --retry-delay 2 --retry-all-errors -o /dev/null http://localhost:3000
+      - name: Check for Broken Links
+        run: yarn check:links
+
+  # One stable name to require in the branch ruleset, however many containers
+  # the UI tests use.
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs: [unit-tests, build, ui-tests, check-links]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fail unless every job succeeded
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1
