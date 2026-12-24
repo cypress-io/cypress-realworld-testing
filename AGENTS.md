@@ -2,6 +2,18 @@
 
 learn.cypress.io: a Next.js 12 site (pages router, SSG). Before committing, run `yarn types`, `yarn lint`, and `yarn test:unit`; e2e specs in `cypress/e2e` run against `yarn build && yarn start`.
 
+## Hosting
+
+learn.cypress.io is a static export on Cloudflare Pages. The README's "Deploying" section has the build settings and environment variables.
+
+- **No server:** Cloudflare runs `yarn build && yarn export` and serves `out/`. API routes, `getServerSideProps`, ISR, middleware, and Next's image optimization don't work. `next/image` uses a passthrough loader, so only local `/images/...` sources work.
+- **Redirects and headers:** `next export` ignores `redirects()` in `next.config.js`, so every redirect also goes in `public/_redirects`. `tests/redirects.spec.ts` fails if the two lists differ. Response headers go in `public/_headers`.
+- **e2e isn't proof:** `yarn start` is a Next server, so it applies `redirects()` and serves pages differently from the static host. For routing or config changes, also run `yarn build && yarn export` and check the Cloudflare preview deploy linked from the PR's **Cloudflare Pages** check.
+- **Yarn 1:** `packageManager` pins `yarn@1.22.22`. Don't upgrade Yarn or regenerate `yarn.lock` with another package manager: Yarn 4 rewrites the v1 lockfile, which fails the Cloudflare install.
+- **Environment variables:** read at build time, from the Cloudflare Pages project's settings. A new one has to be added there under exactly the name the code reads, then deployed.
+- **Build leftovers:** `yarn build` rewrites `public/sitemap.xml` and `public/robots.txt`, adds `public/sitemap-0.xml`, and reformats `tsconfig.json`. Don't commit those changes.
+- **Search:** `components/Search.tsx` takes a `placement` (`desktop` or `mobile`) and mounts only while its header is on screen. Both headers stay in the DOM, and two mounted DocSearch instances would both open on Ctrl/⌘+K and `/`.
+
 ## FullStory
 
 learn.cypress.io records into the same FullStory org as docs.cypress.io, www.cypress.io, and Cypress Cloud. Follow their conventions (`cypress-documentation/src/utils/fullstory.ts`, `cypress.io/.agents/architecture/fullstory.md`) so one funnel works across all of them.
