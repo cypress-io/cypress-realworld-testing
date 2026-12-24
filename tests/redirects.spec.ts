@@ -20,4 +20,13 @@ describe("redirects", () => {
 
     expect(pagesRedirects).to.deep.equal(nextRedirects)
   })
+
+  it("redirects each URL with and without a trailing slash", async () => {
+    const sources = (await nextConfig.redirects()).map(({ source }) => source)
+    const withoutSlash = sources.filter((source) => !source.endsWith("/"))
+
+    expect(sources).to.have.members(
+      withoutSlash.flatMap((source) => [source, `${source}/`])
+    )
+  })
 })

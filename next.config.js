@@ -24,7 +24,7 @@ module.exports = {
     return config
   },
   async redirects() {
-    return [
+    const redirects = [
       {
         source:
           "/testing-your-first-application/todomvc-app-install-and-overview",
@@ -99,5 +99,11 @@ module.exports = {
         permanent: true,
       },
     ]
+    // Cloudflare Pages matches a redirect's source exactly, so each one also
+    // needs a trailing-slash version.
+    return redirects.flatMap((redirect) => [
+      redirect,
+      { ...redirect, source: `${redirect.source}/` },
+    ])
   },
 }

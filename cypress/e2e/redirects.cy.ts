@@ -1,5 +1,4 @@
-// The Tutorials section was retired. Its old URLs redirect to the closest
-// lessons, so bookmarks and search results still land somewhere useful.
+// Bookmarks, search results, and other sites still link to these URLs.
 const FIRST_APPLICATION = "/testing-your-first-application"
 const FIRST_TEST = `${FIRST_APPLICATION}/installing-cypress-and-writing-your-first-test`
 const CYPRESS_IN_CI = "/advanced-cypress-concepts/running-cypress-in-ci"
@@ -30,6 +29,11 @@ describe("Retired tutorial URLs", function () {
       cy.visit(source)
       cy.location("pathname").should("eq", destination)
       cy.get("h1").should("be.visible")
+    })
+
+    it(`${source}/ lands on ${destination}`, function () {
+      cy.visit(`${source}/`)
+      cy.location("pathname").should("eq", destination)
     })
   })
 })
