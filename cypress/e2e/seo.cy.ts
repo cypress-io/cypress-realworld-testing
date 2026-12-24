@@ -2,27 +2,38 @@ import coursesJson from "../../data/courses.json"
 import rweJson from "../../data/real-world-examples.json"
 
 describe("SEO titles and descriptions", function () {
-  it("renders twitter card meta tags", function () {
-    cy.visit("/")
+  it("renders canonical, Open Graph, and Twitter tags for the page", function () {
+    cy.visit("/cypress-fundamentals/command-chaining")
 
-    cy.get('head meta[name="twitter:title"]').should(
+    const { title, description } = coursesJson[
+      "cypress-fundamentals"
+    ].lessons.find(({ slug }) => slug === "command-chaining")
+    const url = "https://learn.cypress.io/cypress-fundamentals/command-chaining"
+    const image = "https://learn.cypress.io/images/social/twitter-card.jpg"
+
+    cy.get('head link[rel="canonical"]').should("have.attr", "href", url)
+    cy.get('head link[rel="alternate"][type="text/markdown"]').should(
       "have.attr",
-      "content",
-      "Real World Testing with Cypress"
+      "href",
+      `${url}.md`
     )
 
-    cy.get('head meta[name="twitter:description"]').should(
-      "have.attr",
-      "content",
-      "Real World Testing with Cypress is a four-course curriculum that teaches everything you need to know about testing modern web applications with Cypress"
-    )
-
-    cy.get('head meta[name="twitter:image"]').should(
-      "have.attr",
-      "content",
-      "https://learn.cypress.io/images/social/twitter-card.jpg"
-    )
+    const tags = {
+      'property="og:url"': url,
+      'property="og:title"': title,
+      'property="og:description"': description,
+      'property="og:image"': image,
+      'name="twitter:title"': title,
+      'name="twitter:description"': description,
+      'name="twitter:image"': image,
+    }
+    Object.entries(tags).forEach(([tag, content]) => {
+      cy.get(`head meta[${tag}]`)
+        .should("have.length", 1)
+        .and("have.attr", "content", content)
+    })
   })
+
   it("The homepage has the correct meta title and description", function () {
     cy.visit("/")
 
