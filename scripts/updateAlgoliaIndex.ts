@@ -9,6 +9,11 @@ const client = algoliasearch(
 
 const index = client.initIndex("real_world_testing")
 
-index.replaceAllObjects(searchIndex, {
-  autoGenerateObjectIDIfNotExist: true,
-})
+index
+  .replaceAllObjects(searchIndex, {
+    autoGenerateObjectIDIfNotExist: true,
+  })
+  .catch(({ name, status, message }) => {
+    console.error("Couldn't update the Algolia index:", name, status, message)
+    process.exit(1)
+  })

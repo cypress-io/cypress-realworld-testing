@@ -115,6 +115,10 @@ These are set in the Cloudflare Pages project and read at build time, so a chang
 | `FULLSTORY_ORG_ID`                   | FullStory (Production only, so preview deploys aren't recorded) |
 | `SITE_URL`                           | The sitemap and `robots.txt`                                    |
 
+### Search index
+
+The [Update Algolia index](./.github/workflows/update-algolia-index.yml) workflow rebuilds the live search index when a push to `main` changes `content/` or the indexing scripts. You can also run it by hand from the Actions tab. It reads `NEXT_PUBLIC_ALGOLIA_APP_ID` and `ALGOLIA_ADMIN_KEY` from the repository's GitHub Actions secrets.
+
 ### Redirects and headers
 
 `next export` ignores `redirects()` in [`next.config.js`](./next.config.js), so Cloudflare reads [`public/_redirects`](./public/_redirects) instead. Keep the two lists in sync: [`tests/redirects.spec.ts`](./tests/redirects.spec.ts) fails if they drift apart.
