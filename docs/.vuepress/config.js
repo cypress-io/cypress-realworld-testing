@@ -35,10 +35,6 @@ module.exports = {
         title: "Writing for People and Agents",
         path: "/agents/",
       },
-      {
-        title: "Questions to Ask AI Assistants",
-        path: "/agents/questions",
-      },
     ],
   },
   markdown: {
