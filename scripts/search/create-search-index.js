@@ -2,7 +2,7 @@ import path from "path"
 import { promises as fs } from "fs"
 import { globby } from "globby"
 import grayMatter from "gray-matter"
-import { unslugify } from "unslugify"
+import unslugify from "unslugify"
 ;(async function () {
   const publicDir = path.join(process.cwd(), "public")
   const contentDir = path.join(process.cwd(), "content/**")
