@@ -1,10 +1,15 @@
 import Link from "next/link"
 import Image from "next/image"
 import { Fragment } from "react"
+import dynamic from "next/dynamic"
 import { Popover, Transition } from "@headlessui/react"
 import MobileCourses from "./MobileCourses"
 import { XIcon } from "@heroicons/react/outline"
 import { fsLabel } from "../../utils/fullstory"
+
+const Search = dynamic(() => import("../Search"), {
+  ssr: false,
+})
 
 type Props = {
   content: object
@@ -35,8 +40,9 @@ export default function MobileProgressMenu({
               </a>
             </Link>
           </div>
-          {/* Mobile Hamburger Menu */}
-          <div className="lg:hidden">
+          {/* Search and Mobile Hamburger Menu */}
+          <div className="flex items-center gap-2 lg:hidden">
+            <Search placement="mobile" />
             <Popover.Button
               className="inline-flex items-center justify-center rounded-md bg-white p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500"
               data-test="mobile-menu-button"
