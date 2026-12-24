@@ -576,7 +576,7 @@ cy.visit("http://localhost:3000")
 
 This isn't a problem with only two tests, but again, what happens when the file has dozens?
 
-We can move that duplicated `cy.visit()` into a single [beforeEach() hook](https://mochajs.org/#hooks), a function that runs before each test, which is exactly what we want.
+We can move that duplicated `cy.visit()` into a single [beforeEach() hook](https://mochajs.org/features/hooks/), a function that runs before each test, which is exactly what we want.
 
 Update your test to look like this:
 
@@ -608,7 +608,7 @@ We removed `cy.visit()` from each test and placed it inside `beforeEach()` inste
 
 There is still one thing we can improve. Right now we are hardcoding the full URL `http://localhost:3000` inside of our `cy.visit()`. As our test suite grows, we would have to repeat this URL in every spec file, and if our application ever moved to a different address we would have to update every single one of them.
 
-Cypress lets us set a global `baseUrl` so we only have to define the address of our application in one place. Setting a `baseUrl` is also a [Cypress best practice](https://docs.cypress.io/app/core-concepts/best-practices#Setting-a-Global-baseUrl): in addition to removing the hardcoded URLs, it allows us to easily switch between environments (for example, local development vs. a deployed staging server) and it speeds up the very first command in our tests by removing an initial page reload.
+Cypress lets us set a global `baseUrl` so we only have to define the address of our application in one place. Setting a `baseUrl` is also a [Cypress best practice](https://on.cypress.io/best-practices#Setting-a-Global-baseUrl): in addition to removing the hardcoded URLs, it allows us to easily switch between environments (for example, local development vs. a deployed staging server) and it speeds up the very first command in our tests by removing an initial page reload.
 
 When we set up E2E testing in the previous lesson, Cypress created a `cypress.config.ts` file for us in the root of our project. Open it and add a `baseUrl` to the `e2e` object:
 
@@ -654,7 +654,7 @@ Cypress will automatically prepend the `baseUrl` to the relative path, so `cy.vi
 
 So far, we have picked Chrome by hand every time we opened Cypress. What if we want everyone on our team to run these tests in the same browser, without having to remember to choose it?
 
-We can set that once for the whole project. While you still have `cypress.config.ts` open, add [defaultBrowser](https://docs.cypress.io/app/references/configuration#Browser) just above the `e2e` object:
+We can set that once for the whole project. While you still have `cypress.config.ts` open, add [defaultBrowser](https://on.cypress.io/configuration#Browser) just above the `e2e` object:
 
 ```ts
 // cypress.config.ts
@@ -687,7 +687,7 @@ npx cypress run
 
 This command runs all of your spec files from start to finish and prints the results in your terminal. Chrome runs “headless” here, which means you won't see a browser window. To confirm which browser was used, look for the “Browser” line near the top of the output.
 
-If you ever want to use a different browser for a single run, pass its name in lowercase with the [--browser](https://docs.cypress.io/app/references/launching-browsers) flag. It takes priority over `defaultBrowser`:
+If you ever want to use a different browser for a single run, pass its name in lowercase with the [--browser](https://on.cypress.io/launching-browsers) flag. It takes priority over `defaultBrowser`:
 
 ```bash
 npx cypress run --browser firefox
@@ -698,7 +698,7 @@ The browser you choose has to be installed on every machine that runs your tests
 :::
 
 :::tip
-Chrome updates itself automatically, so its version can change from one run to the next. For more consistent results, we recommend [Chrome for Testing](https://docs.cypress.io/app/references/launching-browsers#Chrome-Browsers), a version of Chrome made for automated testing that never updates on its own. Once it's installed, set `defaultBrowser` to `"chrome-for-testing"`.
+Chrome updates itself automatically, so its version can change from one run to the next. For more consistent results, we recommend [Chrome for Testing](https://on.cypress.io/launching-browsers#Chrome-Browsers), a version of Chrome made for automated testing that never updates on its own. Once it's installed, set `defaultBrowser` to `"chrome-for-testing"`.
 :::
 
 ## Wrap up

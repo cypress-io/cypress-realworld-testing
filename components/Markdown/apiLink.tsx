@@ -8,7 +8,7 @@ type Props = {
 export default function apiLink({ apiName, displayName }: Props) {
   return (
     <a
-      href={`https://docs.cypress.io/api/commands/${apiName}`}
+      href={`https://on.cypress.io/${apiName}`}
       target="_blank"
       rel="noreferrer"
       {...fsLabel("Learn Content - API Docs Link", { "api-name": apiName })}

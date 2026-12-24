@@ -31,7 +31,7 @@ cy.get("username").type(users[0].username)
 cy.get("password").type(users[0].password)
 ```
 
-You could also use data from a [fixture](https://docs.cypress.io/api/commands/fixture).
+You could also use data from a [fixture](https://on.cypress.io/fixture).
 
 ```js
 cy.fixture("users.json").as("usersData")

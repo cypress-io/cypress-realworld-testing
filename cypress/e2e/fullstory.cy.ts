@@ -330,7 +330,7 @@ describe("FullStory", () => {
     cy.get('a[data-fs-element="Learn Content - API Docs Link"]')
       .first()
       .should("have.attr", "data-api-name")
-    cy.get('a[href^="https://docs.cypress.io"]:not([data-api-name])')
+    cy.get('a[href^="https://on.cypress.io"]:not([data-api-name])')
       .first()
       .should("have.attr", "data-fs-element", "Learn Content - Docs Link")
     cy.get('[data-fs-element="Learn Header - Logo"]').should("exist")

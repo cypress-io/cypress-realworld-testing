@@ -38,7 +38,7 @@ beforeEach(() => {
 
 In this example, we intercept any **GET** request to any route that matches **/transactions/public\***. We are doing this in a `beforeEach()`, which means this intercept will run before every test.
 
-Later on, in one of our tests, we use <apiLink apiName="intercept" displayName="cy.intercept()" /> to intercept and override this same **GET** and route but using a [fixture](https://docs.cypress.io/guides/guides/network-requests#Fixtures) to mock the response.
+Later on, in one of our tests, we use <apiLink apiName="intercept" displayName="cy.intercept()" /> to intercept and override this same **GET** and route but using a [fixture](https://on.cypress.io/network-requests#Fixtures) to mock the response.
 
 ```js
 cy.intercept("GET", "/transactions/public*", {
@@ -78,7 +78,7 @@ cy.intercept("POST", "/bankaccounts", (req) => {
 })
 ```
 
-In this example, we are overriding the `listBankAccount` property and setting it to be an empty array. We need to use [.continue()](https://docs.cypress.io/api/commands/intercept#Controlling-the-outbound-request-with-req-continue) to modify the response data.
+In this example, we are overriding the `listBankAccount` property and setting it to be an empty array. We need to use [.continue()](https://on.cypress.io/intercept#Controlling-the-outbound-request-with-reqcontinue) to modify the response data.
 
 ### Inspecting a Request
 
@@ -101,10 +101,10 @@ In this example, we are using intercept to inspect a GraphQL query to determine 
 
 To learn more check out these resources in our docs:
 
-- [Network Requests](https://docs.cypress.io/guides/guides/network-requests)
-- [Fixtures](https://docs.cypress.io/guides/guides/network-requests#Fixtures)
-- [Intercept API docs](https://docs.cypress.io/api/commands/intercept)
-- [Stubs, Spies & Clocks](https://docs.cypress.io/guides/guides/stubs-spies-and-clocks)
+- [Network Requests](https://on.cypress.io/network-requests)
+- [Fixtures](https://on.cypress.io/network-requests#Fixtures)
+- [Intercept API docs](https://on.cypress.io/intercept)
+- [Stubs, Spies & Clocks](https://on.cypress.io/stubs-spies-and-clocks)
 
 ## Practice
 

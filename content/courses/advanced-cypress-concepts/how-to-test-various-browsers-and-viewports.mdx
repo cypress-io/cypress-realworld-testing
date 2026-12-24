@@ -2,7 +2,7 @@
 
 ## Different Browsers
 
-Running all of your tests within [multiple browsers](https://docs.cypress.io/guides/guides/cross-browser-testing) and across various screen sizes is incredibly important. Currently, Cypress supports [Chrome-family browsers](https://docs.cypress.io/guides/guides/launching-browsers#Chrome-Browsers) (including Electron and Chromium-based Microsoft Edge), [WebKit](https://docs.cypress.io/guides/guides/launching-browsers#WebKit-Experimental) (Safari's browser engine, currently in experimental status in Cypress) and Firefox.
+Running all of your tests within [multiple browsers](https://on.cypress.io/cross-browser-testing) and across various screen sizes is incredibly important. Currently, Cypress supports [Chrome-family browsers](https://on.cypress.io/launching-browsers#Chrome-Browsers) (including Electron and Chromium-based Microsoft Edge), [WebKit](https://on.cypress.io/webkit-experiment) (Safari's browser engine, currently in experimental status in Cypress) and Firefox.
 
 You can also configure Cypress to run your tests within a specific window size with custom configurations. A great example of how to do this is in the [Real World App (RWA)](https://github.com/cypress-io/cypress-realworld-app). If you look at the [GitHub Actions workflow](https://github.com/cypress-io/cypress-realworld-app/blob/develop/.github/workflows/main.yml), we will run the tests within the RWA in Chrome Desktop, Chrome Mobile, Firefox Desktop, and Firefox Mobile.
 
@@ -24,7 +24,7 @@ You can also select which browser to run via the UI.
 
 ![Screenshot of Cypress App on a screen that says 'Choose a Browser' with buttons to select Chrome Canary, Chrome, Electron, Firefox, and Firefox Developer Edition. The Chrome v103 browser is selected with a button to 'Start E2E Testing in Chrome'](/images/advanced-cypress-concepts/how-to-test-various-browsers-and-viewports/choose-a-browser.png)
 
-You can even do this on a test by test basis by passing an [options object to your tests](https://docs.cypress.io/guides/guides/cross-browser-testing#Running-Specific-Tests-by-Browser).
+You can even do this on a test by test basis by passing an [options object to your tests](https://on.cypress.io/cross-browser-specific-tests).
 
 ```js
 // Run the test if Cypress is running
@@ -78,7 +78,7 @@ export const isMobile = () => {
 }
 ```
 
-The configuration value `mobileViewportWidthBreakpoint` is located within the `cypress.config.ts` config file. Because it is non-sensitive, public configuration, the RWA defines it under the `expose` key and reads it in tests with [Cypress.expose()](https://docs.cypress.io/api/cypress-api/expose) (Cypress 15.10.0+). Reserve the `env` key and [cy.env()](https://docs.cypress.io/api/commands/env) for secrets you want to keep out of the browser.
+The configuration value `mobileViewportWidthBreakpoint` is located within the `cypress.config.ts` config file. Because it is non-sensitive, public configuration, the RWA defines it under the `expose` key and reads it in tests with [Cypress.expose()](https://on.cypress.io/expose) (Cypress 15.10.0+). Reserve the `env` key and [cy.env()](https://on.cypress.io/env) for secrets you want to keep out of the browser.
 
 ```ts
 export default defineConfig({
@@ -122,6 +122,6 @@ This allows the same test to be used in both Desktop and Mobile orientations ins
 
 For more info, check out these articles within our docs.
 
-[Test Configuration](https://docs.cypress.io/guides/references/configuration#Test-Configuration)
+[Test Configuration](https://on.cypress.io/configuration#Test-Configuration)
 
-[Cross Browser Testing](https://docs.cypress.io/guides/guides/cross-browser-testing)
+[Cross Browser Testing](https://on.cypress.io/cross-browser-testing)
