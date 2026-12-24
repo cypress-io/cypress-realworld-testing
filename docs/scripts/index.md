@@ -6,7 +6,14 @@ Generates the search index for Algolia.
 
 ## brokenLinks.ts
 
-Checks for broken links in the real world testing app.
+Checks the links on every page of the real world testing app. Start the app with `yarn build && yarn start`, then run `yarn check:links`. It reports:
+
+- **Broken links**, which don't load.
+- **Links that redirect**, with the address to use instead. Short links listed in [on.cypress.io/llms-links.txt](https://on.cypress.io/llms-links.txt) are left out, because redirecting is their job. That file also shows where each one goes.
+- **Anchors with no matching heading**, where the page loads but the `#section` is gone.
+- **Links it couldn't check**, such as sites that block automated requests.
+
+The report is for you to act on. It doesn't fail the command. The redirect and anchor checks are in `linkChecks.ts`.
 
 ## generateContentFiles.ts
 
