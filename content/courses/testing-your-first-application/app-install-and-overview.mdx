@@ -41,9 +41,11 @@ Click the green “Code” button, then click “Download ZIP.” This downloads
 
 ## Installing Node.js
 
-Whether you cloned the repo or downloaded the zip file, you will need [Node.js](https://nodejs.org/en/) installed before you can run the application. If you don't already have it, download and install it now.
+Whether you cloned the repo or downloaded the zip file, you will need **Node.js 24** installed before you can run the application. If you don't already have it, go to the [Node.js download page](https://nodejs.org/en/download), choose a version that starts with `v24`, and install it now.
 
-Make sure you choose the **LTS** (Long Term Support) version of Node rather than the “Current” version. The course app is updated regularly to support the latest LTS versions only.
+:::caution
+The course app doesn't run on Node.js 25 or newer. The download page may suggest a newer version by default, so check that you have selected `v24` before you download.
+:::
 
 ## Installing Chrome
 
@@ -73,9 +75,7 @@ Before installing anything, let's confirm you are running the correct version of
 node -v
 ```
 
-The terminal should print the same version as the LTS version of Node.js you installed.
-
-![Screen Shot 2022-06-28 at 8.16.50 AM.png](/images/testing-your-first-application/app-install-and-overview/Screen_Shot_2022-06-28_at_8.16.50_AM.png)
+The terminal should print a version that starts with `v24`, such as `v24.24.0`. If it starts with a different number, install Node.js 24, then open a new terminal and run the command again.
 
 Now install all of the project's npm dependencies:
 
