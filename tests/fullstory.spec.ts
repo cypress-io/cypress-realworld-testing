@@ -25,9 +25,10 @@ describe("FullStory page properties", () => {
       product: "app",
       section: "home",
     })
-    expect(pageProperties("/tutorials", "/tutorials", "x").pageName).to.eq(
-      "Tutorials"
-    )
+    expect(
+      pageProperties("/real-world-examples", "/real-world-examples", "x")
+        .pageName
+    ).to.eq("Real World Examples")
   })
 
   it("prefixes templated pages and drops the title suffix", () => {
@@ -43,11 +44,11 @@ describe("FullStory page properties", () => {
     })
     expect(
       pageProperties(
-        "/tutorials/[slug]",
-        "/tutorials/foo",
+        "/real-world-examples/[slug]",
+        "/real-world-examples/foo",
         "Foo | Real World Testing with Cypress"
       ).pageName
-    ).to.eq("Tutorial: Foo")
+    ).to.eq("Real World Example: Foo")
   })
 
   it("adds the course slug to lessons", () => {

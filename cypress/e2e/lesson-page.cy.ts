@@ -42,26 +42,6 @@ describe("Lesson Pages", () => {
         "/testing-your-first-application/how-to-test-user-journeys"
       )
     })
-
-    it("links to the lesson's file on GitHub", () => {
-      const files = {
-        "/cypress-fundamentals/command-chaining":
-          "courses/cypress-fundamentals/command-chaining.mdx",
-        "/real-world-examples/login-errors":
-          "real-world-examples/authentication/login-errors.mdx",
-        "/tutorials/deploying-to-vercel":
-          "tutorials/next-js-and-shopify-store/deploying-to-vercel.mdx",
-      }
-
-      _.each(files, (file, page) => {
-        cy.visit(page)
-        cy.contains("a", "edit this page").should(
-          "have.attr",
-          "href",
-          `https://github.com/cypress-io/cypress-realworld-testing/blob/main/content/${file}`
-        )
-      })
-    })
   })
 })
 

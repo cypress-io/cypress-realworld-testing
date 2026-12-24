@@ -13,11 +13,9 @@ type Props = {
 export default function LessonTOC({ navigation, lessonPath, section }: Props) {
   const [sectionSlug, lessonSlug] = lessonPath.split("/")
 
-  // Real World Examples and tutorials keep their lessons in a folder per section
-  // that isn't in the lesson's URL. Courses do have it in the URL.
-  const contentDirectory = section
-    ? `${sectionSlug}/${section}`
-    : `courses/${sectionSlug}`
+  const isRWEExample = () => {
+    return lessonPath.includes("real-world-examples")
+  }
 
   return (
     <>
@@ -46,7 +44,11 @@ export default function LessonTOC({ navigation, lessonPath, section }: Props) {
         ))}
 
         <a
-          href={`https://github.com/cypress-io/cypress-realworld-testing/blob/main/content/${contentDirectory}/${lessonSlug}.mdx`}
+          href={`https://github.com/cypress-io/cypress-realworld-testing/blob/main/content/${
+            isRWEExample()
+              ? `real-world-examples/${section}/${lessonSlug}.mdx`
+              : `courses/${sectionSlug}/${lessonSlug}.mdx`
+          }`}
           className="flex"
         >
           <svg

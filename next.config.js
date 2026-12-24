@@ -24,7 +24,7 @@ module.exports = {
     return config
   },
   async redirects() {
-    return [
+    const redirects = [
       {
         source:
           "/testing-your-first-application/todomvc-app-install-and-overview",
@@ -61,6 +61,49 @@ module.exports = {
         destination: "/testing-your-first-application",
         permanent: true,
       },
+      {
+        source: "/tutorials",
+        destination: "/testing-your-first-application",
+        permanent: true,
+      },
+      {
+        source: "/tutorials/creating-a-shopify-partners-store",
+        destination: "/testing-your-first-application",
+        permanent: true,
+      },
+      {
+        source: "/tutorials/creating-the-next-js-app",
+        destination: "/testing-your-first-application",
+        permanent: true,
+      },
+      {
+        source: "/tutorials/writing-end-to-end-tests-with-cypress",
+        destination:
+          "/testing-your-first-application/installing-cypress-and-writing-your-first-test",
+        permanent: true,
+      },
+      {
+        source: "/tutorials/running-our-tests-with-github-actions",
+        destination: "/advanced-cypress-concepts/running-cypress-in-ci",
+        permanent: true,
+      },
+      {
+        source:
+          "/tutorials/running-our-tests-in-parallel-with-cypress-dashboard",
+        destination: "/advanced-cypress-concepts/running-cypress-in-ci",
+        permanent: true,
+      },
+      {
+        source: "/tutorials/deploying-to-vercel",
+        destination: "/testing-your-first-application",
+        permanent: true,
+      },
     ]
+    // Cloudflare Pages matches a redirect's source exactly, so each one also
+    // needs a trailing-slash version.
+    return redirects.flatMap((redirect) => [
+      redirect,
+      { ...redirect, source: `${redirect.source}/` },
+    ])
   },
 }

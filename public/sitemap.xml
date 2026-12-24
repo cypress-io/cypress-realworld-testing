@@ -2,7 +2,6 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:mobile="http://www.google.com/schemas/sitemap-mobile/1.0" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
 <url><loc>https://learn.cypress.io</loc><changefreq>daily</changefreq><priority>0.7</priority><lastmod>2022-07-12T18:00:14.584Z</lastmod></url>
 <url><loc>https://learn.cypress.io/real-world-examples</loc><changefreq>daily</changefreq><priority>0.7</priority><lastmod>2022-07-12T18:00:14.585Z</lastmod></url>
-<url><loc>https://learn.cypress.io/tutorials</loc><changefreq>daily</changefreq><priority>0.7</priority><lastmod>2022-07-12T18:00:14.585Z</lastmod></url>
 <url><loc>https://learn.cypress.io/testing-your-first-application</loc><changefreq>daily</changefreq><priority>0.7</priority><lastmod>2022-07-12T18:00:14.585Z</lastmod></url>
 <url><loc>https://learn.cypress.io/testing-foundations</loc><changefreq>daily</changefreq><priority>0.7</priority><lastmod>2022-07-12T18:00:14.585Z</lastmod></url>
 <url><loc>https://learn.cypress.io/cypress-fundamentals</loc><changefreq>daily</changefreq><priority>0.7</priority><lastmod>2022-07-12T18:00:14.585Z</lastmod></url>
@@ -64,10 +63,4 @@
 <url><loc>https://learn.cypress.io/testing-your-first-application/how-to-test-multiple-pages</loc><changefreq>daily</changefreq><priority>0.7</priority><lastmod>2022-07-12T18:00:14.586Z</lastmod></url>
 <url><loc>https://learn.cypress.io/testing-your-first-application/how-to-test-user-journeys</loc><changefreq>daily</changefreq><priority>0.7</priority><lastmod>2022-07-12T18:00:14.586Z</lastmod></url>
 <url><loc>https://learn.cypress.io/testing-your-first-application/installing-cypress-and-writing-your-first-test</loc><changefreq>daily</changefreq><priority>0.7</priority><lastmod>2022-07-12T18:00:14.586Z</lastmod></url>
-<url><loc>https://learn.cypress.io/tutorials/creating-a-shopify-partners-store</loc><changefreq>daily</changefreq><priority>0.7</priority><lastmod>2022-07-12T18:00:14.586Z</lastmod></url>
-<url><loc>https://learn.cypress.io/tutorials/creating-the-next-js-app</loc><changefreq>daily</changefreq><priority>0.7</priority><lastmod>2022-07-12T18:00:14.586Z</lastmod></url>
-<url><loc>https://learn.cypress.io/tutorials/deploying-to-vercel</loc><changefreq>daily</changefreq><priority>0.7</priority><lastmod>2022-07-12T18:00:14.586Z</lastmod></url>
-<url><loc>https://learn.cypress.io/tutorials/running-our-tests-in-parallel-with-cypress-dashboard</loc><changefreq>daily</changefreq><priority>0.7</priority><lastmod>2022-07-12T18:00:14.586Z</lastmod></url>
-<url><loc>https://learn.cypress.io/tutorials/running-our-tests-with-github-actions</loc><changefreq>daily</changefreq><priority>0.7</priority><lastmod>2022-07-12T18:00:14.586Z</lastmod></url>
-<url><loc>https://learn.cypress.io/tutorials/writing-end-to-end-tests-with-cypress</loc><changefreq>daily</changefreq><priority>0.7</priority><lastmod>2022-07-12T18:00:14.586Z</lastmod></url>
 </urlset>

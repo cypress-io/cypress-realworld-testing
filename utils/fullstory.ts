@@ -169,8 +169,6 @@ export type Section =
   | "home"
   | "course"
   | "lesson"
-  | "tutorials"
-  | "tutorial"
   | "real-world-examples"
   | "real-world-example"
   | "other"
@@ -192,8 +190,6 @@ const ROUTES: Record<string, { section: Section; label?: string }> = {
   "/": { section: "home", label: "Home" },
   "/[course]": { section: "course" },
   "/[course]/[slug]": { section: "lesson" },
-  "/tutorials": { section: "tutorials", label: "Tutorials" },
-  "/tutorials/[slug]": { section: "tutorial" },
   "/real-world-examples": {
     section: "real-world-examples",
     label: "Real World Examples",
@@ -205,8 +201,6 @@ const PREFIX: Record<Section, string> = {
   home: "",
   course: "Course",
   lesson: "Lesson",
-  tutorials: "",
-  tutorial: "Tutorial",
   "real-world-examples": "",
   "real-world-example": "Real World Example",
   other: "Other",
