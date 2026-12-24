@@ -1,9 +1,15 @@
 import Link from "next/link"
 import Image from "next/image"
 import { Fragment } from "react"
+import dynamic from "next/dynamic"
 import { Popover, Transition } from "@headlessui/react"
 import MobileCourses from "./MobileCourses"
 import { XIcon } from "@heroicons/react/outline"
+import { fsLabel } from "../../utils/fullstory"
+
+const Search = dynamic(() => import("../Search"), {
+  ssr: false,
+})
 
 type Props = {
   content: object
@@ -22,7 +28,7 @@ export default function MobileProgressMenu({
         <div className="flex items-center justify-between border-b-2 border-gray-100 py-6 md:space-x-10 lg:justify-start">
           <div className="flex justify-start lg:w-0 lg:flex-1">
             <Link href="/">
-              <a className="flex">
+              <a className="flex" {...fsLabel("Learn Header - Logo")}>
                 <span className="sr-only">Workflow</span>
                 <Image
                   className="h-8 w-auto sm:h-10"
@@ -34,8 +40,9 @@ export default function MobileProgressMenu({
               </a>
             </Link>
           </div>
-          {/* Mobile Hamburger Menu */}
-          <div className="lg:hidden">
+          {/* Search and Mobile Hamburger Menu */}
+          <div className="flex items-center gap-2 lg:hidden">
+            <Search placement="mobile" />
             <Popover.Button
               className="inline-flex items-center justify-center rounded-md bg-white p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500"
               data-test="mobile-menu-button"
@@ -111,13 +118,19 @@ export default function MobileProgressMenu({
 
               <div className="">
                 <Link href="/real-world-examples">
-                  <a className="block pb-4 text-base font-medium text-gray-900 hover:text-gray-700">
+                  <a
+                    className="block pb-4 text-base font-medium text-gray-900 hover:text-gray-700"
+                    {...fsLabel("Learn Header - Real World Examples")}
+                  >
                     Real World Examples
                   </a>
                 </Link>
 
                 <Link href="/tutorials">
-                  <a className="text-base font-medium text-gray-900 hover:text-gray-700">
+                  <a
+                    className="text-base font-medium text-gray-900 hover:text-gray-700"
+                    {...fsLabel("Learn Header - Tutorials")}
+                  >
                     Tutorials
                   </a>
                 </Link>
