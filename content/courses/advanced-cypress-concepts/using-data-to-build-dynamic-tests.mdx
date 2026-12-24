@@ -9,8 +9,8 @@ When we speak of "Data-Driven Tests," we refer to using variables, fixtures, or 
 For example, let's say you have a test which tests the login form in your app. You could hard code the data, like so:
 
 ```js
-cy.get("username").type("jdoe")
-cy.get("password").type("password123")
+cy.get('[data-test="username"]').type("jdoe")
+cy.get('[data-test="password"]').type("password123")
 ```
 
 Or you could use data from variables.
@@ -27,20 +27,99 @@ const users = [
   },
 ]
 
-cy.get("username").type(users[0].username)
-cy.get("password").type(users[0].password)
+cy.get('[data-test="username"]').type(users[0].username)
+cy.get('[data-test="password"]').type(users[0].password)
 ```
 
-You could also use data from a [fixture](https://on.cypress.io/fixture).
+You could also keep the data in a [fixture](https://on.cypress.io/fixture) file, or use an actual user from your database. Let's look at fixtures first.
+
+## Using data from a fixture
+
+Let's say you move those same users into a fixture file at `cypress/fixtures/users.json`.
+
+```json
+[
+  { "username": "John", "password": "password123" },
+  { "username": "Jane", "password": "password123" }
+]
+```
+
+There are two ways to get this data into your tests, and the one to use depends on when you need it:
+
+- **Use `cy.fixture()` inside a test** when you only need the data while that test is running, such as to fill out a form.
+- **Import the JSON file** when you need the data to generate the tests themselves.
+
+### Load the data inside a test
+
+Like other Cypress commands, <apiLink apiName="fixture" displayName="cy.fixture()" /> does not return its data right away, so you cannot assign the result to a variable. Instead, use <apiLink apiName="then" displayName=".then()" /> to work with the data once it has loaded.
 
 ```js
-cy.fixture("users.json").as("usersData")
+it("logs in with a user from a fixture", () => {
+  cy.visit("/login")
 
-cy.get("username").type(usersData[0].username)
-cy.get("password").type(usersData[0].password)
+  cy.fixture("users.json").then((users) => {
+    cy.get('[data-test="username"]').type(users[0].username)
+    cy.get('[data-test="password"]').type(users[0].password)
+  })
+})
 ```
 
-Or, you could use an actual user from your database.
+Cypress loads `users.json`, parses it, and passes the array to our callback function as `users`.
+
+If several tests need the same fixture, you can load it in a `beforeEach()` hook and give it an [alias](https://on.cypress.io/variables-and-aliases) with <apiLink apiName="as" displayName=".as()" />. An alias does not create a variable called `usersData`. Instead, Cypress makes the data available as `this.usersData`.
+
+```js
+describe("Login", () => {
+  beforeEach(() => {
+    cy.fixture("users.json").as("usersData")
+  })
+
+  it("logs in with a user from a fixture", function () {
+    cy.visit("/login")
+    cy.get('[data-test="username"]').type(this.usersData[0].username)
+    cy.get('[data-test="password"]').type(this.usersData[0].password)
+  })
+})
+```
+
+Notice that the test uses `function ()` instead of an arrow function. Cypress stores aliases on Mocha's test context, which Mocha passes to your test as `this`. Arrow functions do not get their own `this`, so inside of one, `this.usersData` throws an error.
+
+:::tip
+
+If you prefer arrow functions, you can skip `this` and read the alias with `cy.get("@usersData").then((users) => { ... })`.
+
+:::
+
+### Import the data to generate tests
+
+So far, our data has only changed what happens inside of a test. We can also use it to create the tests. Since [Cypress is just JavaScript](/cypress-fundamentals/cypress-is-just-javascript), we can import the JSON file and loop over it, creating one `it()` for each user.
+
+```js
+// cypress/e2e/login.cy.js
+import users from "../fixtures/users.json"
+
+describe("Login", () => {
+  users.forEach((user) => {
+    it(`logs in as ${user.username}`, () => {
+      cy.visit("/login")
+      cy.get('[data-test="username"]').type(user.username)
+      cy.get('[data-test="password"]').type(user.password)
+      cy.get('[data-test="login-submit"]').click()
+      cy.get('[data-test="greeting"]').should("contain", user.username)
+    })
+  })
+})
+```
+
+This gives us two separate tests, "logs in as John" and "logs in as Jane." Each one passes or fails on its own, and its title tells you which user it was for. To cover another user, all you have to do is add a row to `users.json`.
+
+Why not use `cy.fixture()` here? Cypress needs to know about all of your tests before it runs the first one. The import is ready as soon as the spec file loads, but `cy.fixture()` can only run inside of a test or hook, and by then it is too late to add more tests.
+
+:::info
+
+Watch out for calling `it()` inside of a `cy.fixture()` callback. Those tests never run, but the test around them still passes, so it is easy to miss.
+
+:::
 
 ## Using data from remote systems (API, database, etc.) to drive seed data and tests
 
@@ -59,8 +138,8 @@ describe("Notifications", () => {
   })
 
   it("allows users to login", () => {
-    cy.get("username").type(ctx.userA.userName)
-    cy.get("password").type(ctx.userA.password)
+    cy.get('[data-test="username"]').type(ctx.userA.username)
+    cy.get('[data-test="password"]').type(ctx.userA.password)
   })
 })
 ```
