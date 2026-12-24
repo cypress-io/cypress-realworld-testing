@@ -348,7 +348,7 @@ export default function Header({ content, courses, progressService }: Props) {
                   </Link>
                 </Popover.Group>
                 <div className="flex items-center md:ml-12">
-                  <Search />
+                  <Search placement="desktop" />
                 </div>
               </div>
             </div>

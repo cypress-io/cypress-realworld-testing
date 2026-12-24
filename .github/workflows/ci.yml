@@ -44,7 +44,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
-      # Also fills the yarn and Cypress binary caches for the UI test jobs.
       - uses: cypress-io/github-action@v7
         with:
           runTests: false
@@ -78,6 +77,14 @@ jobs:
     name: UI Tests - Chrome - ${{ matrix.viewport.group }} (${{ matrix.container }})
     needs: build
     runs-on: ubuntu-24.04
+    # Cypress's own image, with Chrome already installed. The full tag pins the
+    # browser versions: https://hub.docker.com/r/cypress/browsers/tags
+    # The image's own Node isn't used. setup-node below puts the version in
+    # .node-version first, which matters because Next 12 crashes on Node 26.
+    container:
+      image: cypress/browsers:node-26.15.1-chrome-159.0.8154.112-1-ff-162.0.2-edge-159.0.4402.72-1
+      # Matches the owner of the home directory GitHub Actions creates.
+      options: --user 1001
     timeout-minutes: 30
     strategy:
       # Let the other containers finish their share of the specs.
@@ -101,6 +108,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
+      # cypress/browsers images for Node 26 and up don't include Yarn.
+      - run: npm install --global yarn@1.22.22
       - uses: actions/download-artifact@v8
         with:
           name: site
