@@ -45,7 +45,7 @@ Cypress.Commands.add("createTransaction", (payload) => {
 })
 ```
 
-First, we use [Cypress.log()](https://docs.cypress.io/api/cypress-api/cypress-log) to log out some custom information to the Cypress Command Log.
+First, we use [Cypress.log()](https://on.cypress.io/cypress-log) to log out some custom information to the Cypress Command Log.
 
 ```js
 const log = Cypress.log({
@@ -154,7 +154,7 @@ const params = {
 }
 ```
 
-Next, we are creating a custom log with [Cypress.log()](https://docs.cypress.io/api/cypress-api/cypress-log).
+Next, we are creating a custom log with [Cypress.log()](https://on.cypress.io/cypress-log).
 
 ```js
 const log = Cypress.log({
@@ -208,7 +208,7 @@ on("task", {
 })
 ```
 
-You may be wondering why we have created this as a [task](https://docs.cypress.io/api/commands/task) instead of a Custom Cypress Command. The reason is that Cypress [tasks](https://docs.cypress.io/api/commands/task) run in Node, while Cypress Custom Commands run in the browser.
+You may be wondering why we have created this as a [task](https://on.cypress.io/task) instead of a Custom Cypress Command. The reason is that Cypress [tasks](https://on.cypress.io/task) run in Node, while Cypress Custom Commands run in the browser.
 
 ---
 
@@ -329,7 +329,7 @@ Cypress.Commands.add(
 )
 ```
 
-First, we create a constant called `signinPath` with the path for our sign-in page and use [Cypress.log()](https://docs.cypress.io/api/cypress-api/cypress-log) to log some additional information to the Cypress Command Log.
+First, we create a constant called `signinPath` with the path for our sign-in page and use [Cypress.log()](https://on.cypress.io/cypress-log) to log some additional information to the Cypress Command Log.
 
 ```js
 const signinPath = "/signin"
@@ -361,7 +361,7 @@ cy.location("pathname", { log: false }).then((currentPath) => {
 })
 ```
 
-We then take a DOM snapshot using [Cypress.log()](https://docs.cypress.io/api/cypress-api/cypress-log), which we declared above.
+We then take a DOM snapshot using [Cypress.log()](https://on.cypress.io/cypress-log), which we declared above.
 
 ```js
 log.snapshot("before")
@@ -382,7 +382,7 @@ if (rememberUser) {
 }
 ```
 
-Finally, we click on the sign-in button and wait on the `@loginUser` intercept alias. We then use `log.set()` to set some of the login information in our [Cypress.log()](https://docs.cypress.io/api/cypress-api/cypress-log). We then take a final DOM snapshot and use `log.end()` to finish our log.
+Finally, we click on the sign-in button and wait on the `@loginUser` intercept alias. We then use `log.set()` to set some of the login information in our [Cypress.log()](https://on.cypress.io/cypress-log). We then take a final DOM snapshot and use `log.end()` to finish our log.
 
 ```js
 cy.getBySel("signin-submit").click()
@@ -433,8 +433,8 @@ This command logs in a user via one of our API endpoints. It takes the `username
 
 Note how we handle our two kinds of configuration values differently (Cypress 15.10.0+):
 
-- `apiUrl` is non-sensitive, public configuration, so it lives under the `expose` key in `cypress.config.ts` and is read synchronously with [Cypress.expose()](https://docs.cypress.io/api/cypress-api/expose).
-- `defaultPassword` is a secret, so it lives under the `env` key and is read with [cy.env()](https://docs.cypress.io/api/commands/env), which resolves only the values you ask for and keeps them out of the browser. Because `cy.env()` is asynchronous, we fall back to it inside a `.then()` only when a `password` argument was not provided.
+- `apiUrl` is non-sensitive, public configuration, so it lives under the `expose` key in `cypress.config.ts` and is read synchronously with [Cypress.expose()](https://on.cypress.io/expose).
+- `defaultPassword` is a secret, so it lives under the `env` key and is read with [cy.env()](https://on.cypress.io/env), which resolves only the values you ask for and keeps them out of the browser. Because `cy.env()` is asynchronous, we fall back to it inside a `.then()` only when a `password` argument was not provided.
 
 ---
 
@@ -496,7 +496,7 @@ Cypress.Commands.add("loginByXstate", (username, password) => {
 
 A lot is going on in this custom command, but we will break it down step by step.
 
-First, the command accepts a `username` and an optional `password`. When no `password` is passed, we fall back to a seeded default. Because `defaultPassword` is a secret, it lives under the `env` key in `cypress.config.ts` and is read with [cy.env()](https://docs.cypress.io/api/commands/env) (Cypress 15.10.0+), which keeps it out of the browser and resolves only the values you request. Since `cy.env()` is asynchronous, we resolve the password inside a `.then()` and then continue logging in via the `doLogin` helper.
+First, the command accepts a `username` and an optional `password`. When no `password` is passed, we fall back to a seeded default. Because `defaultPassword` is a secret, it lives under the `env` key in `cypress.config.ts` and is read with [cy.env()](https://on.cypress.io/env) (Cypress 15.10.0+), which keeps it out of the browser and resolves only the values you request. Since `cy.env()` is asynchronous, we resolve the password inside a `.then()` and then continue logging in via the `doLogin` helper.
 
 This environment variable can be found in `cypress.config.ts` under the `env` key.
 
@@ -512,7 +512,7 @@ On the right hand side we are reading our environment variable from the `.env` f
 SEED_DEFAULT_USER_PASSWORD = s3cret
 ```
 
-Next, we are creating some custom logging with [Cypress.log()](https://docs.cypress.io/api/cypress-api/cypress-log).
+Next, we are creating some custom logging with [Cypress.log()](https://on.cypress.io/cypress-log).
 
 ```js
 const log = Cypress.log({
@@ -548,7 +548,7 @@ cy.window({ log: false }).then((win) =>
 )
 ```
 
-We are then using <apiLink apiName="wait" displayName="cy.wait()" /> on the `@loginUser` intercept alias and set some of the login data in our [Cypress.log()](https://docs.cypress.io/api/cypress-api/cypress-log) declared above.
+We are then using <apiLink apiName="wait" displayName="cy.wait()" /> on the `@loginUser` intercept alias and set some of the login data in our [Cypress.log()](https://on.cypress.io/cypress-log) declared above.
 
 ```js
 cy.wait("@loginUser").then((loginUser) => {
@@ -613,7 +613,7 @@ Cypress.Commands.add("logoutByXstate", () => {
 })
 ```
 
-First, we are using [Cypress.log()](https://docs.cypress.io/api/cypress-api/cypress-log) to log some custom information to the Cypress Command Log.
+First, we are using [Cypress.log()](https://on.cypress.io/cypress-log) to log some custom information to the Cypress Command Log.
 
 ```js
 const log = Cypress.log({
@@ -774,7 +774,7 @@ Cypress.Commands.add("pickDateRange", (startDate, endDate) => {
 })
 ```
 
-First, we are using [Cypress.log()](https://docs.cypress.io/api/cypress-api/cypress-log) to output some custom information to the Cypress Command Log.
+First, we are using [Cypress.log()](https://on.cypress.io/cypress-log) to output some custom information to the Cypress Command Log.
 
 ```js
 const log = Cypress.log({
@@ -997,7 +997,7 @@ Cypress.Commands.add("visualSnapshot", (maybeName) => {
 
 ![](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_9.43.27_AM.png)
 
-The Cypress [Real World App (RWA)](https://github.com/cypress-io/cypress-realworld-app) uses the `cy.percySnapshot()` command provided by the Cypress Percy plugin to take visual snapshots throughout the user journey end-to-end tests. You can learn more about using Percy with Cypress [here](https://docs.cypress.io/app/tooling/visual-testing#Percy).
+The Cypress [Real World App (RWA)](https://github.com/cypress-io/cypress-realworld-app) uses the `cy.percySnapshot()` command provided by the Cypress Percy plugin to take visual snapshots throughout the user journey end-to-end tests. You can learn more about using Percy with Cypress [here](https://on.cypress.io/visual-testing#Percy).
 
 First, we create a variable called `snapshotTitle` that creates a title for our visual snapshot.
 
@@ -1059,7 +1059,7 @@ export const isMobile = () => {
 
 This function is a utility function used throughout our Cypress tests to determine if the viewport is a mobile device or not.
 
-Both of these values can be found inside the `cypress.config.ts` file in the root of the repo. `mobileViewportWidthBreakpoint` is non-sensitive, public configuration, so it lives under the `expose` key and is read in tests with [Cypress.expose()](https://docs.cypress.io/api/cypress-api/expose) (Cypress 15.10.0+).
+Both of these values can be found inside the `cypress.config.ts` file in the root of the repo. `mobileViewportWidthBreakpoint` is non-sensitive, public configuration, so it lives under the `expose` key and is read in tests with [Cypress.expose()](https://on.cypress.io/expose) (Cypress 15.10.0+).
 
 ```ts
 export default defineConfig({

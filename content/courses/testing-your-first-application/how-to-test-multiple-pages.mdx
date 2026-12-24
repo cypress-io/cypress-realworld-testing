@@ -128,7 +128,7 @@ Now, we need to get the “Get started” button, however, there is a slight pro
 <div data-test="course-0"></div>
 ```
 
-We are now going to learn a new Cypress command that allows us to narrow down the scope in which Cypress looks for an element. We can tell Cypress to [find](https://docs.cypress.io/api/commands/find) elements that are nested anywhere within this element, ie: the element's descendants.
+We are now going to learn a new Cypress command that allows us to narrow down the scope in which Cypress looks for an element. We can tell Cypress to [find](https://on.cypress.io/find) elements that are nested anywhere within this element, ie: the element's descendants.
 
 ```ts
 context("Courses section", () => {
@@ -140,9 +140,9 @@ context("Courses section", () => {
 
 ![Screen Shot 2022-07-12 at 8.57.15 AM.png](/images/testing-your-first-application/how-to-test-multiple-pages/Screen_Shot_2022-07-12_at_8.57.15_AM.png)
 
-If we run our test, you will see that Cypress has found four `<a>` tags within the `<div data-test="course-0">` element. In a previous test, we used [eq](https://docs.cypress.io/api/commands/eq) to select a specific element from the returned array. However, using the `eq` method here would lead to a brittle test if a lesson is added or removed from the course.
+If we run our test, you will see that Cypress has found four `<a>` tags within the `<div data-test="course-0">` element. In a previous test, we used [eq](https://on.cypress.io/eq) to select a specific element from the returned array. However, using the `eq` method here would lead to a brittle test if a lesson is added or removed from the course.
 
-Instead, we can use the [contains](https://docs.cypress.io/api/commands/contains) method that we also used previously. We can look for the text 'Get started', which will select the `<a>` tag we want:
+Instead, we can use the [contains](https://on.cypress.io/contains) method that we also used previously. We can look for the text 'Get started', which will select the `<a>` tag we want:
 
 ```ts
 context("Courses section", () => {
@@ -163,7 +163,7 @@ context("Courses section", () => {
 ```
 
 :::tip
-Remember to follow the [best practices](https://docs.cypress.io/app/core-concepts/best-practices#Selecting-Elements) for selecting elements when possible. Sometimes it's not possible (like above), so use a method that won't be brittle if the markup or data in the HTML changes.
+Remember to follow the [best practices](https://on.cypress.io/selecting-elements) for selecting elements when possible. Sometimes it's not possible (like above), so use a method that won't be brittle if the markup or data in the HTML changes.
 :::
 
 ![Screen Shot 2022-07-12 at 9.01.18 AM.png](/images/testing-your-first-application/how-to-test-multiple-pages/Screen_Shot_2022-07-12_at_9.01.18_AM.png)
@@ -183,7 +183,7 @@ context("Courses section", () => {
 })
 ```
 
-We are using the [location](https://docs.cypress.io/api/commands/location) API to get the “pathname” which is the URL of our application. Then we write our assertion to make sure that it equals the correct URL or path.
+We are using the [location](https://on.cypress.io/location) API to get the “pathname” which is the URL of our application. Then we write our assertion to make sure that it equals the correct URL or path.
 
 ![Screen Shot 2022-07-12 at 9.10.40 AM.png](/images/testing-your-first-application/how-to-test-multiple-pages/Screen_Shot_2022-07-12_at_9.10.40_AM.png)
 
@@ -278,4 +278,4 @@ describe("Home page", () => {
 
 ## Wrap Up
 
-In this lesson, you learned how to write tests for multiple pages. You learned how to narrow down the scope in which Cypress looks for elements using the [find](https://docs.cypress.io/api/commands/find) command. You also learned how to write assertions against URLs using the [location](https://docs.cypress.io/api/commands/location) command.
+In this lesson, you learned how to write tests for multiple pages. You learned how to narrow down the scope in which Cypress looks for elements using the [find](https://on.cypress.io/find) command. You also learned how to write assertions against URLs using the [location](https://on.cypress.io/location) command.

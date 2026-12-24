@@ -4,7 +4,7 @@
 
 Now that our store is up and running, we are going to install Cypress so that we can write end-to-end tests to test our Next.js front-end.
 
-You can find our more about Cypress and how to install it on our [docs site](https://docs.cypress.io/app/get-started/install-cypress).
+You can find our more about Cypress and how to install it on our [docs site](https://on.cypress.io/install-cypress).
 
 `cd` into the `site/` directory and then install Cypress.
 
@@ -208,13 +208,13 @@ Click on the `home.spec.js` file to launch Cypress and run our test.
 
 So far so good.
 
-We currently have three products and so when we use `cy.get('[data-test="product-tag"]')` Cypress will return all of our products. We only want the first one, so we can use the [cy.eq()](https://docs.cypress.io/api/commands/eq) to grab it.
+We currently have three products and so when we use `cy.get('[data-test="product-tag"]')` Cypress will return all of our products. We only want the first one, so we can use the [cy.eq()](https://on.cypress.io/eq) to grab it.
 
 ```jsx
 cy.get('[data-test="product-tag"]').eq(0)
 ```
 
-Then, we will want to get the product name and product price to confirm they are displaying correctly [within](https://docs.cypress.io/api/commands/within) this element, like so:
+Then, we will want to get the product name and product price to confirm they are displaying correctly [within](https://on.cypress.io/within) this element, like so:
 
 ```jsx
 describe("Home Page", () => {
