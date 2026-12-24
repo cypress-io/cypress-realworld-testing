@@ -10,6 +10,34 @@ learn.cypress.io: a Next.js 12 site (pages router, SSG). Before committing, run 
 - Leave out benchmark numbers. Put them, and any history, in the commit message or pull request.
 - These rules don't apply to code examples in documentation, which are written for the reader.
 
+## Lessons
+
+- **Where things live:** course lessons are `content/courses/<course>/<slug>.mdx`, listed in order in `data/courses.json`. Real World Examples are `content/real-world-examples/<section>/<slug>.mdx`, listed in `data/real-world-examples.json`. Every `.mdx` file needs an entry (`title`, `slug`, `description`) or the build fails. Leave the other entries alone: several people edit these files.
+- **Page layout:** no frontmatter. Start with `# Title`; the `##` headings become the table of contents.
+- **Lesson parts:**
+  - `<apiLink apiName="get" displayName="cy.get()" />` links to `on.cypress.io/<apiName>`. Use on.cypress.io links for other docs pages too.
+  - `<YouTube id="..." title="..." />` and `<Disclosure text="...">` (`text` defaults to "Practice Answer") work in courses only. Real World Examples pages don't register them, so the video or the toggle silently goes missing.
+  - `:::tip` and `:::info`, closed with `:::`.
+  - Images go in `public/images/<course>/<slug>/`, referenced as `/images/...`, with alt text that says what the screenshot shows.
+- **Quizzes:** give every new course lesson one entry in `challenges`: `challengeType: "multiple-choice"`, `question`, `answers`, and `correctAnswerIndex` (counts from 0). `machines/progressMachine.ts` accepts no other type: the quiz still shows, but the right answer never completes the lesson. Only the first challenge is used, and Real World Examples don't show quizzes.
+- **Never rename a slug or move a lesson to another course.** Learners' progress is saved in their browser as `<course>/<slug>` (`real-world-examples/<slug>` for examples), so they'd lose it. Example slugs must also be unique across sections.
+- **Sources of truth, in order:** what happens when you run it on the latest Cypress (compare `npx cypress --version` with `npm view cypress version`), then the docs (`cypress-io/cypress-documentation`, indexed at https://docs.cypress.io/llms.txt), then the `cypress-io/cypress` source. Run every code sample you add or change. If the sources disagree, say so.
+- **Voice:** friendly and plain. Talk to the reader as "you", and use "we" when working through something together. Open with why the topic matters, introduce each code sample with a sentence, then explain what it did. Link to related lessons and the docs instead of repeating them. For example:
+  - "You do **not** need any prior experience with Cypress. We will teach you everything you need to know."
+  - "Let's take a look at an example of what this looks like in practice."
+
+## Verify with Cypress
+
+Check your work in a live Cypress session with `npx cypress tap`. Prefer `--json`.
+
+1. Run `yarn build`, then `yarn start` in the background, and wait for http://localhost:3000 (the `baseUrl`) to respond. `yarn start` serves the last build, so stop it, rebuild, and restart it after every change to the site or a lesson.
+2. Run `npx cypress tap status --json`. If it says `not connected`, start a session in the background: `nohup npx cypress open --headless --e2e --browser chrome > /tmp/cypress-open.log 2>&1 &`. Poll `status` until `browserAttached` is `true`, and stop if `status` is `error`. If the error is that Chrome wasn't found, kill that `pid` and start again with the path to a Chromium-based browser (`--browser /opt/pw-browsers/chromium` in Claude Code on the web).
+3. Run the spec that covers your change: `npx cypress tap run cypress/e2e/lesson-page.cy.ts --wait --json`. It blocks until the spec finishes. `npx cypress tap specs` lists the others.
+4. Trust only `"status": "passed"` with `results.passed` above 0. If it exits 1 without a result, report the reason it printed instead of retrying.
+5. If it failed, run `npx cypress tap reporter` for the test ids, then `npx cypress tap reporter --test-id <id>` for the Command Log and error. To see the page at one command, run `npx cypress tap pin --test-id <id> --command-id <id>`, read it with `dom`, `aria`, or `inspect --selector <css>`, then run `npx cypress tap pin --clear`. Fix it and go back to step 3.
+6. No spec opens a new lesson: `all-pages.cy.ts` reads the live site's sitemap. Check yours with a temporary spec in `cypress/e2e` that visits it and asserts on the heading and quiz, then delete the spec.
+7. When you're done, kill the session's `pid` and the server, but only if you started them, and undo the build leftovers listed under Hosting. Delete `tsconfig.tsbuildinfo` too: `yarn types` creates it if it runs after a build.
+
 ## Hosting
 
 learn.cypress.io is a static export on Cloudflare Pages. The README's "Deploying" section has the build settings and environment variables.
