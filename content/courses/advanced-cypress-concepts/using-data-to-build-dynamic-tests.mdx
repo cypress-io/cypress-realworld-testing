@@ -6,11 +6,11 @@ In the lesson [Database Initialization & Seeding](/advanced-cypress-concepts/dat
 
 When we speak of "Data-Driven Tests," we refer to using variables, fixtures, or data from a database to construct all aspects of a dynamic test (UI interactions, expectations, and the test itself).
 
-For example, let's say you have a test which tests the login form in your app. You could hard code the data, like so:
+For example, let's say you have a test which tests the newsletter signup form in your app. You could hard code the data, like so:
 
 ```js
-cy.get('[data-test="username"]').type("jdoe")
-cy.get('[data-test="password"]').type("password123")
+cy.get('[data-test="first-name"]').type("Ada")
+cy.get('[data-test="email"]').type("ada@example.com")
 ```
 
 Or you could use data from variables.
@@ -18,17 +18,17 @@ Or you could use data from variables.
 ```js
 const users = [
   {
-    username: "John",
-    password: "password123",
+    firstName: "John",
+    email: "john@example.com",
   },
   {
-    username: "Jane",
-    password: "password123",
+    firstName: "Jane",
+    email: "jane@example.com",
   },
 ]
 
-cy.get('[data-test="username"]').type(users[0].username)
-cy.get('[data-test="password"]').type(users[0].password)
+cy.get('[data-test="first-name"]').type(users[0].firstName)
+cy.get('[data-test="email"]').type(users[0].email)
 ```
 
 You could also keep the data in a [fixture](https://on.cypress.io/fixture) file, or use an actual user from your database. Let's look at fixtures first.
@@ -39,8 +39,8 @@ Let's say you move those same users into a fixture file at `cypress/fixtures/use
 
 ```json
 [
-  { "username": "John", "password": "password123" },
-  { "username": "Jane", "password": "password123" }
+  { "firstName": "John", "email": "john@example.com" },
+  { "firstName": "Jane", "email": "jane@example.com" }
 ]
 ```
 
@@ -54,12 +54,12 @@ There are two ways to get this data into your tests, and the one to use depends 
 Like other Cypress commands, <apiLink apiName="fixture" displayName="cy.fixture()" /> does not return its data right away, so you cannot assign the result to a variable. Instead, use <apiLink apiName="then" displayName=".then()" /> to work with the data once it has loaded.
 
 ```js
-it("logs in with a user from a fixture", () => {
-  cy.visit("/login")
+it("fills out the form with a user from a fixture", () => {
+  cy.visit("/newsletter")
 
   cy.fixture("users.json").then((users) => {
-    cy.get('[data-test="username"]').type(users[0].username)
-    cy.get('[data-test="password"]').type(users[0].password)
+    cy.get('[data-test="first-name"]').type(users[0].firstName)
+    cy.get('[data-test="email"]').type(users[0].email)
   })
 })
 ```
@@ -69,15 +69,15 @@ Cypress loads `users.json`, parses it, and passes the array to our callback func
 If several tests need the same fixture, you can load it in a `beforeEach()` hook and give it an [alias](https://on.cypress.io/variables-and-aliases) with <apiLink apiName="as" displayName=".as()" />. An alias does not create a variable called `usersData`. Instead, Cypress makes the data available as `this.usersData`.
 
 ```js
-describe("Login", () => {
+describe("Newsletter signup", () => {
   beforeEach(() => {
     cy.fixture("users.json").as("usersData")
   })
 
-  it("logs in with a user from a fixture", function () {
-    cy.visit("/login")
-    cy.get('[data-test="username"]').type(this.usersData[0].username)
-    cy.get('[data-test="password"]').type(this.usersData[0].password)
+  it("fills out the form with a user from a fixture", function () {
+    cy.visit("/newsletter")
+    cy.get('[data-test="first-name"]').type(this.usersData[0].firstName)
+    cy.get('[data-test="email"]').type(this.usersData[0].email)
   })
 })
 ```
@@ -95,23 +95,23 @@ If you prefer arrow functions, you can skip `this` and read the alias with `cy.g
 So far, our data has only changed what happens inside of a test. We can also use it to create the tests. Since [Cypress is just JavaScript](/cypress-fundamentals/cypress-is-just-javascript), we can import the JSON file and loop over it, creating one `it()` for each user.
 
 ```js
-// cypress/e2e/login.cy.js
+// cypress/e2e/newsletter.cy.js
 import users from "../fixtures/users.json"
 
-describe("Login", () => {
+describe("Newsletter signup", () => {
   users.forEach((user) => {
-    it(`logs in as ${user.username}`, () => {
-      cy.visit("/login")
-      cy.get('[data-test="username"]').type(user.username)
-      cy.get('[data-test="password"]').type(user.password)
-      cy.get('[data-test="login-submit"]').click()
-      cy.get('[data-test="greeting"]').should("contain", user.username)
+    it(`signs up ${user.firstName}`, () => {
+      cy.visit("/newsletter")
+      cy.get('[data-test="first-name"]').type(user.firstName)
+      cy.get('[data-test="email"]').type(user.email)
+      cy.get('[data-test="newsletter-submit"]').click()
+      cy.get('[data-test="success-message"]').should("contain", user.firstName)
     })
   })
 })
 ```
 
-This gives us two separate tests, "logs in as John" and "logs in as Jane." Each one passes or fails on its own, and its title tells you which user it was for. To cover another user, all you have to do is add a row to `users.json`.
+This gives us two separate tests, "signs up John" and "signs up Jane." Each one passes or fails on its own, and its title tells you which user it was for. To cover another user, all you have to do is add a row to `users.json`.
 
 Why not use `cy.fixture()` here? Cypress needs to know about all of your tests before it runs the first one. The import is ready as soon as the spec file loads, but `cy.fixture()` can only run inside of a test or hook, and by then it is too late to add more tests.
 
@@ -124,7 +124,7 @@ Watch out for calling `it()` inside of a `cy.fixture()` callback. Those tests ne
 ## Using data from remote systems (API, database, etc.) to drive seed data and tests
 
 ```js
-describe("Notifications", () => {
+describe("Newsletter signup", () => {
   const ctx = {}
 
   beforeEach(() => {
@@ -137,9 +137,9 @@ describe("Notifications", () => {
     })
   })
 
-  it("allows users to login", () => {
-    cy.get('[data-test="username"]').type(ctx.userA.username)
-    cy.get('[data-test="password"]').type(ctx.userA.password)
+  it("fills out the form with a user from the database", () => {
+    cy.get('[data-test="first-name"]').type(ctx.userA.firstName)
+    cy.get('[data-test="email"]').type(ctx.userA.email)
   })
 })
 ```
