@@ -44,7 +44,7 @@ describe("User Journey", () => {
 })
 ```
 
-![Screen Shot 2022-07-12 at 10.08.54 AM.png](/images/testing-your-first-application/how-to-test-user-journeys/Screen_Shot_2022-07-12_at_10.08.54_AM.png)
+![The user-journey.cy.ts test passing with a single step that visits the home page.](/images/testing-your-first-application/how-to-test-user-journeys/Screen_Shot_2022-07-12_at_10.08.54_AM.png)
 
 :::tip
 You can click on the images to enlarge them.
@@ -61,7 +61,7 @@ describe("User Journey", () => {
 })
 ```
 
-![Screen Shot 2022-07-12 at 10.09.49 AM.png](/images/testing-your-first-application/how-to-test-user-journeys/Screen_Shot_2022-07-12_at_10.09.49_AM.png)
+![The test after clicking “Get started,” now showing the course page for “Testing Your First Next.js Application.”](/images/testing-your-first-application/how-to-test-user-journeys/Screen_Shot_2022-07-12_at_10.09.49_AM.png)
 
 Then we will write an assertion that the “Get started” button has navigated the user to the correct course page.
 
@@ -88,7 +88,7 @@ describe("User Journey", () => {
 })
 ```
 
-![Screen Shot 2022-07-12 at 10.11.21 AM.png](/images/testing-your-first-application/how-to-test-user-journeys/Screen_Shot_2022-07-12_at_10.11.21_AM.png)
+![The test after clicking the “Start Course” button, now showing the bottom of the first lesson with its True or False quiz.](/images/testing-your-first-application/how-to-test-user-journeys/Screen_Shot_2022-07-12_at_10.11.21_AM.png)
 
 We will then write another assertion to verify that the “Start Course” button has navigated our user to the correct lesson page.
 
@@ -107,7 +107,7 @@ describe("User Journey", () => {
 })
 ```
 
-![Screen Shot 2022-07-12 at 10.12.09 AM.png](/images/testing-your-first-application/how-to-test-user-journeys/Screen_Shot_2022-07-12_at_10.12.09_AM.png)
+![The test passing on the first lesson's page, with the check on the page's pathname in the command log.](/images/testing-your-first-application/how-to-test-user-journeys/Screen_Shot_2022-07-12_at_10.12.09_AM.png)
 
 Then we need to complete the quiz at the bottom of the page.
 
@@ -131,7 +131,7 @@ describe("User Journey", () => {
 })
 ```
 
-![Screen Shot 2022-07-12 at 10.12.54 AM.png](/images/testing-your-first-application/how-to-test-user-journeys/Screen_Shot_2022-07-12_at_10.12.54_AM.png)
+![The quiz with True selected, and the “Next Lesson” button that appears after the correct answer.](/images/testing-your-first-application/how-to-test-user-journeys/Screen_Shot_2022-07-12_at_10.12.54_AM.png)
 
 We then want to assert that the “Next Lesson” button has appeared on the page and then click it.
 
@@ -152,7 +152,7 @@ describe("User Journey", () => {
 })
 ```
 
-![Screen Shot 2022-07-12 at 10.13.42 AM.png](/images/testing-your-first-application/how-to-test-user-journeys/Screen_Shot_2022-07-12_at_10.13.42_AM.png)
+![The test after clicking “Next Lesson,” now showing the second lesson, “Installing Cypress and writing our first test.”](/images/testing-your-first-application/how-to-test-user-journeys/Screen_Shot_2022-07-12_at_10.13.42_AM.png)
 
 Finally, we write our final assertion that verifies that the “Next Lesson” takes the user to the correct lesson page.
 
@@ -177,7 +177,7 @@ describe("User Journey", () => {
 })
 ```
 
-![Screen Shot 2022-07-12 at 10.14.14 AM.png](/images/testing-your-first-application/how-to-test-user-journeys/Screen_Shot_2022-07-12_at_10.14.14_AM.png)
+![The finished test passing, with the final check on the second lesson's pathname in the command log.](/images/testing-your-first-application/how-to-test-user-journeys/Screen_Shot_2022-07-12_at_10.14.14_AM.png)
 
 ## Practice
 
