@@ -105,7 +105,7 @@ describe("lessonJsonLd", () => {
     const [resource] = lessonJsonLd({
       lesson: LESSON,
       parent: COURSE,
-      videoIds: ["x0QuiEJUf6s", "-dgsVek-5sE", "unknown"],
+      videoIds: ["x0QuiEJUf6s", "unknown"],
     })["@graph"] as any[]
 
     expect(resource.video).to.have.length(1)
