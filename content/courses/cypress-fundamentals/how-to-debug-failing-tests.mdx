@@ -2,21 +2,86 @@
 
 Knowing how to debug failing tests is arguably one of the most important and useful skills for you to learn. In this lesson we will discuss various tips, methods and techniques to help you debug and fix your failing tests.
 
-## Cypress UI
+## The Command Log
 
-The Cypress UI is one of the fastest ways to figure out what went wrong with your tests.
+The Cypress App is one of the fastest ways to figure out what went wrong with your tests.
 
 ![Screenshot of Cypress Command Log with a failing test marked as red with the 'contains: 4 Courses' assertion failing and a full error message printed as 'Timed out retrying after 4000ms, expected to find 4 Courses within the element dt but never did'. There's also a stack trace highlighting the exact line of test code that failed.](/images/cypress-fundamentals/how-to-debug-failing-tests/failing-test.png)
 
-It can also be incredibly useful to see all of the steps your tests took before the error was triggered. When you click on a step, Cypress will output useful information to the browser's console.
+The Command Log on the left lists every step your test took before the error was triggered, and you can go back to any of them. This is called “time travel”:
 
-For example, in the failing test above, when clicking upon the assertion step, Cypress logs out the actual array in the console.
+- **Hover** over a step to see your application as it was when that step ran, with the element it found highlighted.
+- **Click** a step to pin it. Your application stays at that moment, so you can move your mouse away and take your time inspecting the page. Click the step again to unpin it.
 
-![Screenshot of browser displaying the Cypress command log with a failed assertion on 'contains: 4 Courses' and the 'eq: 1' command highlighted in purple. The Developer Tool's console is exapanded showing log details about the 'eq' command such as the command, selector, what element it was applied to, what the command yielded, and the number of elements found.](/images/cypress-fundamentals/how-to-debug-failing-tests/browser-console.png)
+Pinning a step also outputs useful information about it to your browser's console, so open your browser's developer tools first. For example, when we click the `eq` step in the failing test above, Cypress logs out the array of elements that `eq` was given, along with the one it picked.
+
+![Screenshot of browser displaying the Cypress command log with a failed assertion on 'contains: 4 Courses' and the 'eq: 1' command highlighted in purple. The Developer Tool's console is expanded showing log details about the 'eq' command such as the command, selector, what element it was applied to, what the command yielded, and the number of elements found.](/images/cypress-fundamentals/how-to-debug-failing-tests/browser-console.png)
+
+To learn more, see [time traveling](https://on.cypress.io/open-mode#Time-traveling) in our docs.
+
+## Pausing your test
+
+Sometimes you want to stop a test partway through instead of looking back at it afterwards. Cypress has two commands for this.
+
+The first is <apiLink apiName="pause" displayName="cy.pause()" />, which stops the test and lets you step through the rest of it. Let's pause a test right before it adds an item to a todo list:
+
+```js
+it("adds a todo", () => {
+  cy.visit("https://example.cypress.io/todo")
+  cy.pause()
+  cy.get("[data-test=new-todo]").type("Learn to debug{enter}")
+  cy.get(".todo-list li").should("have.length", 3)
+})
+```
+
+When the test reaches `cy.pause()`, two buttons appear at the top of the Command Log. The “Next” button runs one command and stops again, and the “Resume” button runs the rest of the test.
+
+The second is <apiLink apiName="debug" displayName=".debug()" />, which you add to the end of a command when you want to know exactly what that command found:
+
+```js
+it("starts with two todos", () => {
+  cy.visit("https://example.cypress.io/todo")
+  cy.get(".todo-list li").debug().should("have.length", 2)
+})
+```
+
+This logs the command and what it yielded to the console, then pauses in your browser's debugger. While it's paused, type `subject` in the console to work with the elements that `cy.get()` found.
+
+:::tip
+Your browser's developer tools need to be open for `.debug()` to pause. Without them, the test keeps running.
+:::
+
+## Finding the right selector
+
+Is your test failing because it can't find an element? The Selector Playground helps you check your selector without re-running the test. Click the crosshair button next to the URL, above your application, and then click on any element. Cypress suggests a selector for it, which you can copy as a full command.
+
+You can also type a selector of your own. Cypress highlights every element that matches and shows you how many there are, so you can quickly spot a selector that matches nothing or too much.
+
+For a refresher on choosing good selectors, see [how to find data-test attributes](/testing-your-first-application/how-to-test-forms-and-custom-cypress-commands#reminder-how-to-find-data-test-attributes) and our [best practices](https://on.cypress.io/best-practices#Selecting-Elements).
 
 ## Screenshots & Videos
 
-When you are running Cypress in headless mode by using the `cypress run` command, screenshots and videos will automatically be recorded anytime there is a failure. This is incredibly useful, especially when running your tests in CI, as it provides you with not only a screenshot at the exact point of failure, but also a video of your failing test.
+When you run your tests with the `cypress run` command, Cypress automatically takes a screenshot anytime a test fails. This is incredibly useful, especially when running your tests in CI, as it shows you what was on the screen at the point of failure. You'll find the screenshots in `cypress/screenshots`.
+
+Cypress can also record a video, but this is off by default. To turn it on, set `video` to `true` in your Cypress configuration file:
+
+```ts
+// cypress.config.ts
+import { defineConfig } from "cypress"
+
+export default defineConfig({
+  video: true,
+  e2e: {
+    baseUrl: "http://localhost:3000",
+  },
+})
+```
+
+Now `cypress run` records a video of each spec file, whether its tests pass or fail, and saves it in `cypress/videos`.
+
+:::info
+Neither of these happens automatically when you're working in the Cypress App with `cypress open`. To learn more, see [screenshots and videos](https://on.cypress.io/screenshots-and-videos) in our docs.
+:::
 
 You can tell Cypress to take a screenshot manually by using the <apiLink apiName="screenshot" displayName="cy.screenshot()" /> command.
 
@@ -41,3 +106,14 @@ console.log("my custom message")
 Since Cypress runs in the browser, you have full access to all of the information from your browser's developer tools. This means you can use the same techniques and functionality you are used to using when debugging issues with your application code to debug your failing Cypress tests too.
 
 ![Screenshot of the browser showing the Cypress UI with the command log, application under test, and developer tools expanded at the bottom showing the command logs in the console](/images/cypress-fundamentals/how-to-debug-failing-tests/browser-dev-tools.png)
+
+## Debugging failures in CI
+
+A test that passes on your machine can still fail in [CI](/advanced-cypress-concepts/running-cypress-in-ci), where you can't watch it run. If you record your runs to Cypress Cloud, you have two more tools to help:
+
+- [Test Replay](https://on.cypress.io/test-replay) lets you replay a test exactly as it ran in CI. You can time travel through it and inspect the DOM, network requests, and console logs, just like you would locally.
+- The [Debug page](https://on.cypress.io/open-mode#Debug) in the Cypress App brings the failed tests from your latest recorded run to you, so you can review them and re-run only the ones that failed.
+
+## Debugging from your terminal
+
+[`cypress tap`](https://on.cypress.io/cypress-tap) lets you, or an AI coding agent, work with an open Cypress session from the terminal. It can run a spec, read a failing test's Command Log and error, and inspect the page at any step. It's currently in beta, so its commands may still change.

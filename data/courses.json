@@ -203,9 +203,9 @@
         "challenges": [
           {
             "challengeType": "multiple-choice",
-            "question": "The Cypress Test Runner, ie the UI, will automatically take screenshots and videos of failing tests.",
-            "answers": ["True", "False"],
-            "correctAnswerIndex": 1
+            "question": "By default, what does the Cypress App save when a test fails during cypress run?",
+            "answers": ["A screenshot", "A video", "Both", "Nothing"],
+            "correctAnswerIndex": 0
           }
         ]
       },
