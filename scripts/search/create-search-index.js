@@ -12,7 +12,8 @@ import unslugify from "unslugify"
   const getSlugFromPathname = (pathname) =>
     path.basename(pathname, path.extname(pathname))
 
-  const contentFilePaths = await globby([contentFilePattern])
+  // Sorted so that the index only changes when the content does.
+  const contentFilePaths = (await globby([contentFilePattern])).sort()
 
   if (contentFilePaths.length) {
     const files = contentFilePaths.map(
