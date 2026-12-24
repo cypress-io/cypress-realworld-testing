@@ -79,8 +79,8 @@ jobs:
     runs-on: ubuntu-24.04
     # Cypress's own image, with Chrome already installed. The full tag pins the
     # browser versions: https://hub.docker.com/r/cypress/browsers/tags
-    # The tests don't use the image's Node. They run on the version in
-    # .node-version, from setup-node below.
+    # The image's own Node isn't used. setup-node below puts the version in
+    # .node-version first, which matters because Next 12 crashes on Node 26.
     container:
       image: cypress/browsers:node-26.15.1-chrome-159.0.8154.112-1-ff-162.0.2-edge-159.0.4402.72-1
       # Matches the owner of the home directory GitHub Actions creates.
