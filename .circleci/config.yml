@@ -3,6 +3,26 @@ version: 2.1
 orbs:
   cypress: cypress-io/cypress@3
 
+executors:
+  # Cypress's own image, with Chrome already installed. The full tag pins Node and
+  # the browser versions: https://hub.docker.com/r/cypress/browsers/tags
+  # Stay on a Node 24 tag for now. Next 12 crashes on Node 26, and the Node 26
+  # images don't include Yarn.
+  cypress-browsers:
+    docker:
+      - image: cypress/browsers:node-24.22.1-chrome-156.0.8078.73-1-ff-159.0-edge-156.0.4314.50-1
+
+commands:
+  install-for-ui-tests:
+    steps:
+      # The image runs as a different user on a different Node version than the
+      # other jobs, so its caches get their own keys.
+      - cypress/install:
+          package-manager: "yarn"
+          node-cache-version: "cypress-browsers-v1"
+          cypress-cache-key: 'cypress-browsers-v1-{{ arch }}-{{ checksum "yarn.lock" }}'
+          post-install: "npx cypress install && npx cypress info"
+
 jobs:
   update-algolia-index:
     executor:
@@ -41,8 +61,7 @@ jobs:
     steps:
       - cypress/install:
           package-manager: "yarn"
-          install-browsers: true
-          post-install: "yarn cypress info && yarn build"
+          post-install: "yarn build"
       - persist_to_workspace:
           root: .
           paths:
@@ -50,16 +69,12 @@ jobs:
             - public
 
   ui-tests-chrome:
-    executor:
-      name: cypress/default
-      node-version: "22.16.0"
+    executor: cypress-browsers
     parallelism: 6
     steps:
-      # Restores deps/browsers/Cypress binary from the orb's cache; the build
-      # output is pulled from the workspace instead of rebuilt here.
-      - cypress/install:
-          package-manager: "yarn"
-          install-browsers: true
+      # Restores deps and the Cypress binary from the cache; the build output is
+      # pulled from the workspace instead of rebuilt here.
+      - install-for-ui-tests
       - attach_workspace:
           at: .
       - cypress/run-tests:
@@ -73,14 +88,10 @@ jobs:
             fi
 
   ui-tests-chrome-mobile:
-    executor:
-      name: cypress/default
-      node-version: "22.16.0"
+    executor: cypress-browsers
     parallelism: 6
     steps:
-      - cypress/install:
-          package-manager: "yarn"
-          install-browsers: true
+      - install-for-ui-tests
       - attach_workspace:
           at: .
       - cypress/run-tests:
