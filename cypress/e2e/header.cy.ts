@@ -10,9 +10,9 @@ const verifyCourseLinks = (path) => {
   cy.get("[data-test=courses-dropdown-menu]").within(() => {
     _.each(courses, (course, index) => {
       const title: string = coursesJson[course].title
-      cy.contains('a', title)
-      .should('have.attr', 'href')
-      .and('include', coursesJson[course].slug)
+      cy.contains("a", title)
+        .should("have.attr", "href")
+        .and("include", coursesJson[course].slug)
     })
   })
 }
@@ -26,6 +26,20 @@ describe("Header & Navigatiion", function () {
       )
       verifyCourseLinks("/cypress-fundamentals/cypress-is-just-javascript")
     }
+  })
+
+  it("shows one search in the header at desktop and mobile widths", function () {
+    // Both headers stay in the DOM, so a hidden search would still answer the
+    // Ctrl/⌘+K and "/" shortcuts. Only the visible header's search should mount.
+    cy.viewport(1400, 1000)
+    cy.visit("/")
+    cy.get(".DocSearch-Button").should("have.length", 1).and("be.visible")
+
+    cy.viewport(375, 667)
+    cy.get(".DocSearch-Button").should("have.length", 1).and("be.visible")
+    cy.get(".DocSearch-Button").click()
+    cy.get(".DocSearch-Modal").should("be.visible")
+    cy.get(".DocSearch-Input").should("be.focused")
   })
 
   it("renders all the courses and lessons in Mobile menu", function () {

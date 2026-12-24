@@ -194,7 +194,6 @@ describe("FullStory", () => {
       },
     })
     cy.visit("/", { onBeforeLoad: stubFullStory })
-    // Search is only in the desktop header.
     cy.viewport(1400, 1000)
     cy.get(".DocSearch-Button").click()
     cy.get(".DocSearch-Input").type("intercept")
@@ -216,8 +215,14 @@ describe("FullStory", () => {
 
   it("masks what people type in search", () => {
     cy.visit("/")
-    // Search is only in the desktop header.
     cy.viewport(1400, 1000)
+    cy.get(".DocSearch-Button").click()
+    cy.get(".DocSearch-Input").should("have.class", "fs-mask")
+  })
+
+  it("masks what people type in the mobile header's search", () => {
+    cy.viewport(375, 667)
+    cy.visit("/")
     cy.get(".DocSearch-Button").click()
     cy.get(".DocSearch-Input").should("have.class", "fs-mask")
   })
