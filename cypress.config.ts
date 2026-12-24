@@ -3,8 +3,7 @@ import "dotenv/config"
 
 export default defineConfig({
   projectId: "a6xq37",
-  // Read public config with `Cypress.expose()` and secrets with `cy.env()`.
-  allowCypressEnv: false,
+  defaultBrowser: "chrome",
   viewportHeight: 1000,
   viewportWidth: 1400,
   // Osano and FullStory are stubbed with cy.intercept in cypress/support/e2e.ts.

@@ -61,7 +61,7 @@ yarn test:unit
 
 ## Cypress End-to-End Tests
 
-The end-to-end tests live in [`cypress/e2e`](./cypress/e2e). Open the Cypress app to run them interactively:
+The end-to-end tests live in [`cypress/e2e`](./cypress/e2e). They run in Chrome by default, so you'll need [Google Chrome](https://www.google.com/chrome/) installed. Open the Cypress app to run them interactively:
 
 ```bash
 yarn cypress:open
