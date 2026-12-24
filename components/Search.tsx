@@ -20,8 +20,13 @@ function useIsDesktop(): boolean | null {
     const query = window.matchMedia(DESKTOP_QUERY)
     const update = () => setIsDesktop(query.matches)
     update()
-    query.addEventListener("change", update)
-    return () => query.removeEventListener("change", update)
+    // Safari before 14 only has the older addListener/removeListener.
+    if (query.addEventListener) {
+      query.addEventListener("change", update)
+      return () => query.removeEventListener("change", update)
+    }
+    query.addListener(update)
+    return () => query.removeListener(update)
   }, [])
 
   return isDesktop
