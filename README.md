@@ -119,4 +119,4 @@ These are set in the Cloudflare Pages project and read at build time, so a chang
 
 `next export` ignores `redirects()` in [`next.config.js`](./next.config.js), so Cloudflare reads [`public/_redirects`](./public/_redirects) instead. Keep the two lists in sync: [`tests/redirects.spec.ts`](./tests/redirects.spec.ts) fails if they drift apart.
 
-Response headers, such as long-lived caching for `/_next/static/` files, live in [`public/_headers`](./public/_headers).
+Response headers, such as long-lived caching for `/_next/static/` files and `noindex` for the Markdown copies of each page, live in [`public/_headers`](./public/_headers).
