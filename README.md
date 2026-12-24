@@ -82,6 +82,14 @@ yarn cypress:run:mobile
 
 > **Note:** The end-to-end tests run against the application, so make sure the dev server (`yarn dev`) is running first.
 
+## Lesson Sample Tests
+
+The specs in [`cypress/lessons`](./cypress/lessons) run the code samples from the course lessons against a tiny fixture app, so we find out when a sample stops working on the Cypress version we have installed. They have their own Cypress config, and the config starts the fixture app for you. This type-checks the samples, then runs them:
+
+```bash
+yarn test:lessons
+```
+
 ## Deploying
 
 [learn.cypress.io](https://learn.cypress.io/) is a static site hosted on [Cloudflare Pages](https://pages.cloudflare.com/). Every push to `main` deploys to production, and every other branch gets a preview deploy. The **Cloudflare Pages** check on a commit or pull request links to its build.

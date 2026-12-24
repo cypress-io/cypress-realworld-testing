@@ -32,6 +32,18 @@ jobs:
       - run: yarn lint
       - run: yarn test:unit
 
+  lesson-samples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - uses: cypress-io/github-action@v7
+        with:
+          command: yarn test:lessons
+
   # Build the Next.js site exactly once and share the output (.next + the
   # next-sitemap output in public) with every downstream job as an artifact.
   build:
@@ -153,7 +165,7 @@ jobs:
   ci-passed:
     name: CI passed
     if: always()
-    needs: [unit-tests, build, ui-tests, check-links]
+    needs: [unit-tests, lesson-samples, build, ui-tests, check-links]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

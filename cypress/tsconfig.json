@@ -1,7 +1,7 @@
 {
   "extends": "../tsconfig.json",
   "include": ["**/*.ts"],
-  "exclude": ["**/node_modules", "**/.*/"],
+  "exclude": ["**/node_modules", "**/.*/", "lessons"],
   "compilerOptions": {
     "types": ["cypress"],
     "lib": ["es2015", "dom"],

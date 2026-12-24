@@ -17,7 +17,8 @@
     "moduleResolution": "node",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "preserve"
+    "jsx": "preserve",
+    "incremental": true
   },
   "ts-node": {
     // these options are overrides used only by ts-node
@@ -27,5 +28,10 @@
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx"],
-  "exclude": ["**/node_modules", "**/.*/", "./cypress/e2e/*.ts"]
+  "exclude": [
+    "**/node_modules",
+    "**/.*/",
+    "./cypress/e2e/*.ts",
+    "./cypress/lessons"
+  ]
 }

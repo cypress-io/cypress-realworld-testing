@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <title>Lesson samples</title>
+  </head>
+  <body>
+    <h1 data-test="hero-heading">Testing Next.js Applications with Cypress</h1>
+    <dl>
+      <dt>4 Courses</dt>
+      <dt>25+ Lessons</dt>
+      <dt>Free and Open Source</dt>
+    </dl>
+
+    <form id="newsletter">
+      <input data-test="email-input" type="email" required />
+      <button data-test="submit-button">Subscribe</button>
+    </form>
+
+    <div data-test="course-0">
+      <a href="/testing-your-first-application/first-lesson">First lesson</a>
+      <a href="/testing-your-first-application">Get started</a>
+    </div>
+    <div data-test="course-1">
+      <a href="/testing-foundations">Get started</a>
+    </div>
+    <div data-test="course-2">
+      <a href="/cypress-fundamentals">Get started</a>
+    </div>
+
+    <form id="login">
+      <input data-test="username" />
+      <input data-test="password" type="password" />
+      <button data-test="login-submit">Log in</button>
+      <p data-test="login-message"></p>
+    </form>
+
+    <form id="signup">
+      <input data-test="signup-first-name" />
+      <input data-test="signup-last-name" />
+      <input data-test="signup-username" />
+      <input data-test="signup-password" type="password" />
+      <input data-test="signup-confirmPassword" type="password" />
+      <button data-test="signup-submit">Sign up</button>
+    </form>
+
+    <input class="new-todo" />
+    <ul class="todo-list"></ul>
+
+    <button id="toggle" class="off">Toggle</button>
+
+    <table>
+      <tr>
+        <td>One</td>
+      </tr>
+      <tr>
+        <td>Two</td>
+      </tr>
+    </table>
+
+    <div data-test="section-steps">
+      <span data-test="lesson-complete-0">Done</span>
+    </div>
+
+    <ul id="transactions"></ul>
+    <input data-test="comment-input" />
+    <ul data-test="comments-list"></ul>
+
+    <script>
+      const $ = (selector) => document.querySelector(selector)
+      const bySel = (name) => $(`[data-test="${name}"]`)
+      const addItem = (list, html) => {
+        const li = document.createElement("li")
+        li.innerHTML = html
+        list.append(li)
+        return li
+      }
+      const post = (url, body) =>
+        fetch(url, { method: "POST", body: JSON.stringify(body) })
+
+      const onEnter = (input, callback) =>
+        input.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter") return
+          callback(input.value)
+          input.value = ""
+        })
+      const onSubmit = (form, callback) =>
+        form.addEventListener("submit", (event) => {
+          event.preventDefault()
+          callback()
+        })
+
+      onSubmit($("#newsletter"), () => {
+        const email = bySel("email-input").value
+        const taken = email === "john@example.com"
+        const message = document.createElement("p")
+        message.dataset.test = taken
+          ? "server-error-message"
+          : "success-message"
+        message.textContent = taken
+          ? `${email} already exists. Please use a different email address.`
+          : `${email} is subscribed`
+        $("#newsletter").append(message)
+      })
+      onSubmit($("#login"), () => {
+        const { value: username } = bySel("username")
+        const { value: password } = bySel("password")
+        bySel("login-message").textContent =
+          password === "password123" ? `Welcome ${username}` : "Wrong password"
+      })
+      onSubmit($("#signup"), () =>
+        post("/users", { username: bySel("signup-username").value })
+      )
+
+      onEnter($(".new-todo"), (text) =>
+        addItem($(".todo-list"), `<label>${text}</label>`)
+      )
+      onEnter(bySel("comment-input"), (text) =>
+        addItem(bySel("comments-list"), text)
+      )
+
+      $("#toggle").addEventListener("click", ({ target }) => {
+        target.className = target.className === "off" ? "on" : "off"
+      })
+
+      fetch("/users")
+      fetch("/transactions/public")
+        .then((response) => response.json())
+        .then(({ results }) =>
+          results.forEach(({ id }) => {
+            const item = addItem($("#transactions"), `Transaction ${id}`)
+            item.dataset.test = `transaction-item-${id}`
+          })
+        )
+    </script>
+  </body>
+</html>
