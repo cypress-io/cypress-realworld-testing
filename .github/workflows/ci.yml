@@ -79,10 +79,10 @@ jobs:
     runs-on: ubuntu-24.04
     # Cypress's own image, with Chrome already installed. The full tag pins the
     # browser versions: https://hub.docker.com/r/cypress/browsers/tags
-    # Use a Node 24 tag: images for Node 26 and up don't include Yarn. The tests
-    # themselves run on the version in .node-version, from setup-node below.
+    # The tests don't use the image's Node. They run on the version in
+    # .node-version, from setup-node below.
     container:
-      image: cypress/browsers:node-24.22.1-chrome-156.0.8078.73-1-ff-159.0-edge-156.0.4314.50-1
+      image: cypress/browsers:node-26.15.1-chrome-159.0.8154.112-1-ff-162.0.2-edge-159.0.4402.72-1
       # Matches the owner of the home directory GitHub Actions creates.
       options: --user 1001
     timeout-minutes: 30
@@ -108,6 +108,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
+      # cypress/browsers images for Node 26 and up don't include Yarn.
+      - run: npm install --global yarn@1.22.22
       - uses: actions/download-artifact@v8
         with:
           name: site
