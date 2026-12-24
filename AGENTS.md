@@ -2,6 +2,14 @@
 
 learn.cypress.io: a Next.js 12 site (pages router, SSG). Before committing, run `yarn types`, `yarn lint`, and `yarn test:unit`; e2e specs in `cypress/e2e` run against `yarn build && yarn start`.
 
+## Code comments
+
+- Prefer no comment when the code is self-explanatory.
+- When one is needed, explain the _why_ the code can't say, and say it once per file.
+- Describe the code as it is now: no change history, and no "matches the old component". State the reason itself instead.
+- Leave out benchmark numbers. Put them, and any history, in the commit message or pull request.
+- These rules don't apply to code examples in documentation, which are written for the reader.
+
 ## Hosting
 
 learn.cypress.io is a static export on Cloudflare Pages. The README's "Deploying" section has the build settings and environment variables.
