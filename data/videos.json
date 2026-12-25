@@ -1,7 +1,7 @@
 {
   "x0QuiEJUf6s": {
     "title": "Testing your first application - Lesson 02 - Installing Cypress and writing your first test",
-    "description": "Install Cypress, create your first spec file, and write a test for an application's home page.",
+    "description": "Learn how to install Cypress and write your first tests, with command chaining, best practices, and beforeEach hooks.",
     "uploadDate": "2022-07-21"
   },
   "WHDvViZazWI": {
@@ -11,12 +11,12 @@
   },
   "lLk_oPeUcNQ": {
     "title": "Testing your first application - Lesson 05 - How to test user journeys",
-    "description": "Write a test that follows a user's journey through an application, from the home page to completing a lesson.",
+    "description": "Learn what user journeys are, why they are important, and how to write tests for them.",
     "uploadDate": "2022-07-21"
   },
   "Q1rHmOYyGDo": {
     "title": "Testing your first application - Lesson 03 - Testing forms and custom Cypress commands",
-    "description": "Test a newsletter form with Cypress, and write a custom command that makes elements easier to select.",
+    "description": "Learn how to write custom Cypress commands and test forms.",
     "uploadDate": "2022-07-21"
   },
   "5F7t9IPoUvo": {
@@ -31,12 +31,12 @@
   },
   "-dgsVek-5sE": {
     "title": "Testing your first application - Lesson 01 - App install and overview",
-    "description": "Install the course application, run it on your computer, and take a tour of its pages.",
+    "description": "Learn how to install Node.js and VSCode, download and install the application we will be testing, and find your way around its pages and features.",
     "uploadDate": "2022-07-21"
   },
   "ZyalhygcSRw": {
     "title": "Testing your first application - Lesson 04 - How to test multiple pages",
-    "description": "Test that links take users from an application's home page to the right course page.",
+    "description": "Learn how to test multiple pages and organize your tests with context.",
     "uploadDate": "2022-07-21"
   }
 }
