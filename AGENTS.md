@@ -48,7 +48,7 @@ AI agents and search engines read the same lessons people do. Write for people f
 - `public/_headers` sends `noindex` with the `.md` copies, so search results link to the page. Agents can still fetch them. Don't block them in `robots.txt`.
 - `components/PageMeta.tsx` sets each page's title, description, canonical link, and social tags. Use it on every new page, and add the page to `utils/sitePages.ts`.
 - `utils/structuredData.ts` builds the JSON-LD. Only include what the page shows. Render it with `components/JsonLd.tsx` in the page body, never in `next/head`, which would put it ahead of Osano.
-- Every video needs an entry in `data/videos.json`. Leave out `uploadDate` if you don't know it, and the video is left out of the JSON-LD.
+- Every video needs an entry in `data/videos.json` with a `title` and a `description`. `uploadDate` is the day it was published (`2022-07-21`). Leave it out if you don't know it, and the video is left out of the JSON-LD.
 - `public/robots.txt` is written by hand. Its `Content-Signal` line says AI companies can train on, search, and answer from the lessons, the same as docs.cypress.io. Don't change that line or name a crawler without asking. That's a policy decision.
 
 ## Verify with Cypress

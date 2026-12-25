@@ -20,6 +20,7 @@ const COURSE = {
   type: "Course" as const,
   path: "/a-course",
   title: "A course",
+  description: "What the course covers",
 }
 const LESSON = {
   path: "/a-course/a-lesson",
@@ -40,7 +41,7 @@ describe("page titles and descriptions", () => {
 })
 
 describe("data/videos.json", () => {
-  it("has every video used in a lesson", () => {
+  it("has every video used in a lesson, with a description", () => {
     allLessons.forEach(({ sourcePath }) => {
       const mdx = fs.readFileSync(
         path.join(__dirname, "..", sourcePath),
@@ -48,6 +49,7 @@ describe("data/videos.json", () => {
       )
       getVideoIds(mdx).forEach((id) => {
         expect(videos, sourcePath).to.have.property(id)
+        expect(videos[id].description, id).to.be.a("string").that.is.not.empty
       })
     })
   })
@@ -87,6 +89,12 @@ describe("lessonJsonLd", () => {
       description: "What it teaches",
       url: "https://learn.cypress.io/a-course/a-lesson",
     })
+    expect(resource.isPartOf).to.deep.include({
+      "@type": "Course",
+      name: "A course",
+      description: "What the course covers",
+    })
+    expect(resource.isPartOf.provider.name).to.equal("Cypress")
     expect(resource).not.to.have.property("video")
     expect(
       breadcrumbs.itemListElement.map(({ position, name, item }) => [
@@ -111,7 +119,8 @@ describe("lessonJsonLd", () => {
     expect(resource.video).to.have.length(1)
     expect(resource.video[0]).to.include({
       name: videos["x0QuiEJUf6s"].title,
-      uploadDate: "2022-07-21",
+      description: videos["x0QuiEJUf6s"].description,
+      uploadDate: "2022-07-21T12:00:00Z",
     })
   })
 })

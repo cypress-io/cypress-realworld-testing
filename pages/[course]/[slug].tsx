@@ -105,7 +105,12 @@ export default function LessonPage({
       <JsonLd
         data={lessonJsonLd({
           lesson: { ...lessonData, path: `/${lessonPath}` },
-          parent: { type: "Course", path: `/${course}`, title: sectionTitle },
+          parent: {
+            type: "Course",
+            path: `/${course}`,
+            title: sectionTitle,
+            description: coursesJson[course].description,
+          },
           videoIds,
         })}
       />
