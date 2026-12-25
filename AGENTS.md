@@ -25,17 +25,20 @@ learn.cypress.io: a Next.js 12 site (pages router, SSG). Before committing, run 
 
 ## Writing lessons
 
-Adapted from the writing rules in [cypress-documentation](https://github.com/cypress-io/cypress-documentation/blob/main/AGENTS_REFERENCE.md#writing-style). The docs are a reference people search; a lesson is a walkthrough a beginner follows from top to bottom. Where the two differ, follow this file. Apply these rules to the text you write or change, and leave the rest of a lesson alone unless asked.
+Adapted from the writing rules in [cypress-documentation](https://github.com/cypress-io/cypress-documentation/blob/main/AGENTS_REFERENCE.md#writing-style). The docs are a reference people search; a lesson is a walkthrough a beginner follows from top to bottom. Where the two differ, follow this file. AI agents and search engines read the same lessons, so write for people first, and don't add anything only a bot would see. Apply these rules to the text you write or change, and leave the rest of a lesson alone unless asked.
 
 ### Walkthrough structure
 
-- **Open with the value:** say why the topic matters and what the reader will have working by the end, before any setup.
+- **Answer first, then say why it matters.** Start each lesson and each section with one or two sentences that answer its heading. In the lesson's opening, follow with why the topic matters and what the reader will have working by the end, before any setup.
 - **Assume only what came before.** Explain a term, command, or tool the first time it appears, or link to the lesson that does. In "Testing Your First Application", `cy.getByData()` doesn't exist until the lesson that creates it.
+- **Make each section clear on its own.** Steps can build on earlier ones, but a reader may land on one section and nothing else. Name the command, file, or test it works on, not "this" or "as we saw above".
 - **One action per step, in the order the reader does it.** Say where it happens (which file, which terminal, which screen), introduce each code sample with a sentence, then explain what it did.
-- **Build code up in small changes.** Show enough surrounding code to place the change, and show the whole file once a section is finished. Name the file in the text or in a first-line comment (`// cypress.config.ts`), since code blocks here don't support the docs' `title="..."`.
+- **Build code up in small changes.** Show enough surrounding code to place the change, and show the complete file once a section is finished.
 - **Give a checkpoint after each step that runs something:** what the reader should see, such as a passing test, a Command Log entry, or terminal output.
-- **Teach with failures on purpose.** Tell the reader the failure is expected, quote the error as Cypress prints it, explain the cause, then fix it. Never leave them on a failing test.
+- **Teach with failures on purpose.** Tell the reader the failure is expected, explain the cause, then fix it. Never leave them on a failing test.
+- **Put the facts in text.** Write out every step, and quote every error message as Cypress prints it. Don't leave one only in a video or a screenshot.
 - **Let the reader practice** when the lesson teaches something they can repeat: a `## Practice` task that uses only what they've learned, with the answer in a `<Disclosure>` (courses only).
+- **Keep one page per topic.** docs.cypress.io is the reference, and lessons teach. Link to a topic that already has a page instead of explaining it again.
 - **Finish with `## Wrap up`:** recap what the reader did and point to the next lesson.
 
 ### Voice and wording
@@ -48,41 +51,32 @@ Adapted from the writing rules in [cypress-documentation](https://github.com/cyp
 - **Say what something does**, not what it "allows you to" or "lets you" do.
 - **Make it clear what "it" and "this" refer to.** Repeat the noun when the pronoun points back to an earlier sentence.
 - **Cut filler and formal words:** "please", "note that", "in order to", "utilize", "leverage". Go easy on em dashes.
-- **Don't oversell.** Show that something is fast or useful with an example. Tests are "flake-resistant", never "flake-free".
-- **Describe Cypress as it is today**, without the version that added a feature. Name a version only when the reader has to act on it, such as the Node.js version to install.
+- **Be specific, not promotional.** Link to the source, usually the docs, and show that something is fast or useful with an example. Tests are "flake-resistant", never "flake-free".
+- **Describe Cypress as it is today**, without the version that added a feature or the version you ran the code with, which goes out of date. Put the version you ran in the commit message or pull request. Name one in a lesson only when the reader has to act on it, such as the Node.js version to install.
 - **Spelling:** US English and the Oxford comma, but double the `l` in "cancelled", "cancelling", and "cancellation". Write "accessibility", not "a11y", and "VS Code", not "VSCode". Quoted UI text and code keep their own spelling.
 
 ### Formatting
 
-- **Headings:** sentence case, specific enough to make sense in the table of contents. Start a task with a verb ("Install Cypress"). `## Practice` and `## Wrap up` keep their fixed names. Renaming a published heading breaks links to its anchor, so do it only when it's worth that, and update links to it in this repo.
+- **Headings:** say what the section answers ("How to wait for a network request"), in sentence case. Use one `#` per page and keep the levels in order. Use a question only when people really ask it. `## Practice` and `## Wrap up` keep their fixed names. Renaming a published heading breaks links to its anchor, so do it only when it's worth that, and update links to it in this repo.
 - **UI labels:** **bold** the real buttons, tabs, and menus the reader clicks ("Click **Create new spec**"). Some older lessons use quotation marks: match the lesson when making a small edit.
 - **Callouts:** `:::info` for background, `:::tip` for optional advice, `:::caution` for something that can trip the reader up. Keep them short and few. A step the reader must take belongs in the main text.
-- **Images:** alt text says what the reader should notice, in about one sentence. Don't use a filename or start with "screenshot of". The step still has to make sense without the image.
-- **Links:** the text names the destination, never "here", "this link", or "learn more". Link to other lessons as `/<course>/<slug>`, and to related lessons and docs instead of repeating them.
+- **Images:** alt text says what the reader should notice, in about one sentence. Don't use a filename or start with "screenshot of".
+- **Links:** the text names the destination, never "here", "this link", or "learn more". Link to other lessons as `/<course>/<slug>`.
 - **Lists:** number steps that happen in order. End bullets with a period when they are full sentences, and don't mix styles in one list.
 
 ### Code samples
 
 - **Run the walkthrough, not only its snippets.** Follow the steps in order in the app the lesson uses, starting from where the previous lesson ends, and check that every checkpoint and error matches the text. Report anything you couldn't run, and why.
-- **Tag every code block** with a language, and use the language the rest of the lesson uses.
+- **Label every code block** with its language, and use the language the rest of the lesson uses. Put the file name in a comment on the first line (`// cypress.config.ts`), or in the sentence before it for JSON, which can't have comments. Code blocks here don't support the docs' `title="..."`.
 - **Test the way a user drives the app.** Use Cypress actions such as `.click()` and `.type()`, and select elements by `data-test`. When a lesson shows a weaker approach first, say so and replace it.
 - **Wait for the app, not the clock.** Use an assertion that retries or `cy.wait("@alias")`, never `cy.wait(2000)`, unless the lesson is explaining why not to.
 - **Visit only sites Cypress controls:** the lesson's own app on `localhost`, `example.cypress.io`, or another `cypress.io` host. Never `example.com` or a third-party site.
 
-## Writing for people and agents
+### Search and agents
 
-AI agents and search engines read the same lessons people do. Write for people first, and don't add anything only a bot would see.
-
-- **Answer early:** start each lesson and each section with one or two sentences that answer its heading. Then explain.
-- **Sections stand alone:** a reader may land on one section and nothing else. Name the thing ("`cy.session()`"), not "this" or "as we saw above".
-- **Headings:** say what the section answers ("How to wait for a network request"), keep the levels in order, and use one `#` per page. Use a question only when people really ask it.
-- **Facts in text:** write out every step and error message. Don't leave one only in a video or a screenshot.
-- **Code:** complete and labeled with its language, and its file name in a comment on the first line (in the sentence before it for JSON, which can't have comments). Don't write the Cypress version you ran it with in the lesson, where it goes out of date. Put it in the commit message or pull request.
-- **Be specific:** link to the source, usually the docs, and leave out promotional wording.
-- **One page per topic:** docs.cypress.io is the reference, and lessons teach. Link to a topic that already has a page instead of explaining it again.
+- **Descriptions:** `description` in `data/*.json` is the search snippet, the social card, and the lesson's line in `llms.txt`. Write one useful sentence that says more than the title. No two pages can share a title or description.
 - **Real dates only:** never add a "last updated" date that isn't true.
 - **Leave out** repeated keywords, hidden text, and FAQ sections nobody asked for.
-- **Descriptions:** `description` in `data/*.json` is the search snippet, the social card, and the lesson's line in `llms.txt`. Write one useful sentence that says more than the title. No two pages can share a title or description.
 
 ### What the build makes from a lesson
 
