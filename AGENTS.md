@@ -28,13 +28,13 @@ learn.cypress.io: a Next.js 12 site (pages router, SSG). Before committing, run 
 
 ## Writing for people and agents
 
-AI agents and search engines read the same lessons people do. Write for people first, and don't add anything only a bot would see. Lessons that don't follow this yet are listed in `docs/agents/index.md`; the finished examples are `installing-cypress-and-writing-your-first-test`, `waiting-and-retry-ability`, and `intercepting-network-requests`.
+AI agents and search engines read the same lessons people do. Write for people first, and don't add anything only a bot would see.
 
 - **Answer early:** start each lesson and each section with one or two sentences that answer its heading. Then explain.
 - **Sections stand alone:** a reader may land on one section and nothing else. Name the thing ("`cy.session()`"), not "this" or "as we saw above".
 - **Headings:** say what the section answers ("How to wait for a network request"), keep the levels in order, and use one `#` per page. Use a question only when people really ask it.
 - **Facts in text:** write out every step and error message. Don't leave one only in a video or a screenshot.
-- **Code:** complete and labeled with its language, and its file name in a comment on the first line (in the sentence before it for JSON, which can't have comments). Say once per lesson which Cypress version you ran it with.
+- **Code:** complete and labeled with its language, and its file name in a comment on the first line (in the sentence before it for JSON, which can't have comments). Don't write the Cypress version you ran it with in the lesson, where it goes out of date. Put it in the commit message or pull request.
 - **Be specific:** link to the source, usually the docs, and leave out promotional wording.
 - **One page per topic:** docs.cypress.io is the reference, and lessons teach. Link to a topic that already has a page instead of explaining it again.
 - **Real dates only:** never add a "last updated" date that isn't true.
