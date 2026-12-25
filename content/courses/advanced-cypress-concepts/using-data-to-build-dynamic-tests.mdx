@@ -8,14 +8,23 @@ When we speak of "Data-Driven Tests," we refer to using variables, fixtures, or 
 
 For example, let's say you have a test which tests the login form in your app. You could hard code the data, like so:
 
-```js
-cy.get("username").type("jdoe")
-cy.get("password").type("password123")
+```ts
+// cypress/e2e/login.cy.ts
+describe("Login", () => {
+  it("logs in a user", () => {
+    cy.visit("/signin")
+    cy.get("[data-test='username']").type("jdoe")
+    cy.get("[data-test='password']").type("password123")
+    cy.get("[data-test='signin']").click()
+    cy.contains("Welcome, jdoe")
+  })
+})
 ```
 
-Or you could use data from variables.
+Or you could use data from variables. Now the username we type and the message we expect come from the same place:
 
-```js
+```ts
+// cypress/e2e/login-variables.cy.ts
 const users = [
   {
     username: "John",
@@ -27,45 +36,96 @@ const users = [
   },
 ]
 
-cy.get("username").type(users[0].username)
-cy.get("password").type(users[0].password)
+describe("Login", () => {
+  it("logs in the first user", () => {
+    cy.visit("/signin")
+    cy.get("[data-test='username']").type(users[0].username)
+    cy.get("[data-test='password']").type(users[0].password)
+    cy.get("[data-test='signin']").click()
+    cy.contains(`Welcome, ${users[0].username}`)
+  })
+})
 ```
 
-You could also use data from a [fixture](https://on.cypress.io/fixture).
+## How to use data from a fixture
 
-```js
-cy.fixture("users.json").as("usersData")
+You could also use data from a [fixture](https://on.cypress.io/fixture), which is a file that holds your test data. Let's move our users into a file named `cypress/fixtures/users.json`:
 
-cy.get("username").type(usersData[0].username)
-cy.get("password").type(usersData[0].password)
+```json
+[
+  { "username": "John", "password": "password123" },
+  { "username": "Jane", "password": "password123" }
+]
 ```
 
-Or, you could use an actual user from your database.
+Then we can load it in a test with <apiLink apiName="fixture" displayName="cy.fixture()" />:
+
+```ts
+// cypress/e2e/login-fixture.cy.ts
+describe("Login", () => {
+  it("logs in a user from a fixture", () => {
+    cy.visit("/signin")
+    cy.fixture("users.json").then((users) => {
+      cy.get("[data-test='username']").type(users[0].username)
+      cy.get("[data-test='password']").type(users[0].password)
+      cy.get("[data-test='signin']").click()
+      cy.contains(`Welcome, ${users[0].username}`)
+    })
+  })
+})
+```
+
+Cypress commands don't return their values, so `cy.fixture()` passes the users to the function inside <apiLink apiName="then" displayName=".then()" />, and that's where we use them. We explain why in [Understanding the Asynchronous nature of Cypress](/cypress-fundamentals/understanding-the-asynchronous-nature-of-cypress).
+
+## How to create one test for each item in a fixture
+
+To create a test for each item in a fixture, `import` the file and loop over it:
+
+```ts
+// cypress/e2e/login-each-user.cy.ts
+import users from "../fixtures/users.json"
+
+describe("Login", () => {
+  users.forEach((user) => {
+    it(`logs in ${user.username}`, () => {
+      cy.visit("/signin")
+      cy.get("[data-test='username']").type(user.username)
+      cy.get("[data-test='password']").type(user.password)
+      cy.get("[data-test='signin']").click()
+      cy.contains(`Welcome, ${user.username}`)
+    })
+  })
+})
+```
+
+This creates two tests, "logs in John" and "logs in Jane". Add a user to the file, and you get another test. We use `import` here because Cypress needs to know about every test before it runs the first one, and `cy.fixture()` only loads its data while a test is running.
+
+:::tip
+If TypeScript can't find the JSON file, set `resolveJsonModule` to `true` in your `tsconfig.json`.
+:::
 
 ## Using data from remote systems (API, database, etc.) to drive seed data and tests
 
-```js
-describe("Notifications", () => {
-  const ctx = {}
+You could also use an actual user from your database:
 
-  beforeEach(() => {
-    // ...
-
-    cy.database("filter", "users").then((users) => {
-      ctx.userA = users[0]
-      ctx.userB = users[1]
-      ctx.userC = users[2]
+```ts
+// cypress/e2e/login-database.cy.ts
+describe("Login", () => {
+  it("logs in a user from the database", () => {
+    cy.database("find", "users").then((user) => {
+      cy.visit("/signin")
+      cy.get("[data-test='username']").type(user.username)
+      cy.get("[data-test='password']").type("s3cret")
+      cy.get("[data-test='signin']").click()
+      cy.contains(`Welcome, ${user.username}`)
     })
-  })
-
-  it("allows users to login", () => {
-    cy.get("username").type(ctx.userA.userName)
-    cy.get("password").type(ctx.userA.password)
   })
 })
 ```
 
 In this example, `cy.database()` is a custom Cypress command which performs operations on our database depending upon which arguments are passed into it. You can learn how [the `cy.database()` command works](/real-world-examples/custom-cypress-commands#cydatabase).
+
+The username comes from the database, but the password doesn't. Databases should only store a scrambled version of a password, called a hash, so we can't type that into the form. Instead, every user in our test data has the same password, `s3cret`.
 
 ## Benefits of Data-Driven Tests
 

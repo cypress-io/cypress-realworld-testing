@@ -1,56 +1,88 @@
-const { _ } = Cypress
-
-it("cypress-fundamentals/waiting-and-retry-ability: cy.wait() on an intercept alias", () => {
-  cy.intercept("POST", "/users").as("signup")
-  cy.visit("/")
-  cy.getBySel("signup-submit").click()
-
-  cy.wait("@signup").its("response.statusCode").should("eq", 201)
+describe("cypress-fundamentals/waiting-and-retry-ability: retrying until the list loads", () => {
+  // #region cypress-fundamentals/waiting-and-retry-ability
+  describe("Transactions", () => {
+    it("shows every transaction", () => {
+      cy.visit("/")
+      cy.get("[data-test='transaction-list'] li").should("have.length", 3)
+    })
+  })
+  // #endregion
 })
 
-it("cypress-fundamentals/waiting-and-retry-ability: cy.get() on an element alias", () => {
-  cy.visit("/")
-  cy.get("table").find("tr").as("rows")
+describe("cypress-fundamentals/waiting-and-retry-ability: waiting for a disabled button", () => {
+  // #region cypress-fundamentals/waiting-and-retry-ability
+  describe("Save button", () => {
+    it("saves once the button is enabled", () => {
+      cy.visit("/")
+      cy.get("[data-test='save']").click()
+      cy.contains("Saved")
+    })
+  })
+  // #endregion
+})
 
-  cy.get("@rows").should("have.length", 2)
+describe("cypress-fundamentals/waiting-and-retry-ability: cy.get() on an element alias", () => {
+  // #region cypress-fundamentals/waiting-and-retry-ability
+  describe("Transactions", () => {
+    it("shows the newest transaction first", () => {
+      cy.visit("/")
+      cy.get("[data-test='transaction-list']").find("li").as("transactions")
+
+      cy.get("@transactions").should("have.length", 3)
+      cy.get("@transactions").first().should("contain", "Dinner")
+    })
+  })
+  // #endregion
+})
+
+describe("cypress-fundamentals/waiting-and-retry-ability: cy.wait() on an intercept alias", () => {
+  // #region cypress-fundamentals/waiting-and-retry-ability
+  describe("User sign-up", () => {
+    it("welcomes a new user", () => {
+      cy.intercept("POST", "/users").as("signup")
+
+      cy.visit("/signup")
+      cy.get("[data-test='signup-username']").type("PainterJoy90")
+      cy.get("[data-test='signup-submit']").click()
+
+      cy.wait("@signup").its("response.statusCode").should("eq", 201)
+      cy.contains("Welcome, PainterJoy90")
+    })
+  })
+  // #endregion
 })
 
 it("cypress-fundamentals/how-to-write-a-test: arrange, act, assert", () => {
-  cy.visit("/")
+  cy.visit("/todos")
+  // #region cypress-fundamentals/how-to-write-a-test
   cy.get(".new-todo").type("Buy Milk{enter}")
   cy.get(".todo-list li").should("have.length", 1)
-})
-
-it("cypress-fundamentals/command-chaining: chaining off a yielded subject", () => {
-  cy.visit("/")
-  cy.get(".new-todo").type("Buy Milk{enter}")
-
-  cy.get(".todo-list li").find("label").should("contain", "Buy Milk")
+  // #endregion
 })
 
 it("cypress-fundamentals/understanding-the-asynchronous-nature-of-cypress: cy.wrap() inside .then()", () => {
-  cy.visit("/")
-
-  cy.get("#toggle").then(($btn) => {
+  cy.visit("/toggle")
+  // #region cypress-fundamentals/understanding-the-asynchronous-nature-of-cypress
+  cy.get("button").then(($btn) => {
     const cls = $btn.attr("class")
 
     cy.wrap($btn).click().should("not.have.class", cls)
   })
+  // #endregion
 })
 
-const transactions = [{ id: 1 }]
-_.each(transactions, () => {
-  it("cypress-fundamentals/cypress-is-just-javascript: tests from _.each(), assertions from forEach()", () => {
-    cy.visit("/")
-    const comments = ["Thank you!", "Appreciate it."]
+it("cypress-fundamentals/cypress-is-just-javascript: commands inside forEach()", () => {
+  cy.visit("/transaction")
+  // #region cypress-fundamentals/cypress-is-just-javascript
+  const comments = ["Thank you!", "Appreciate it."]
 
-    comments.forEach((comment, index) => {
-      cy.getBySelLike("comment-input").type(`${comment}{enter}`)
-      cy.getBySelLike("comments-list").children().eq(index).contains(comment)
-    })
-
-    cy.getBySelLike("comments-list")
-      .children()
-      .should("have.length", comments.length)
+  comments.forEach((comment, index) => {
+    cy.getBySelLike("comment-input").type(`${comment}{enter}`)
+    cy.getBySelLike("comments-list").children().eq(index).contains(comment)
   })
+
+  cy.getBySelLike("comments-list")
+    .children()
+    .should("have.length", comments.length)
+  // #endregion
 })

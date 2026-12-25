@@ -1,6 +1,6 @@
-// The sample from testing-your-first-application/how-to-test-forms-and-custom-cypress-commands.
-// Keep it alone in this file: another import or export would hide a missing
-// `export {}` from tsc.
+// Keep this sample alone in the file: another import or export would hide a
+// missing `export {}` from tsc.
+// #region testing-your-first-application/how-to-test-forms-and-custom-cypress-commands
 declare global {
   namespace Cypress {
     interface Chainable {
@@ -14,3 +14,4 @@ Cypress.Commands.add("getByData", (selector) => {
 })
 
 export {}
+// #endregion

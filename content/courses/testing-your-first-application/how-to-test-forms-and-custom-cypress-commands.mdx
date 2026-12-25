@@ -19,6 +19,7 @@ For our use case, we want to create a custom Cypress command that will allow us 
 By default, this file will contain a bunch of code comments that provide some instructions on how to create a custom command. Add the following to the file:
 
 ```ts
+// cypress/support/commands.ts
 declare global {
   namespace Cypress {
     interface Chainable {
@@ -30,9 +31,17 @@ declare global {
 Cypress.Commands.add("getByData", (selector) => {
   return cy.get(`[data-test=${selector}]`)
 })
+
+export {}
 ```
 
-Since we are using TypeScript, we must add the type definition for our custom command. We wrap the declaration in `declare global` and extend the `Chainable` interface within the `Cypress` namespace. Because `cypress/support/commands.ts` is a module, `declare global` is what makes the type augmentation apply globally, which allows us to use (and provide code completion) for the `getByData()` method off of the `cy` object. This matches the [approach recommended in the Cypress docs](https://on.cypress.io/typescript-support#Types-for-Custom-Commands).
+Since we are using TypeScript, we must add the type definition for our custom command. We wrap the declaration in `declare global` and extend the `Chainable` interface within the `Cypress` namespace. `declare global` makes the type available in all of your spec files, which allows us to use (and provide code completion) for the `getByData()` method off of the `cy` object. This matches the [approach recommended in the Cypress docs](https://on.cypress.io/typescript-support#Types-for-Custom-Commands).
+
+Don't leave out `export {}` on the last line. TypeScript only allows `declare global` in a module, which is a file with at least one `import` or `export`. Without it, your tests still run, but your editor and `tsc` report this error:
+
+```text
+Augmentations for the global scope can only be directly nested in external modules or ambient module declarations.
+```
 
 After that, we add a custom command called “getByData” which will allow us to pass in the value only of any `data-test` attribute, like so:
 

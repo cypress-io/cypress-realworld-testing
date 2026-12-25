@@ -12,15 +12,16 @@ const endpoints = {
       })),
     },
   },
-  "POST /users": { status: 201, body: { name: "Bob" } },
-  "POST /login": { status: 200, body: { username: "jdoe" } },
+  "POST /users": { status: 201, body: {} },
   "GET /transactions/public": {
     status: 200,
-    body: { results: [{ id: 1 }, { id: 2 }, { id: 3 }] },
-  },
-  "POST /bankaccounts": {
-    status: 200,
-    body: { data: { listBankAccount: [{ id: 1 }], total: 1 } },
+    body: {
+      results: [
+        { id: 1, description: "Dinner" },
+        { id: 2, description: "Groceries" },
+        { id: 3, description: "Rent" },
+      ],
+    },
   },
   "POST /graphql": { status: 200, body: { data: {} } },
 }
@@ -32,11 +33,7 @@ export const startApp = () =>
       const endpoint = endpoints[`${req.method} ${pathname}`]
 
       if (endpoint) {
-        res.writeHead(endpoint.status, {
-          "Content-Type": "application/json",
-          // Fixed, so a test can tell when an intercept has replaced it.
-          Date: "Thu, 01 Jan 2026 00:00:00 GMT",
-        })
+        res.writeHead(endpoint.status, { "Content-Type": "application/json" })
         res.end(JSON.stringify(endpoint.body))
       } else if (req.method === "GET") {
         res.writeHead(200, { "Content-Type": "text/html" })

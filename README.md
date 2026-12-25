@@ -90,6 +90,8 @@ The specs in [`cypress/lessons`](./cypress/lessons) run the code samples from th
 yarn test:lessons
 ```
 
+The code between `// #region <course>/<slug>` and `// #endregion` is copied from that lesson. The unit tests fail if the two no longer match, so change them together.
+
 ## Deploying
 
 [learn.cypress.io](https://learn.cypress.io/) is a static site hosted on [Cloudflare Pages](https://pages.cloudflare.com/). Every push to `main` deploys to production, and every other branch gets a preview deploy. The **Cloudflare Pages** check on a commit or pull request links to its build.

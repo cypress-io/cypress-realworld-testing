@@ -1,181 +1,253 @@
 import users from "./fixtures/users.json"
+import { isMobile } from "./support/isMobile"
 
-const isMobile = () => {
-  return (
-    Cypress.config("viewportWidth") <
-    Cypress.expose("mobileViewportWidthBreakpoint")
-  )
-}
+describe("advanced-cypress-concepts/intercepting-network-requests: waiting for a request", () => {
+  // #region advanced-cypress-concepts/intercepting-network-requests
+  describe("User sign-up", () => {
+    it("creates a user", () => {
+      cy.intercept("POST", "/users").as("signup")
 
-it("advanced-cypress-concepts/intercepting-network-requests: changing response headers with req.continue()", () => {
-  cy.intercept("GET", "/transactions/public*", (req) => {
-    req.continue((res) => {
-      res.headers["x-powered-by"] = "Express"
-      res.headers["date"] = new Date().toUTCString()
+      cy.visit("/signup")
+      cy.get("[data-test='signup-username']").type("PainterJoy90")
+      cy.get("[data-test='signup-submit']").click()
+
+      cy.wait("@signup").its("response.statusCode").should("eq", 201)
     })
   })
-  cy.visit("/")
-
-  cy.window()
-    .then((win) => win.fetch("/transactions/public"))
-    .then((response) => {
-      expect(response.headers.get("x-powered-by")).to.eq("Express")
-      expect(response.headers.get("date")).not.to.contain("01 Jan 2026")
-      expect(response.headers.get("content-type")).to.eq("application/json")
-      return response.json()
-    })
-    .its("results")
-    .should("have.length", 3)
+  // #endregion
 })
 
-it("advanced-cypress-concepts/intercepting-network-requests: overriding an intercept with a fixture", () => {
-  cy.intercept("GET", "/transactions/public*").as("publicTransactions")
-  cy.intercept("GET", "/transactions/public*", {
-    fixture: "public-transactions.json",
-  }).as("mockedPublicTransactions")
-  cy.visit("/")
+describe("advanced-cypress-concepts/intercepting-network-requests: stubbing a response with a fixture", () => {
+  // #region advanced-cypress-concepts/intercepting-network-requests
+  describe("Public transactions", () => {
+    it("shows the transactions from the response", () => {
+      cy.intercept("GET", "/transactions/public*", {
+        fixture: "public-transactions.json",
+      }).as("mockedPublicTransactions")
 
-  cy.wait("@mockedPublicTransactions")
-  cy.getBySel("transaction-item-99").should("exist")
-  cy.getBySelLike("transaction-item").should("have.length", 1)
-})
-
-it("advanced-cypress-concepts/intercepting-network-requests: modifying response data with req.continue()", () => {
-  cy.intercept("POST", "/bankaccounts", (req) => {
-    req.continue((res) => {
-      res.body.data.listBankAccount = []
+      cy.visit("/")
+      cy.wait("@mockedPublicTransactions")
+      cy.contains("Coffee with Ada")
     })
   })
-  cy.visit("/")
-
-  cy.window()
-    .then((win) => win.fetch("/bankaccounts", { method: "POST" }))
-    .then((response) => response.json())
-    .should("deep.equal", { data: { listBankAccount: [], total: 1 } })
+  // #endregion
 })
 
-it("advanced-cypress-concepts/intercepting-network-requests: aliasing a request with req.alias", () => {
-  cy.intercept("POST", "/graphql", (req) => {
-    const { body } = req
+describe("advanced-cypress-concepts/intercepting-network-requests: stubbing an error", () => {
+  // #region advanced-cypress-concepts/intercepting-network-requests
+  describe("Public transactions", () => {
+    it("shows an error message when the server fails", () => {
+      cy.intercept("GET", "/transactions/public*", { statusCode: 500 })
 
-    if (
-      body.hasOwnProperty("operationName") &&
-      body.operationName === "CreateBankAccount"
-    ) {
-      req.alias = "gqlCreateBankAccountMutation"
-    }
-  })
-  cy.visit("/")
-  cy.window().then((win) =>
-    win.fetch("/graphql", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ operationName: "CreateBankAccount" }),
+      cy.visit("/")
+      cy.contains("Something went wrong")
     })
-  )
-
-  cy.wait("@gqlCreateBankAccountMutation")
+  })
+  // #endregion
 })
 
-it("advanced-cypress-concepts/using-data-to-build-dynamic-tests: data-test selectors with data from a variable", () => {
+describe("advanced-cypress-concepts/intercepting-network-requests: overriding an intercept", () => {
+  // #region advanced-cypress-concepts/intercepting-network-requests
+  describe("Public transactions", () => {
+    beforeEach(() => {
+      cy.intercept("GET", "/transactions/public*").as("publicTransactions")
+    })
+
+    it("shows the transactions from the server", () => {
+      cy.visit("/")
+      cy.wait("@publicTransactions")
+      cy.get("[data-test='transaction-list'] li").should("have.length", 3)
+    })
+
+    it("shows a message when there are no transactions", () => {
+      cy.intercept("GET", "/transactions/public*", {
+        body: { results: [] },
+      }).as("noTransactions")
+
+      cy.visit("/")
+      cy.wait("@noTransactions")
+      cy.contains("No transactions")
+    })
+  })
+  // #endregion
+})
+
+describe("advanced-cypress-concepts/intercepting-network-requests: changing a response body and headers with req.continue()", () => {
+  // #region advanced-cypress-concepts/intercepting-network-requests
+  describe("Public transactions", () => {
+    it("shows the changed description", () => {
+      cy.intercept("GET", "/transactions/public*", (req) => {
+        req.continue((res) => {
+          res.body.results[0].description = "Coffee with Ada"
+          res.headers["x-powered-by"] = "Express"
+        })
+      }).as("publicTransactions")
+
+      cy.visit("/")
+      cy.wait("@publicTransactions")
+        .its("response.headers")
+        .should("have.property", "x-powered-by", "Express")
+      cy.get("[data-test='transaction-list'] li")
+        .should("have.length", 3)
+        .first()
+        .should("contain", "Coffee with Ada")
+    })
+  })
+  // #endregion
+})
+
+describe("advanced-cypress-concepts/intercepting-network-requests: aliasing one GraphQL operation", () => {
+  // #region advanced-cypress-concepts/intercepting-network-requests
+  describe("Bank accounts", () => {
+    it("creates a bank account", () => {
+      cy.intercept("POST", "/graphql", (req) => {
+        if (req.body.operationName === "CreateBankAccount") {
+          req.alias = "createBankAccount"
+        }
+      })
+
+      cy.visit("/bankaccounts")
+      cy.get("[data-test='bankaccount-new']").click()
+      cy.wait("@createBankAccount")
+      cy.contains("Bank account created")
+    })
+  })
+  // #endregion
+})
+
+describe("advanced-cypress-concepts/using-data-to-build-dynamic-tests: hard-coded data", () => {
+  // #region advanced-cypress-concepts/using-data-to-build-dynamic-tests
+  describe("Login", () => {
+    it("logs in a user", () => {
+      cy.visit("/signin")
+      cy.get("[data-test='username']").type("jdoe")
+      cy.get("[data-test='password']").type("password123")
+      cy.get("[data-test='signin']").click()
+      cy.contains("Welcome, jdoe")
+    })
+  })
+  // #endregion
+})
+
+describe("advanced-cypress-concepts/using-data-to-build-dynamic-tests: data from a variable", () => {
+  // #region advanced-cypress-concepts/using-data-to-build-dynamic-tests
   const users = [
     {
       username: "John",
       password: "password123",
     },
+    {
+      username: "Jane",
+      password: "password123",
+    },
   ]
-  cy.visit("/")
 
-  cy.get('[data-test="username"]').type(users[0].username)
-  cy.get('[data-test="password"]').type(users[0].password)
-
-  cy.getBySel("login-submit").click()
-  cy.getBySel("login-message").should("have.text", "Welcome John")
+  describe("Login", () => {
+    it("logs in the first user", () => {
+      cy.visit("/signin")
+      cy.get("[data-test='username']").type(users[0].username)
+      cy.get("[data-test='password']").type(users[0].password)
+      cy.get("[data-test='signin']").click()
+      cy.contains(`Welcome, ${users[0].username}`)
+    })
+  })
+  // #endregion
 })
 
-it("advanced-cypress-concepts/using-data-to-build-dynamic-tests: cy.fixture() data inside .then()", () => {
-  cy.visit("/")
-
-  cy.fixture("users.json").then((usersData) => {
-    cy.get('[data-test="username"]').type(usersData[0].username)
-    cy.get('[data-test="password"]').type(usersData[0].password)
+describe("advanced-cypress-concepts/using-data-to-build-dynamic-tests: cy.fixture() data inside .then()", () => {
+  // #region advanced-cypress-concepts/using-data-to-build-dynamic-tests
+  describe("Login", () => {
+    it("logs in a user from a fixture", () => {
+      cy.visit("/signin")
+      cy.fixture("users.json").then((users) => {
+        cy.get("[data-test='username']").type(users[0].username)
+        cy.get("[data-test='password']").type(users[0].password)
+        cy.get("[data-test='signin']").click()
+        cy.contains(`Welcome, ${users[0].username}`)
+      })
+    })
   })
-
-  cy.getBySel("login-submit").click()
-  cy.getBySel("login-message").should("have.text", "Welcome John")
+  // #endregion
 })
 
-users.forEach((user) => {
-  it(`advanced-cypress-concepts/using-data-to-build-dynamic-tests: one test per fixture user in a loop (${user.username})`, () => {
-    cy.visit("/")
-    cy.get('[data-test="username"]').type(user.username)
-    cy.get('[data-test="password"]').type(user.password)
+describe("advanced-cypress-concepts/using-data-to-build-dynamic-tests: one test per fixture user in a loop", () => {
+  // #region advanced-cypress-concepts/using-data-to-build-dynamic-tests
 
-    cy.getBySel("login-submit").click()
-    cy.getBySel("login-message").should("have.text", `Welcome ${user.username}`)
+  describe("Login", () => {
+    users.forEach((user) => {
+      it(`logs in ${user.username}`, () => {
+        cy.visit("/signin")
+        cy.get("[data-test='username']").type(user.username)
+        cy.get("[data-test='password']").type(user.password)
+        cy.get("[data-test='signin']").click()
+        cy.contains(`Welcome, ${user.username}`)
+      })
+    })
   })
+  // #endregion
+})
+
+describe("advanced-cypress-concepts/using-data-to-build-dynamic-tests: data from cy.database()", () => {
+  // #region advanced-cypress-concepts/using-data-to-build-dynamic-tests
+  describe("Login", () => {
+    it("logs in a user from the database", () => {
+      cy.database("find", "users").then((user) => {
+        cy.visit("/signin")
+        cy.get("[data-test='username']").type(user.username)
+        cy.get("[data-test='password']").type("s3cret")
+        cy.get("[data-test='signin']").click()
+        cy.contains(`Welcome, ${user.username}`)
+      })
+    })
+  })
+  // #endregion
 })
 
 it("advanced-cypress-concepts/building-the-right-cypress-commands: cy.getBySel()", () => {
-  cy.visit("/")
+  cy.visit("/signup")
+  // #region advanced-cypress-concepts/building-the-right-cypress-commands
   cy.getBySel("signup-first-name").type("Bob")
   cy.getBySel("signup-last-name").type("Ross")
   cy.getBySel("signup-username").type("PainterJoy90")
   cy.getBySel("signup-password").type("s3cret")
   cy.getBySel("signup-confirmPassword").type("s3cret")
-
+  // #endregion
   cy.getBySel("signup-confirmPassword").should("have.value", "s3cret")
-})
-
-it("advanced-cypress-concepts/building-the-right-cypress-commands: cy.loginByApi()", () => {
-  cy.loginByApi("jdoe", "password123").then((response) => {
-    expect(response.status).to.eq(200)
-  })
-})
-
-it("advanced-cypress-concepts/important-cypress-methods-you-need-to-know: .its()", () => {
-  cy.wrap(["Wai Yan", "Yu"]).its(1).should("eq", "Yu")
-  cy.wrap({ age: 52 }).its("age").should("eq", 52)
 })
 
 it("advanced-cypress-concepts/important-cypress-methods-you-need-to-know: .invoke() on an intercepted response", () => {
   cy.intercept("GET", "/users").as("users")
   cy.visit("/")
-
+  cy.window().then((win) => win.fetch("/users"))
+  // #region advanced-cypress-concepts/important-cypress-methods-you-need-to-know
   cy.wait("@users")
     .its("response.body.results")
     .invoke("slice", 0, 5)
+    // #endregion
     .should("have.length", 5)
 })
 
-it("advanced-cypress-concepts/important-cypress-methods-you-need-to-know: cy.request()", () => {
-  cy.request("POST", "/users", { name: "Bob" }).then((response) => {
-    expect(response.body).to.have.property("name", "Bob")
+describe("advanced-cypress-concepts/integration-and-api-tests: GET /users with cy.request()", () => {
+  // #region advanced-cypress-concepts/integration-and-api-tests
+  // cypress/tests/api/api-users.spec.ts
+
+  context("GET /users", () => {
+    it("gets a list of users", () => {
+      cy.request("GET", "/users").then((response) => {
+        expect(response.status).to.eq(200)
+        expect(response.body.results).length.to.be.greaterThan(1)
+      })
+    })
   })
+  // #endregion
 })
 
-it("advanced-cypress-concepts/important-cypress-methods-you-need-to-know: .within()", () => {
-  cy.visit("/")
-  cy.getBySel("section-steps").within(() => {
-    cy.getBySel("lesson-complete-0").should("exist")
-  })
-})
-
-it("advanced-cypress-concepts/integration-and-api-tests: GET /users with cy.request()", () => {
-  cy.request("GET", "/users").then((response) => {
-    expect(response.status).to.eq(200)
-    expect(response.body.results).length.to.be.greaterThan(1)
-  })
-})
-
-it(
-  "advanced-cypress-concepts/how-to-test-various-browsers-and-viewports: isMobile() on a mobile viewport",
-  { viewportWidth: 375, viewportHeight: 667 },
-  () => {
+describe("advanced-cypress-concepts/how-to-test-various-browsers-and-viewports: isMobile()", () => {
+  it("is true on a mobile viewport", { viewportWidth: 375 }, () => {
     expect(isMobile()).to.eq(true)
-  }
-)
+  })
 
-it("advanced-cypress-concepts/how-to-test-various-browsers-and-viewports: isMobile() on a desktop viewport", () => {
-  expect(isMobile()).to.eq(false)
+  it("is false on a desktop viewport", () => {
+    expect(isMobile()).to.eq(false)
+  })
 })
