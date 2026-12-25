@@ -41,7 +41,7 @@ describe("page titles and descriptions", () => {
 })
 
 describe("data/videos.json", () => {
-  it("has every video used in a lesson, with a description", () => {
+  it("has every video used in a lesson, with a description and duration", () => {
     allLessons.forEach(({ sourcePath }) => {
       const mdx = fs.readFileSync(
         path.join(__dirname, "..", sourcePath),
@@ -50,6 +50,7 @@ describe("data/videos.json", () => {
       getVideoIds(mdx).forEach((id) => {
         expect(videos, sourcePath).to.have.property(id)
         expect(videos[id].description, id).to.be.a("string").that.is.not.empty
+        expect(videos[id].duration, id).to.match(/^PT(\d+H)?(\d+M)?(\d+S)?$/)
       })
     })
   })
@@ -121,6 +122,7 @@ describe("lessonJsonLd", () => {
       name: videos["x0QuiEJUf6s"].title,
       description: videos["x0QuiEJUf6s"].description,
       uploadDate: "2022-07-21T12:00:00Z",
+      duration: "PT18M20S",
     })
   })
 })

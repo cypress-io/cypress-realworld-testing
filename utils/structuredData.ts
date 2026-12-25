@@ -24,6 +24,7 @@ const videoObjects = (ids: string[]): JsonLd[] =>
       // Google wants a time and a time zone, but we only know the day. Noon UTC
       // is still that day almost everywhere.
       uploadDate: `${videos[id].uploadDate}T12:00:00Z`,
+      duration: videos[id].duration,
       thumbnailUrl: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
       embedUrl: `https://www.youtube.com/embed/${id}`,
       url: `https://www.youtube.com/watch?v=${id}`,
