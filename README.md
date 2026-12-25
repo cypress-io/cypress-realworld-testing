@@ -113,7 +113,7 @@ These are set in the Cloudflare Pages project and read at build time, so a chang
 | `NEXT_PUBLIC_ALGOLIA_SEARCH_API_KEY` | Site search (the public, search-only key)                       |
 | `NEXT_PUBLIC_GOOGLE_ANALYTICS`       | Google Analytics                                                |
 | `FULLSTORY_ORG_ID`                   | FullStory (Production only, so preview deploys aren't recorded) |
-| `SITE_URL`                           | The sitemap and `robots.txt`                                    |
+| `SITE_URL`                           | The sitemap                                                     |
 
 ### Redirects and headers
 

@@ -1,5 +1,7 @@
-# *
+# Allow all user agents
 User-agent: *
+# Signal allowable AI consumption
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
 Allow: /
 
 # Host
