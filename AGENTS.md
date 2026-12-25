@@ -49,7 +49,7 @@ AI agents and search engines read the same lessons people do. Write for people f
 - `components/PageMeta.tsx` sets each page's title, description, canonical link, and social tags. Use it on every new page, and add the page to `utils/sitePages.ts`.
 - `utils/structuredData.ts` builds the JSON-LD. Only include what the page shows. Render it with `components/JsonLd.tsx` in the page body, never in `next/head`, which would put it ahead of Osano.
 - Every video needs an entry in `data/videos.json`. Leave out `uploadDate` if you don't know it, and the video is left out of the JSON-LD.
-- Don't add an AI training signal (`Content-Signal`) or name a crawler in `robots.txt` without asking. That's a policy decision.
+- `public/robots.txt` is written by hand. Its `Content-Signal` line says AI companies can train on, search, and answer from the lessons, the same as docs.cypress.io. Don't change that line or name a crawler without asking. That's a policy decision.
 
 ## Verify with Cypress
 
@@ -72,7 +72,7 @@ learn.cypress.io is a static export on Cloudflare Pages. The README's "Deploying
 - **e2e isn't proof:** `yarn start` is a Next server, so it applies `redirects()` and serves pages differently from the static host. For routing or config changes, also run `yarn build && yarn export` and check the Cloudflare preview deploy linked from the PR's **Cloudflare Pages** check.
 - **Yarn 1:** `packageManager` pins `yarn@1.22.22`. Don't upgrade Yarn or regenerate `yarn.lock` with another package manager: Yarn 4 rewrites the v1 lockfile, which fails the Cloudflare install.
 - **Environment variables:** read at build time, from the Cloudflare Pages project's settings. A new one has to be added there under exactly the name the code reads, then deployed.
-- **Build leftovers:** `yarn build` rewrites `public/sitemap.xml` and `public/robots.txt`, adds `public/sitemap-0.xml`, and reformats `tsconfig.json`. Don't commit those changes.
+- **Build leftovers:** `yarn build` rewrites `public/sitemap.xml`, adds `public/sitemap-0.xml`, and reformats `tsconfig.json`. Don't commit those changes.
 - **Search:** `components/Search.tsx` takes a `placement` (`desktop` or `mobile`) and mounts only while its header is on screen. Both headers stay in the DOM, and two mounted DocSearch instances would both open on Ctrl/⌘+K and `/`.
 
 ## FullStory
