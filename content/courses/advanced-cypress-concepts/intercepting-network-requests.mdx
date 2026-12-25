@@ -1,115 +1,181 @@
 # Intercepting Network Requests
 
-Knowing how to test network (http) requests and responses is important for every web application. In this lesson you will learn how to use <apiLink apiName="intercept" displayName="cy.intercept()" /> to manipulate and test network requests and responses.
+Use <apiLink apiName="intercept" displayName="cy.intercept()" /> to watch, wait for, or change the network requests your application makes. This lets you test what your application does with a response, including ones that are hard to get from a real server, like an empty list or an error.
 
-### Intercepting Server Requests
+In this lesson, you'll learn how to wait for a request, replace its response, and change only part of a response.
 
-The most basic way to intercept a server request is as follows:
+## How to wait for a request
 
-```js
-cy.intercept("POST", "/users")
-```
+To wait for a request, intercept it, give it an alias with <apiLink apiName="as" displayName=".as()" />, and pass the alias to <apiLink apiName="wait" displayName="cy.wait()" />. The request still goes to your server and the response is left alone. This is often called **spying** on a request.
 
-In this example we are intercepting any **POST** request to the **/users** route. Typically you will also **alias** an intercept to perform additional actions, like waiting, later in your test(s).
+```ts
+// cypress/e2e/signup.cy.ts
+describe("User sign-up", () => {
+  it("creates a user", () => {
+    cy.intercept("POST", "/users").as("signup")
 
-We explain how waiting works in the [Waiting & Retry-ability](/cypress-fundamentals/waiting-and-retry-ability) lesson.
+    cy.visit("/signup")
+    cy.get("[data-test='signup-username']").type("PainterJoy90")
+    cy.get("[data-test='signup-submit']").click()
 
-```js
-cy.intercept("POST", "/users").as("signup")
-
-// ...
-
-cy.wait("@signup")
-```
-
-### Overriding an existing intercept
-
-Sometimes you may need to override an already existing intercept by using a **fixture** to **mock** the response data. Let's look at an example from the [Real World App](https://github.com/cypress-io/cypress-realworld-app/blob/develop/cypress/tests/ui/transaction-feeds.spec.ts).
-
-```js
-beforeEach(() => {
-  // ...
-
-  cy.intercept("GET", "/transactions/public*").as("publicTransactions")
-
-  // ...
-})
-```
-
-In this example, we intercept any **GET** request to any route that matches **/transactions/public\***. We are doing this in a `beforeEach()`, which means this intercept will run before every test.
-
-Later on, in one of our tests, we use <apiLink apiName="intercept" displayName="cy.intercept()" /> to intercept and override this same **GET** and route but using a [fixture](https://on.cypress.io/network-requests#Fixtures) to mock the response.
-
-```js
-cy.intercept("GET", "/transactions/public*", {
-  // ...
-  fixture: "public-transactions.json",
-}).as("mockedPublicTransactions")
-```
-
-So as you can see, we can also intercept other intercepts and then provide mocked data using a **fixture**. We alias this intercept override as **mockedPublicTransactions**.
-
-### Changing Headers
-
-You can also use <apiLink apiName="intercept" displayName="cy.intercept()" /> to modify headers from a response.
-
-```js
-cy.intercept("GET", "/transactions/public*", {
-  headers: {
-    "X-Powered-By": "Express",
-    Date: new Date().toString(),
-  },
-})
-```
-
-In this example we are dynamically modifying the Date header and also adding a new header `"X-Powered-By": "Express"`.
-
-The original headers from the response will remain intact. These new headers are appended to the original ones.
-
-### Modifying Response Data
-
-Sometimes you will need to modify a portion of the response data while leaving everything else intact.
-
-```js
-cy.intercept("POST", "/bankaccounts", (req) => {
-  req.continue((res) => {
-    res.body.data.listBankAccount = []
+    cy.wait("@signup").its("response.statusCode").should("eq", 201)
   })
 })
 ```
 
-In this example, we are overriding the `listBankAccount` property and setting it to be an empty array. We need to use [.continue()](https://on.cypress.io/intercept#Controlling-the-outbound-request-with-reqcontinue) to modify the response data.
+In this example, we intercept any **POST** request to `/users` and name it `signup`. After we submit the form, `cy.wait("@signup")` pauses the test until the server responds. We explain how waiting works in the [Waiting & Retry-ability](/cypress-fundamentals/waiting-and-retry-ability) lesson.
 
-### Inspecting a Request
+## How to return a fake response
 
-You can also use intercept to inspect a request, in the callback passed to <apiLink apiName="intercept" displayName="cy.intercept()" />.
+To return a fake response, pass it to `cy.intercept()` after the method and URL. The request never reaches your server, so you decide exactly what your application gets back. This is called **stubbing** a response.
 
-```js
-cy.intercept("POST", apiGraphQL, (req) => {
-  const { body } = req
+A common way to do this is with a [fixture](https://on.cypress.io/network-requests#Fixtures), which is a file that holds your test data. Let's create one named `cypress/fixtures/public-transactions.json`:
 
-  if (
-    body.hasOwnProperty("operationName") &&
-    body.operationName === "CreateBankAccount"
-  ) {
-    req.alias = "gqlCreateBankAccountMutation"
-  }
+```json
+{
+  "results": [{ "id": 1, "description": "Coffee with Ada" }]
+}
+```
+
+Then we can use it in a test:
+
+```ts
+// cypress/e2e/stub-transactions.cy.ts
+describe("Public transactions", () => {
+  it("shows the transactions from the response", () => {
+    cy.intercept("GET", "/transactions/public*", {
+      fixture: "public-transactions.json",
+    }).as("mockedPublicTransactions")
+
+    cy.visit("/")
+    cy.wait("@mockedPublicTransactions")
+    cy.contains("Coffee with Ada")
+  })
 })
 ```
 
-In this example, we are using intercept to inspect a GraphQL query to determine what kind of query it is. If the query is `CreateBankAccount` then we are setting its alias to `gqlCreateBankAccountMutation`
+The `*` at the end of the URL matches anything up to the next `/`, including a query string like `?page=1`. It won't match a longer path like `/transactions/public/1`. For that, use `/transactions/public/**`.
 
-To learn more check out these resources in our docs:
+You can also return an error, which is a great way to test what your users see when something goes wrong:
+
+```ts
+// cypress/e2e/transactions-error.cy.ts
+describe("Public transactions", () => {
+  it("shows an error message when the server fails", () => {
+    cy.intercept("GET", "/transactions/public*", { statusCode: 500 })
+
+    cy.visit("/")
+    cy.contains("Something went wrong")
+  })
+})
+```
+
+## How to override an intercept for one test
+
+To override an intercept, call `cy.intercept()` again with the same method and URL. When more than one intercept matches a request, Cypress uses the one you defined **last**.
+
+This is handy when a `beforeEach()` hook intercepts a request for every test, but one test needs a different response.
+
+```ts
+// cypress/e2e/override-intercept.cy.ts
+describe("Public transactions", () => {
+  beforeEach(() => {
+    cy.intercept("GET", "/transactions/public*").as("publicTransactions")
+  })
+
+  it("shows the transactions from the server", () => {
+    cy.visit("/")
+    cy.wait("@publicTransactions")
+    cy.get("[data-test='transaction-list'] li").should("have.length", 3)
+  })
+
+  it("shows a message when there are no transactions", () => {
+    cy.intercept("GET", "/transactions/public*", {
+      body: { results: [] },
+    }).as("noTransactions")
+
+    cy.visit("/")
+    cy.wait("@noTransactions")
+    cy.contains("No transactions")
+  })
+})
+```
+
+The first test gets the real response. The second test gets an empty list, because its intercept was defined after the one in `beforeEach()`.
+
+:::tip
+Give the new intercept its own alias, and wait for that one. The first intercept never sees the request, so waiting for `@publicTransactions` in the second test would time out.
+:::
+
+You can see this pattern in the [transaction feed tests](https://github.com/cypress-io/cypress-realworld-app/blob/develop/cypress/tests/ui/transaction-feeds.spec.ts) for our Real World App.
+
+## How to change part of a response
+
+To change part of a real response, pass a function to `cy.intercept()` and call [req.continue()](https://on.cypress.io/intercept#Controlling-the-outbound-request-with-reqcontinue). Cypress sends the request to your server, then lets you edit the response before your application gets it.
+
+```ts
+// cypress/e2e/change-response.cy.ts
+describe("Public transactions", () => {
+  it("shows the changed description", () => {
+    cy.intercept("GET", "/transactions/public*", (req) => {
+      req.continue((res) => {
+        res.body.results[0].description = "Coffee with Ada"
+        res.headers["x-powered-by"] = "Express"
+      })
+    }).as("publicTransactions")
+
+    cy.visit("/")
+    cy.wait("@publicTransactions")
+      .its("response.headers")
+      .should("have.property", "x-powered-by", "Express")
+    cy.get("[data-test='transaction-list'] li")
+      .should("have.length", 3)
+      .first()
+      .should("contain", "Coffee with Ada")
+  })
+})
+```
+
+In this example, we change the first transaction's description and set one header. The other two transactions and the rest of the headers stay as the server sent them.
+
+:::info
+Passing `headers` without a function, like `cy.intercept("GET", "/transactions/public*", { headers: { ... } })`, does **not** add to the real response. It returns a fake response with your headers and an empty body. Use `req.continue()` to keep the original.
+:::
+
+## How to wait for one GraphQL request
+
+GraphQL requests usually all go to the same URL, so the URL can't tell them apart. Instead, look at the request's body and set `req.alias` when it's the operation you want.
+
+```ts
+// cypress/e2e/graphql.cy.ts
+describe("Bank accounts", () => {
+  it("creates a bank account", () => {
+    cy.intercept("POST", "/graphql", (req) => {
+      if (req.body.operationName === "CreateBankAccount") {
+        req.alias = "createBankAccount"
+      }
+    })
+
+    cy.visit("/bankaccounts")
+    cy.get("[data-test='bankaccount-new']").click()
+    cy.wait("@createBankAccount")
+    cy.contains("Bank account created")
+  })
+})
+```
+
+Only the `CreateBankAccount` request gets the `createBankAccount` alias, so `cy.wait()` ignores any other GraphQL requests the page makes.
+
+## Learn more
 
 - [Network Requests](https://on.cypress.io/network-requests)
-- [Fixtures](https://on.cypress.io/network-requests#Fixtures)
-- [Intercept API docs](https://on.cypress.io/intercept)
+- [cy.intercept() API docs](https://on.cypress.io/intercept)
 - [Stubs, Spies & Clocks](https://on.cypress.io/stubs-spies-and-clocks)
 
 ## Practice
 
-If you would like to practice intercepting Network Requests and working with the Network in general with Cypress, we have created the [cypress-realworld-testing-blog repository](https://github.com/cypress-io/cypress-realworld-testing-blog). The installation instructions are located in the **README.md** file.
+If you would like to practice working with network requests in Cypress, we have created the [cypress-realworld-testing-blog repository](https://github.com/cypress-io/cypress-realworld-testing-blog). The installation instructions are in the **README.md** file.
 
-The practice file you are looking for can be found in **cypress/e2e/Practice/network-requests.spec.js**.
+The practice file is **cypress/e2e/Practice/network-requests.spec.js**.
 
-Should you get stuck or need some help, all of the answers are provided within **cypress/e2e/Answers/network-requests.spec.js**
+Should you get stuck or need some help, all of the answers are in **cypress/e2e/Answers/network-requests.spec.js**.

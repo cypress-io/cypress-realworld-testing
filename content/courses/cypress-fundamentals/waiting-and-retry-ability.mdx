@@ -1,64 +1,139 @@
 # Waiting & Retry-ability
 
-## Retry-ability & Flake resistance
+Cypress waits for your application automatically. If an element isn't on the page yet, or its text hasn't updated, Cypress keeps checking for up to 4 seconds before it fails your test. That means you rarely need to tell it to wait.
 
-Retry-ability is a core feature of Cypress and having a proper understanding of it is incredibly important. While some other testing tools require you to add "hard" waits, where you tell the tool to wait for a specified amount of time, Cypress will automatically wait for you. Since [Cypress runs in the browser](/cypress-fundamentals/cypress-runs-in-the-browser), it understands everything that is happening within your application.
+In this lesson, you'll learn what Cypress waits for on its own, how to reuse an element with an alias, and how to wait for a specific network request.
 
-Cypress is notified the moment the page loads and the moment it unloads. It is also notified of any events that are fired. Cypress is smart enough to know how fast an element is animating and will wait for it to stop animating before acting upon it. It will also automatically wait until an element becomes visible, becomes enabled, or when another element is no longer covering it.
+## How Cypress retries commands and assertions
 
-Cypress will pause executing any commands when a page transition happens until the new page has fully loaded.
+When a query or an assertion doesn't pass right away, Cypress runs it again until it passes or time runs out. This is called **retry-ability**, and it's what keeps a test from failing just because your application took a moment to respond.
 
-## Aliases
+Let's take a look at an example. This home page loads its list of transactions from a server, so the list is empty when the page first appears.
 
-In Cypress, we use [Aliases](https://on.cypress.io/variables-and-aliases#Aliases) to reference [elements](https://on.cypress.io/variables-and-aliases#Elements), [requests](https://on.cypress.io/variables-and-aliases#Requests), or [intercepts](https://on.cypress.io/variables-and-aliases#Intercepts) across our tests.
-
-To create an alias use the <apiLink apiName="as" displayName=".as()" /> function, like so:
-
-```js
-// Create an alias using the `as()` Cypress Command
-cy.get("table").find("tr").as("rows")
-```
-
-This will get the `<table>` HTML element, find all of the `<tr>` elements, and allow us to reference them as `@rows` throughout our tests.
-
-We can access our alias using <apiLink apiName="get" displayName="cy.get()" /> by adding the `@` character before our alias name, like so:
-
-```js
-// Reference Cypress Alias `rows`
-cy.get("@rows")
-```
-
-`@rows` is now a reference to the collection of `<tr>` elements that can be chained off of and interacted with as you would any other elements with Cypress.
-
-## Explicit Waits
-
-Even though Cypress is incredibly smart in handling automatic waiting, there are times when you explicitly want to wait for something. For example, you may want to wait on a specific network request to finish before moving forward. The best way to handle these waits is to wait on aliases. Anything that can be aliased can be waited upon, like elements, intercepts, requests, etc.
-
-Let's take a look at an example of what this looks like in practice.
-
-```js
-describe("User Sign-up and Login", () => {
-  beforeEach(() => {
-    cy.request("POST", "/users").as("signup") // creating the signup alias
-  })
-
-  it("should allow a visitor to sign-up, login, and logout", () => {
+```ts
+// cypress/e2e/transactions.cy.ts
+describe("Transactions", () => {
+  it("shows every transaction", () => {
     cy.visit("/")
-    // ...
-
-    cy.wait("@signup") // waiting upon the signup alias
-
-    // ...
+    cy.get("[data-test='transaction-list'] li").should("have.length", 3)
   })
 })
 ```
 
-In this example, we are creating an alias called **signup** for the POST request to the **/users** endpoint. Then within our test, we tell Cypress to wait upon the **signup** alias to complete before continuing on with our test.
+Here, <apiLink apiName="get" displayName="cy.get()" /> looks for the list items and <apiLink apiName="should" displayName=".should()" /> checks that there are three. If there aren't, Cypress goes back, gets the list items again, and checks again. As soon as it finds three, the test moves on, so it only waits as long as it needs to.
 
-The [Real World App](https://github.com/cypress-io/cypress-realworld-app) is full of examples of waiting upon aliases, and we go over several examples within the "Real World Examples" section later on.
+If the three items never show up, the test fails with an error like this:
 
-To learn more about waiting and retry-ability, please check out the following sections of our docs:
+```text
+Timed out retrying after 4000ms: Expected to find element: `[data-test='transaction-list'] li`, but never found it.
+```
 
-[Retry-ability](https://on.cypress.io/retry-ability)
+The 4 seconds come from the [defaultCommandTimeout](https://on.cypress.io/configuration#Timeouts) setting. When you know one part of your application is slower, give that command more time instead of changing the setting for every test:
 
-[Flake resistant](https://on.cypress.io/why-cypress#Flake-resistant)
+```ts
+cy.get("[data-test='transaction-list'] li", { timeout: 10000 }).should(
+  "have.length",
+  3
+)
+```
+
+This gives the list up to 10 seconds to load, and the assertion after it gets the same 10 seconds.
+
+## What Cypress waits for before it clicks or types
+
+Before Cypress clicks an element or types into it, it waits until a real user could do the same. Commands like <apiLink apiName="click" displayName=".click()" /> and <apiLink apiName="type" displayName=".type()" /> wait until the element:
+
+- is visible
+- is enabled
+- has stopped animating
+- isn't covered by another element
+
+For example, this **Save** button is disabled until the page finishes loading:
+
+```ts
+// cypress/e2e/save.cy.ts
+describe("Save button", () => {
+  it("saves once the button is enabled", () => {
+    cy.visit("/")
+    cy.get("[data-test='save']").click()
+    cy.contains("Saved")
+  })
+})
+```
+
+We don't need to check whether the button is enabled. Cypress waits for that, then clicks it once. You can see the full list of checks in our docs on [interacting with elements](https://on.cypress.io/interacting-with-elements).
+
+Cypress also waits for pages to load. When a click takes the user to a new page, Cypress pauses your test until that page has loaded.
+
+## How to reuse an element with an alias
+
+An alias is a name you give to something so you can use it again later in your test. To create one, use the <apiLink apiName="as" displayName=".as()" /> command. To use it, put an `@` in front of the name.
+
+```ts
+// cypress/e2e/aliases.cy.ts
+describe("Transactions", () => {
+  it("shows the newest transaction first", () => {
+    cy.visit("/")
+    cy.get("[data-test='transaction-list']").find("li").as("transactions")
+
+    cy.get("@transactions").should("have.length", 3)
+    cy.get("@transactions").first().should("contain", "Dinner")
+  })
+})
+```
+
+In this example, `cy.get("@transactions")` gets the list items without repeating the selector. Cypress looks them up again each time you use the alias, so you get what's on the page now, not what was there when you created it.
+
+You can also create aliases for [network requests](https://on.cypress.io/variables-and-aliases#Intercepts), which is how you wait for one to finish.
+
+## How to wait for a network request
+
+To wait for a request your application makes, intercept it with <apiLink apiName="intercept" displayName="cy.intercept()" />, give it an alias, and pass that alias to <apiLink apiName="wait" displayName="cy.wait()" />.
+
+```ts
+// cypress/e2e/signup.cy.ts
+describe("User sign-up", () => {
+  it("welcomes a new user", () => {
+    cy.intercept("POST", "/users").as("signup")
+
+    cy.visit("/signup")
+    cy.get("[data-test='signup-username']").type("PainterJoy90")
+    cy.get("[data-test='signup-submit']").click()
+
+    cy.wait("@signup").its("response.statusCode").should("eq", 201)
+    cy.contains("Welcome, PainterJoy90")
+  })
+})
+```
+
+We set up the intercept **before** visiting the page, so Cypress is already listening when the form is submitted. Then `cy.wait("@signup")` pauses the test until the server responds, and we check that the response had a status code of `201`.
+
+If your application never makes the request, `cy.wait()` fails after 5 seconds:
+
+```text
+Timed out retrying after 5000ms: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `signup`. No request ever occurred.
+```
+
+When you see this error, check that the method and URL match the request, and that you called `cy.intercept()` before your application sent it.
+
+:::info
+`cy.wait()` only accepts aliases created with `cy.intercept()`. To wait for an element, use `cy.get()` with an assertion. There's nothing to wait for after <apiLink apiName="request" displayName="cy.request()" /> either, because it already waits for the response.
+:::
+
+You can learn more in our lesson on [intercepting network requests](/advanced-cypress-concepts/intercepting-network-requests), and see `cy.wait()` used throughout our [Real World Examples](/real-world-examples).
+
+## Why you should avoid waiting for a fixed time
+
+You can also pass a number to `cy.wait()` to pause for that many milliseconds, but we don't recommend it:
+
+```ts
+cy.wait(3000) // Always waits 3 seconds
+```
+
+If your application is ready in half a second, your test still waits for three. If it takes four, your test fails anyway. An assertion or a request alias waits exactly as long as it needs to, so your tests are both faster and more reliable.
+
+## Learn more
+
+- [Retry-ability](https://on.cypress.io/retry-ability)
+- [Aliases](https://on.cypress.io/variables-and-aliases#Aliases)
+- [Unnecessary waiting](https://on.cypress.io/best-practices#Unnecessary-Waiting)

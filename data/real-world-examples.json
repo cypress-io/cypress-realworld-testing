@@ -31,7 +31,7 @@
       {
         "title": "Authentication Overview and Setup",
         "slug": "authentication-overview-and-setup",
-        "description": "Understand what is happening beforeEach() test is run"
+        "description": "How the authentication tests seed the database and intercept sign-up and bank account requests before each test."
       },
       {
         "title": "Unauthenticated Users",
@@ -64,7 +64,7 @@
       {
         "title": "User Settings Overview and Setup",
         "slug": "user-settings-overview-and-setup",
-        "description": "Understand what is happening beforeEach() test is run"
+        "description": "How the user settings tests seed the database, log in, and open the settings page before each test."
       },
       {
         "title": "User Setting Form Errors",
@@ -74,7 +74,7 @@
       {
         "title": "Updating User Settings",
         "slug": "updating-user-settings",
-        "description": "Verifies that a user is able to update their peronsal info and settings"
+        "description": "Verifies that a user is able to update their personal info and settings"
       }
     ]
   },
@@ -87,7 +87,7 @@
       {
         "title": "Bank Accounts Overview and Setup",
         "slug": "bank-accounts-overview-and-setup",
-        "description": "Understand what is happening beforeEach() test is run"
+        "description": "How the bank account tests seed the database, give each GraphQL request an alias, and log in before each test."
       },
       {
         "title": "Creating a New Bank Account",
@@ -110,7 +110,7 @@
       {
         "title": "New Transaction Overview and Setup",
         "slug": "new-transaction-overview-and-setup",
-        "description": "Understand what is happening beforeEach() test is run"
+        "description": "How the new transaction tests seed the database, intercept requests, and choose a sender and a contact before each test."
       },
       {
         "title": "Submitting a Payment to Another User",
@@ -125,7 +125,7 @@
       {
         "title": "Searching by Attributes",
         "slug": "searching-by-attributes",
-        "description": "Verifies that users can seach and filter transactions by attributes"
+        "description": "Verifies that users can search and filter transactions by attributes"
       }
     ]
   },
@@ -138,7 +138,7 @@
       {
         "title": "Transaction Feeds Overview and Setup",
         "slug": "transaction-feeds-overview-and-setup",
-        "description": "Understand what is happening beforeEach() test is run"
+        "description": "How the transaction feed tests describe the public, friends, and personal feeds, and what they set up before each test."
       },
       {
         "title": "App Layout and Responsiveness",
@@ -148,7 +148,7 @@
       {
         "title": "Renders Transactions Item Variations in Feed",
         "slug": "renders-transactions-item-variations-in-feed",
-        "description": "Verfifies the correct transaction and is rendered dependent upon its state and status"
+        "description": "Verifies that the correct transaction is rendered depending on its state and status"
       },
       {
         "title": "Filters Transaction Feeds by Date Range",
@@ -171,7 +171,7 @@
       {
         "title": "Notifications Overview and Setup",
         "slug": "notifications-overview-and-setup",
-        "description": "Understand what is happening beforeEach() test is run"
+        "description": "How the notification tests seed the database, intercept requests, and get three users before each test."
       },
       {
         "title": "Renders an Empty Notifications State",
@@ -194,7 +194,7 @@
       {
         "title": "Transaction View Overview and Setup",
         "slug": "transaction-view-overview-and-setup",
-        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit"
+        "description": "How the transaction view tests log in, find a pending payment request, and open the personal feed before each test."
       },
       {
         "title": "Transactions Navigation Tabs are Hidden on a Transaction View Page",
@@ -214,7 +214,7 @@
       {
         "title": "Does not Display Accept or Reject Buttons on Completed Request",
         "slug": "does-not-display-accept-reject-buttons-on-completed-request",
-        "description": "Verfies that completed requests do not display the accept or reject buttons"
+        "description": "Verifies that completed requests do not display the accept or reject buttons"
       }
     ]
   }

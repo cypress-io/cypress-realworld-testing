@@ -1,10 +1,14 @@
-import Head from "next/head"
 import dynamic from "next/dynamic"
+import { find } from "lodash/fp"
 import Layout from "../../components/Layout"
+import JsonLd from "../../components/JsonLd"
+import PageMeta from "../../components/PageMeta"
 import CourseHero from "../../components/Course/CourseHero"
 import CourseContent from "../../components/Course/CourseContent"
 import { progressService } from "../../machines/progressService"
 import coursesJson from "../../data/courses.json"
+import { courses as allCourses } from "../../utils/sitePages"
+import { courseJsonLd } from "../../utils/structuredData"
 import { Lesson } from "common"
 
 const CourseNextLessonBtn = dynamic(
@@ -39,10 +43,8 @@ export default function SectionPage({
       courses={courses}
       progressService={progressService}
     >
-      <Head>
-        <title>{title} | Cypress Testing Tools</title>
-        <meta name="description" content={description} />
-      </Head>
+      <PageMeta path={`/${course}`} title={title} description={description} />
+      <JsonLd data={courseJsonLd(find({ path: `/${course}` }, allCourses))} />
 
       <CourseHero
         title={title}
