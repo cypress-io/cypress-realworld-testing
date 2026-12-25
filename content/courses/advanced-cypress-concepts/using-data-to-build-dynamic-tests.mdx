@@ -9,13 +9,18 @@ When we speak of "Data-Driven Tests," we refer to using variables, fixtures, or 
 For example, let's say you have a test which tests the newsletter signup form in your app. You could hard code the data, like so:
 
 ```js
-cy.get('[data-test="first-name"]').type("Ada")
-cy.get('[data-test="email"]').type("ada@example.com")
+// cypress/e2e/newsletter.cy.js
+it("fills out the newsletter form", () => {
+  cy.visit("/newsletter")
+  cy.get('[data-test="first-name"]').type("Ada")
+  cy.get('[data-test="email"]').type("ada@example.com")
+})
 ```
 
 Or you could use data from variables.
 
 ```js
+// cypress/e2e/newsletter.cy.js
 const users = [
   {
     firstName: "John",
@@ -27,15 +32,18 @@ const users = [
   },
 ]
 
-cy.get('[data-test="first-name"]').type(users[0].firstName)
-cy.get('[data-test="email"]').type(users[0].email)
+it("fills out the newsletter form", () => {
+  cy.visit("/newsletter")
+  cy.get('[data-test="first-name"]').type(users[0].firstName)
+  cy.get('[data-test="email"]').type(users[0].email)
+})
 ```
 
 You could also keep the data in a [fixture](https://on.cypress.io/fixture) file, or use an actual user from your database. Let's look at fixtures first.
 
 ## Using data from a fixture
 
-Let's say you move those same users into a fixture file at `cypress/fixtures/users.json`.
+A fixture is a file that holds your test data, so many tests can share it. Let's say you have a couple of users in a fixture file at `cypress/fixtures/users.json`.
 
 ```json
 [
@@ -44,16 +52,17 @@ Let's say you move those same users into a fixture file at `cypress/fixtures/use
 ]
 ```
 
-There are two ways to get this data into your tests, and the one to use depends on when you need it:
+There are two ways to get data from a fixture into your tests, and the one to use depends on when you need it:
 
 - **Use `cy.fixture()` inside a test** when you only need the data while that test is running, such as to fill out a form.
 - **Import the JSON file** when you need the data to generate the tests themselves.
 
 ### Load the data inside a test
 
-Like other Cypress commands, <apiLink apiName="fixture" displayName="cy.fixture()" /> does not return its data right away, so you cannot assign the result to a variable. Instead, use <apiLink apiName="then" displayName=".then()" /> to work with the data once it has loaded.
+To use a fixture inside a test, load it with <apiLink apiName="fixture" displayName="cy.fixture()" /> and work with the data in <apiLink apiName="then" displayName=".then()" />. Like other Cypress commands, `cy.fixture()` does not return its data right away, so you cannot assign the result to a variable.
 
 ```js
+// cypress/e2e/newsletter.cy.js
 it("fills out the form with a user from a fixture", () => {
   cy.visit("/newsletter")
 
@@ -66,9 +75,10 @@ it("fills out the form with a user from a fixture", () => {
 
 Cypress loads `users.json`, parses it, and passes the array to our callback function as `users`.
 
-If several tests need the same fixture, you can load it in a `beforeEach()` hook and give it an [alias](https://on.cypress.io/variables-and-aliases) with <apiLink apiName="as" displayName=".as()" />. An alias does not create a variable called `usersData`. Instead, Cypress makes the data available as `this.usersData`.
+If several tests need the same fixture, you can load it in a `beforeEach()` hook and give it an [alias](https://on.cypress.io/variables-and-aliases) with <apiLink apiName="as" displayName=".as()" />. An alias does not create a variable called `usersData`. If you try to use one, your test fails with `usersData is not defined`. Instead, Cypress makes the data available as `this.usersData`.
 
 ```js
+// cypress/e2e/newsletter.cy.js
 describe("Newsletter signup", () => {
   beforeEach(() => {
     cy.fixture("users.json").as("usersData")
@@ -82,7 +92,7 @@ describe("Newsletter signup", () => {
 })
 ```
 
-Notice that the test uses `function ()` instead of an arrow function. Cypress stores aliases on Mocha's test context, which Mocha passes to your test as `this`. Arrow functions do not get their own `this`, so inside of one, `this.usersData` throws an error.
+Notice that the test uses `function ()` instead of an arrow function. Cypress stores aliases on Mocha's test context, which Mocha passes to your test as `this`. Arrow functions do not get their own `this`, so inside of one, `this.usersData` fails with `Cannot read properties of undefined (reading 'usersData')`.
 
 :::tip
 
@@ -92,7 +102,7 @@ If you prefer arrow functions, you can skip `this` and read the alias with `cy.g
 
 ### Import the data to generate tests
 
-So far, our data has only changed what happens inside of a test. We can also use it to create the tests. Since [Cypress is just JavaScript](/cypress-fundamentals/cypress-is-just-javascript), we can import the JSON file and loop over it, creating one `it()` for each user.
+To create one test for each row of your data, import the JSON file and call `it()` inside of a loop. This works because [Cypress is just JavaScript](/cypress-fundamentals/cypress-is-just-javascript). Let's create a test for each user in `cypress/fixtures/users.json`.
 
 ```js
 // cypress/e2e/newsletter.cy.js
@@ -113,7 +123,7 @@ describe("Newsletter signup", () => {
 
 This gives us two separate tests, "signs up John" and "signs up Jane." Each one passes or fails on its own, and its title tells you which user it was for. To cover another user, all you have to do is add a row to `users.json`.
 
-Why not use `cy.fixture()` here? Cypress needs to know about all of your tests before it runs the first one. The import is ready as soon as the spec file loads, but `cy.fixture()` can only run inside of a test or hook, and by then it is too late to add more tests.
+Why not use `cy.fixture()` to generate the tests? Cypress needs to know about all of your tests before it runs the first one. The import is ready as soon as the spec file loads, but `cy.fixture()` can only run inside of a test or hook, and by then it is too late to add more tests. If you call it anywhere else, you will see the error `` Cannot call `cy.fixture()` outside a running test ``.
 
 :::info
 
@@ -123,12 +133,15 @@ Watch out for calling `it()` inside of a `cy.fixture()` callback. Those tests ne
 
 ## Using data from remote systems (API, database, etc.) to drive seed data and tests
 
+When your data lives in a database or behind an API, fetch it in a `beforeEach()` hook and save it where your tests can read it. In this example, we ask the database for some users and store three of them in an object named `ctx`.
+
 ```js
+// cypress/e2e/newsletter.cy.js
 describe("Newsletter signup", () => {
   const ctx = {}
 
   beforeEach(() => {
-    // ...
+    cy.visit("/newsletter")
 
     cy.database("filter", "users").then((users) => {
       ctx.userA = users[0]
@@ -144,7 +157,7 @@ describe("Newsletter signup", () => {
 })
 ```
 
-In this example, `cy.database()` is a custom Cypress command which performs operations on our database depending upon which arguments are passed into it. You can learn how [the `cy.database()` command works](/real-world-examples/custom-cypress-commands#cydatabase).
+The hook finishes before each test starts, so `ctx.userA` is ready by the time we type it into the form. `cy.database()` is a custom Cypress command which performs operations on our database depending upon which arguments are passed into it. You can learn how [the `cy.database()` command works](/real-world-examples/custom-cypress-commands#cydatabase).
 
 ## Benefits of Data-Driven Tests
 
