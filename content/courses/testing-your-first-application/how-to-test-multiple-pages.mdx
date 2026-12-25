@@ -6,7 +6,7 @@ In this lesson, we are going to learn how to write tests that span multiple page
 
 In the context of our course application, on the home page, there is a section for each course, like so:
 
-![Screen Shot 2022-07-12 at 8.25.04 AM.png](/images/testing-your-first-application/how-to-test-multiple-pages/Screen_Shot_2022-07-12_at_8.25.04_AM.png)
+![The first course on the home page, “Testing Your First Next.js Application,” with its three lessons and a “Get started” button.](/images/testing-your-first-application/how-to-test-multiple-pages/Screen_Shot_2022-07-12_at_8.25.04_AM.png)
 
 :::tip
 You can click on the images to enlarge them.
@@ -14,7 +14,7 @@ You can click on the images to enlarge them.
 
 The “Get started” button links to the course page and provides more details about the lessons contained within that course.
 
-![screencapture-localhost-3000-testing-your-first-application-2022-07-12-08_25_51.png](/images/testing-your-first-application/how-to-test-multiple-pages/screencapture-localhost-3000-testing-your-first-application-2022-07-12-08_25_51.png)
+![The course page that “Get started” opens, with the lesson list and a “Start Course” button.](/images/testing-your-first-application/how-to-test-multiple-pages/screencapture-localhost-3000-testing-your-first-application-2022-07-12-08_25_51.png)
 
 ## Writing our multiple page test
 
@@ -74,11 +74,20 @@ As you can see, by using context we can wrap all of the tests related to the her
 
 If we run our tests, everything is still passing.
 
-![Screen Shot 2022-07-12 at 8.34.26 AM.png](/images/testing-your-first-application/how-to-test-multiple-pages/Screen_Shot_2022-07-12_at_8.34.26_AM.png)
+![Both tests passing in Cypress, grouped under the “Hero section” heading.](/images/testing-your-first-application/how-to-test-multiple-pages/Screen_Shot_2022-07-12_at_8.34.26_AM.png)
 
 Also, when you are running your tests in headless mode, which is how they will run in Continuous Integration, you will see the following in the output.
 
-![Screen Shot 2022-07-12 at 8.36.33 AM.png](/images/testing-your-first-application/how-to-test-multiple-pages/Screen_Shot_2022-07-12_at_8.36.33_AM.png)
+![The terminal output from cypress run, with both tests grouped under “home page” and “Hero section.”](/images/testing-your-first-application/how-to-test-multiple-pages/Screen_Shot_2022-07-12_at_8.36.33_AM.png)
+
+```text
+  home page
+    Hero section
+      ✓ the h1 contains the correct text
+      ✓ the features on the homepage are correct
+
+  2 passing
+```
 
 Notice how all of the tests related to the hero section are nested underneath the “Hero section” heading. This too makes it very easy to understand which tests are for what at a quick glance.
 
@@ -122,7 +131,7 @@ context("Courses section", () => {
 
 Now, we need to get the “Get started” button, however, there is a slight problem. The “Get started” buttons do not have a `data-test` attribute on them. Since we have access to our application's source code, we could easily add them, however, what do we do if we don’t? If we inspect the DOM, with our browser’s dev tools, we can see that each course is wrapped in the following markup.
 
-![Screen Shot 2022-07-12 at 8.50.32 AM.png](/images/testing-your-first-application/how-to-test-multiple-pages/Screen_Shot_2022-07-12_at_8.50.32_AM.png)
+![The browser's dev tools with the first course's wrapper element highlighted, showing its data-test attribute, course-0.](/images/testing-your-first-application/how-to-test-multiple-pages/Screen_Shot_2022-07-12_at_8.50.32_AM.png)
 
 ```html
 <div data-test="course-0"></div>
@@ -138,7 +147,7 @@ context("Courses section", () => {
 })
 ```
 
-![Screen Shot 2022-07-12 at 8.57.15 AM.png](/images/testing-your-first-application/how-to-test-multiple-pages/Screen_Shot_2022-07-12_at_8.57.15_AM.png)
+![The find a step selected in the command log, with four matching links highlighted in the first course.](/images/testing-your-first-application/how-to-test-multiple-pages/Screen_Shot_2022-07-12_at_8.57.15_AM.png)
 
 If we run our test, you will see that Cypress has found four `<a>` tags within the `<div data-test="course-0">` element. In a previous test, we used [eq](https://on.cypress.io/eq) to select a specific element from the returned array. However, using the `eq` method here would lead to a brittle test if a lesson is added or removed from the course.
 
@@ -166,7 +175,7 @@ context("Courses section", () => {
 Remember to follow the [best practices](https://on.cypress.io/selecting-elements) for selecting elements when possible. Sometimes it's not possible (like above), so use a method that won't be brittle if the markup or data in the HTML changes.
 :::
 
-![Screen Shot 2022-07-12 at 9.01.18 AM.png](/images/testing-your-first-application/how-to-test-multiple-pages/Screen_Shot_2022-07-12_at_9.01.18_AM.png)
+![The test after clicking “Get started,” now showing the course page on the right.](/images/testing-your-first-application/how-to-test-multiple-pages/Screen_Shot_2022-07-12_at_9.01.18_AM.png)
 
 As you can see we have successfully clicked on our button and navigated to the course page.
 
@@ -185,7 +194,7 @@ context("Courses section", () => {
 
 We are using the [location](https://on.cypress.io/location) API to get the “pathname” which is the URL of our application. Then we write our assertion to make sure that it equals the correct URL or path.
 
-![Screen Shot 2022-07-12 at 9.10.40 AM.png](/images/testing-your-first-application/how-to-test-multiple-pages/Screen_Shot_2022-07-12_at_9.10.40_AM.png)
+![The test passing, with a check that the pathname equals /testing-your-first-application in the command log.](/images/testing-your-first-application/how-to-test-multiple-pages/Screen_Shot_2022-07-12_at_9.10.40_AM.png)
 
 Congrats! You have now learned how to write tests that span multiple pages.
 

@@ -1,0 +1,50 @@
+{
+  "x0QuiEJUf6s": {
+    "title": "Testing your first application - Lesson 02 - Installing Cypress and writing your first test",
+    "description": "Learn how to install Cypress and write your first tests, with command chaining, best practices, and beforeEach hooks.",
+    "uploadDate": "2022-07-21",
+    "duration": "PT18M20S"
+  },
+  "WHDvViZazWI": {
+    "title": "Real World Testing with Cypress - Command Chaining",
+    "description": "How Cypress chains commands together, with each command passing its subject to the next one.",
+    "uploadDate": "2022-07-21",
+    "duration": "PT1M27S"
+  },
+  "lLk_oPeUcNQ": {
+    "title": "Testing your first application - Lesson 05 - How to test user journeys",
+    "description": "Learn what user journeys are, why they are important, and how to write tests for them.",
+    "uploadDate": "2022-07-21",
+    "duration": "PT5M33S"
+  },
+  "Q1rHmOYyGDo": {
+    "title": "Testing your first application - Lesson 03 - Testing forms and custom Cypress commands",
+    "description": "Learn how to write custom Cypress commands and test forms.",
+    "uploadDate": "2022-07-21",
+    "duration": "PT8M3S"
+  },
+  "5F7t9IPoUvo": {
+    "title": "Real World Testing with Cypress - custom cypress commands",
+    "description": "What custom Cypress commands are, and how to write your own to avoid repeating code in your tests.",
+    "uploadDate": "2022-07-21",
+    "duration": "PT1M32S"
+  },
+  "USX6AntcPyg": {
+    "title": "GitHub Actions + Cypress: What is Continuous Integration?",
+    "description": "What continuous integration (CI) is, and why teams use it to run their tests on every code change.",
+    "uploadDate": "2021-06-07",
+    "duration": "PT1M9S"
+  },
+  "-dgsVek-5sE": {
+    "title": "Testing your first application - Lesson 01 - App install and overview",
+    "description": "Learn how to install Node.js and VSCode, download and install the application we will be testing, and find your way around its pages and features.",
+    "uploadDate": "2022-07-21",
+    "duration": "PT4M38S"
+  },
+  "ZyalhygcSRw": {
+    "title": "Testing your first application - Lesson 04 - How to test multiple pages",
+    "description": "Learn how to test multiple pages and organize your tests with context.",
+    "uploadDate": "2022-07-21",
+    "duration": "PT5M39S"
+  }
+}

@@ -29,15 +29,15 @@ git clone https://github.com/cypress-io/cypress-realworld-testing-course-app.git
 
 If you are not familiar with Git or don't have it installed, you can [download a zip file of the repo](https://github.com/cypress-io/cypress-realworld-testing-course-app).
 
-![Screen Shot 2022-06-27 at 4.05.46 PM.png](/images/testing-your-first-application/app-install-and-overview/Screen_Shot_2022-06-27_at_4.05.46_PM.png)
+![The course app's repository on GitHub, with the branch menu outlined and set to the start branch.](/images/testing-your-first-application/app-install-and-overview/Screen_Shot_2022-06-27_at_4.05.46_PM.png)
 
 :::tip
 You can click on the images to enlarge them.
 :::
 
-Click the green “Code” button, then click “Download ZIP.” This downloads a zip file of the repo onto your computer, which you will then need to unzip.
+Check that the branch menu above the list of files says `start`, which is the branch this course uses. Click the green “Code” button, then click “Download ZIP.” This downloads a zip file of the repo onto your computer, which you will then need to unzip.
 
-![Screen Shot 2022-06-27 at 3.54.47 PM.png](/images/testing-your-first-application/app-install-and-overview/Screen_Shot_2022-06-27_at_3.54.47_PM.png)
+![The Code menu open on GitHub, with Download ZIP highlighted at the bottom.](/images/testing-your-first-application/app-install-and-overview/Screen_Shot_2022-06-27_at_3.54.47_PM.png)
 
 ## Installing Node.js
 
@@ -57,15 +57,17 @@ With Node and Chrome installed, you will also need a text editor to open the pro
 
 In VSCode, open the project via **File > Open Folder** and select the course app folder.
 
-![Screen Shot 2022-06-28 at 8.12.25 AM.png](/images/testing-your-first-application/app-install-and-overview/Screen_Shot_2022-06-28_at_8.12.25_AM.png)
+![The File menu in VSCode with Open Folder selected.](/images/testing-your-first-application/app-install-and-overview/Screen_Shot_2022-06-28_at_8.12.25_AM.png)
 
 With the application open in VSCode, you can use the built-in terminal to install the project's dependencies.
 
 Open the terminal via **Terminal > New Terminal**.
 
-![Screen Shot 2022-06-28 at 8.14.01 AM.png](/images/testing-your-first-application/app-install-and-overview/Screen_Shot_2022-06-28_at_8.14.01_AM.png)
+![The Terminal menu in VSCode with New Terminal selected.](/images/testing-your-first-application/app-install-and-overview/Screen_Shot_2022-06-28_at_8.14.01_AM.png)
 
-![Screen Shot 2022-06-28 at 8.14.17 AM.png](/images/testing-your-first-application/app-install-and-overview/Screen_Shot_2022-06-28_at_8.14.17_AM.png)
+![VSCode with a new, empty terminal open at the bottom of the window.](/images/testing-your-first-application/app-install-and-overview/Screen_Shot_2022-06-28_at_8.14.17_AM.png)
+
+A terminal opens at the bottom of the window, already in the course app's folder.
 
 ## Installing the npm dependencies
 
@@ -83,7 +85,7 @@ Now install all of the project's npm dependencies:
 npm install
 ```
 
-![Screen Shot 2022-06-28 at 8.19.48 AM.png](/images/testing-your-first-application/app-install-and-overview/Screen_Shot_2022-06-28_at_8.19.48_AM.png)
+![The terminal after npm install finishes, reporting how many packages were added.](/images/testing-your-first-application/app-install-and-overview/Screen_Shot_2022-06-28_at_8.19.48_AM.png)
 
 :::info
 We will be writing all of our Cypress tests in **TypeScript** throughout this course. You don't need to install anything extra to follow along. TypeScript is already included as a dependency of the course app, so running `npm install` above sets you up to write your tests in TypeScript.
@@ -97,11 +99,11 @@ With the dependencies installed, you can start the application's development ser
 npm run dev
 ```
 
-![Screen Shot 2022-06-28 at 8.21.11 AM.png](/images/testing-your-first-application/app-install-and-overview/Screen_Shot_2022-06-28_at_8.21.11_AM.png)
+![The terminal after npm run dev, with the message “started server on 0.0.0.0:3000, url: http://localhost:3000.”](/images/testing-your-first-application/app-install-and-overview/Screen_Shot_2022-06-28_at_8.21.11_AM.png)
 
 Then open your web browser and enter [localhost:3000](http://localhost:3000) in the address bar to view the running app.
 
-![Screen Shot 2022-06-28 at 8.22.10 AM.png](/images/testing-your-first-application/app-install-and-overview/Screen_Shot_2022-06-28_at_8.22.10_AM.png)
+![The course application's home page open in a browser at localhost:3000.](/images/testing-your-first-application/app-install-and-overview/Screen_Shot_2022-06-28_at_8.22.10_AM.png)
 
 ## App Overview
 
@@ -111,29 +113,29 @@ Before writing any tests, it helps to have a basic understanding of the app's pa
 
 ### Home Page
 
-![screencapture-localhost-3000-2022-06-28-08_25_02.png](/images/testing-your-first-application/app-install-and-overview/screencapture-localhost-3000-2022-06-28-08_25_02.png)
+![The full home page, with the main heading at the top and three courses below it. Each course lists its lessons and has a “Get started” button.](/images/testing-your-first-application/app-install-and-overview/screencapture-localhost-3000-2022-06-28-08_25_02.png)
 
 The home page is a landing page that showcases the app's three courses. Each course lists the lessons it contains along with a “Get started” button. Clicking that button takes you to the course's landing page.
 
 ### Course Page
 
-![screencapture-localhost-3000-testing-your-first-application-2022-06-28-08_31_47.png](/images/testing-your-first-application/app-install-and-overview/screencapture-localhost-3000-testing-your-first-application-2022-06-28-08_31_47.png)
+![A course page, with the list of lessons on the left, what you will learn on the right, and a “Start Course” button. Every lesson has an empty circle beside it.](/images/testing-your-first-application/app-install-and-overview/screencapture-localhost-3000-testing-your-first-application-2022-06-28-08_31_47.png)
 
 The course page provides additional details about a specific course and lists all of its lessons on the left-hand side. The small circle to the left of each lesson indicates whether that lesson has been completed. Once a lesson is complete, the circle is filled in, like so:
 
-![Screen Shot 2022-06-28 at 8.33.22 AM.png](/images/testing-your-first-application/app-install-and-overview/Screen_Shot_2022-06-28_at_8.33.22_AM.png)
+![A course page with the circle beside the first lesson filled in and a button that now says “Next Lesson.”](/images/testing-your-first-application/app-install-and-overview/Screen_Shot_2022-06-28_at_8.33.22_AM.png)
 
 Notice in this screenshot that the button text has changed from “Start Course” to “Next Lesson” now that the first lesson is complete. This button is dynamic, so it automatically updates its text and link to point to the next lesson. Clicking it takes you to the lesson page.
 
 ### Lesson Page
 
-![screencapture-localhost-3000-testing-your-first-application-app-install-and-overview-2022-06-28-08_36_52.png](/images/testing-your-first-application/app-install-and-overview/screencapture-localhost-3000-testing-your-first-application-app-install-and-overview-2022-06-28-08_36_52.png)
+![A lesson page, with the table of contents on the left, the lesson in the middle, the progress list on the right, and a quiz at the bottom.](/images/testing-your-first-application/app-install-and-overview/screencapture-localhost-3000-testing-your-first-application-app-install-and-overview-2022-06-28-08_36_52.png)
 
 The lesson page shows the lesson's content in the middle section. The left-hand side holds the lesson's table of contents, with links that jump to the corresponding section of the content when clicked. The right-hand side shows a progress indicator tracking how many of the course's lessons are complete or incomplete.
 
 At the very bottom of each lesson is a quiz. In this application, the correct answer is always “True.” After you click the correct answer, a “Next Lesson” button appears and the lesson is marked as completed in the right-hand progress indicator.
 
-![screencapture-localhost-3000-testing-your-first-application-app-install-and-overview-2022-06-28-08_39_49.png](/images/testing-your-first-application/app-install-and-overview/screencapture-localhost-3000-testing-your-first-application-app-install-and-overview-2022-06-28-08_39_49.png)
+![A lesson page after answering the quiz, with the completed lesson in the progress list and the “Next Lesson” button both outlined.](/images/testing-your-first-application/app-install-and-overview/screencapture-localhost-3000-testing-your-first-application-app-install-and-overview-2022-06-28-08_39_49.png)
 
 ## Wrap Up
 
