@@ -31,10 +31,6 @@ module.exports = {
         title: "Utils",
         path: "/utils/",
       },
-      {
-        title: "Writing for People and Agents",
-        path: "/agents/",
-      },
     ],
   },
   markdown: {
