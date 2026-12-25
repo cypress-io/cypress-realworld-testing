@@ -1,5 +1,5 @@
-import Head from "next/head"
 import Layout from "../components/Layout"
+import PageMeta from "../components/PageMeta"
 import HomeHero from "../components/Home/HomeHero"
 import HomeFeatures from "../components/Home/HomeFeatures"
 import HomeCoursesLayout from "../components/Home/HomeCoursesLayout"
@@ -8,6 +8,7 @@ import HomeRealWorldExamples from "../components/Home/HomeRealWorldExamples"
 import coursesJson from "../data/courses.json"
 import realWorldExamples from "../data/real-world-examples.json"
 import { progressService } from "../machines/progressService"
+import { HOME_PAGE } from "../utils/sitePages"
 
 type Props = {
   content: object
@@ -21,15 +22,7 @@ export default function Home({ content, courses }: Props) {
       courses={courses}
       progressService={progressService}
     >
-      <Head>
-        <title>
-          Learn E2E Testing from the Experts | Cypress Testing Tools
-        </title>
-        <meta
-          name="description"
-          content="Real World Testing with Cypress is a four-course curriculum that teaches everything you need to know about testing modern web applications and E2E testing with Cypress"
-        />
-      </Head>
+      <PageMeta {...HOME_PAGE} />
 
       <HomeHero />
 

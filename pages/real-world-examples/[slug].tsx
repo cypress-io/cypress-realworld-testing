@@ -11,6 +11,8 @@ import rehypePrism from "@mapbox/rehype-prism"
 import remarkAdmonitions from "remark-admonitions"
 import { progressService } from "../../machines/progressService"
 import Layout from "../../components/Layout"
+import JsonLd from "@/components/JsonLd"
+import PageMeta from "@/components/PageMeta"
 import LessonLayout from "@/components/Lesson/LessonLayout"
 import apiLink from "../../components/Markdown/apiLink"
 import { LessonTableOfContents, Lesson } from "common"
@@ -20,6 +22,8 @@ import {
   getToCForMarkdown,
   getRealWorldExamplePath,
 } from "../../utils/mdxUtils"
+import { REAL_WORLD_EXAMPLES_PAGE } from "../../utils/sitePages"
+import { lessonJsonLd } from "../../utils/structuredData"
 import rweJson from "../../data/real-world-examples.json"
 import CopyToClipboard from "@/components/CopyToClipboard"
 import ContentLink from "@/components/Markdown/ContentLink"
@@ -76,10 +80,17 @@ export default function LessonPage({
       courses={sections}
       progressService={progressService}
     >
-      <Head>
-        <title>{lessonData.title} | Cypress Testing Tools</title>
-        <meta name="description" content={lessonData.description} />
-      </Head>
+      <PageMeta
+        path={`/${lessonPath}`}
+        title={lessonData.title}
+        description={lessonData.description}
+      />
+      <JsonLd
+        data={lessonJsonLd({
+          lesson: { ...lessonData, path: `/${lessonPath}` },
+          parent: { type: "CollectionPage", ...REAL_WORLD_EXAMPLES_PAGE },
+        })}
+      />
 
       <LessonLayout
         toc={toc}

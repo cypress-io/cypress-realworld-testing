@@ -121,10 +121,10 @@ These are set in the Cloudflare Pages project and read at build time, so a chang
 | `NEXT_PUBLIC_ALGOLIA_SEARCH_API_KEY` | Site search (the public, search-only key)                       |
 | `NEXT_PUBLIC_GOOGLE_ANALYTICS`       | Google Analytics                                                |
 | `FULLSTORY_ORG_ID`                   | FullStory (Production only, so preview deploys aren't recorded) |
-| `SITE_URL`                           | The sitemap and `robots.txt`                                    |
+| `SITE_URL`                           | The sitemap                                                     |
 
 ### Redirects and headers
 
 `next export` ignores `redirects()` in [`next.config.js`](./next.config.js), so Cloudflare reads [`public/_redirects`](./public/_redirects) instead. Keep the two lists in sync: [`tests/redirects.spec.ts`](./tests/redirects.spec.ts) fails if they drift apart.
 
-Response headers, such as long-lived caching for `/_next/static/` files, live in [`public/_headers`](./public/_headers).
+Response headers, such as long-lived caching for `/_next/static/` files and `noindex` for the Markdown copies of each page, live in [`public/_headers`](./public/_headers).

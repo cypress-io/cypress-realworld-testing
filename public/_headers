@@ -1,3 +1,9 @@
 # Cloudflare Pages headers. Next.js static assets are content-hashed.
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Markdown copies of each page. Agents can fetch them, but search results should
+# link to the page itself.
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex

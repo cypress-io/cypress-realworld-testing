@@ -11,8 +11,7 @@ permissions:
   contents: read
 
 env:
-  # Read by next-sitemap at build time and by cypress/e2e/robots.cy.ts at test
-  # time, so both jobs need the same value.
+  # Read by next-sitemap at build time.
   SITE_URL: https://learn.cypress.io
 
 jobs:
