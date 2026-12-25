@@ -26,6 +26,31 @@ learn.cypress.io: a Next.js 12 site (pages router, SSG). Before committing, run 
   - "You do **not** need any prior experience with Cypress. We will teach you everything you need to know."
   - "Let's take a look at an example of what this looks like in practice."
 
+## Writing for people and agents
+
+AI agents and search engines read the same lessons people do. Write for people first, and don't add anything only a bot would see.
+
+- **Answer early:** start each lesson and each section with one or two sentences that answer its heading. Then explain.
+- **Sections stand alone:** a reader may land on one section and nothing else. Name the thing ("`cy.session()`"), not "this" or "as we saw above".
+- **Headings:** say what the section answers ("How to wait for a network request"), keep the levels in order, and use one `#` per page. Use a question only when people really ask it.
+- **Facts in text:** write out every step and error message. Don't leave one only in a video or a screenshot.
+- **Code:** complete and labeled with its language, and its file name in a comment on the first line (in the sentence before it for JSON, which can't have comments). Don't write the Cypress version you ran it with in the lesson, where it goes out of date. Put it in the commit message or pull request.
+- **Be specific:** link to the source, usually the docs, and leave out promotional wording.
+- **One page per topic:** docs.cypress.io is the reference, and lessons teach. Link to a topic that already has a page instead of explaining it again.
+- **Real dates only:** never add a "last updated" date that isn't true.
+- **Leave out** repeated keywords, hidden text, and FAQ sections nobody asked for.
+- **Descriptions:** `description` in `data/*.json` is the search snippet, the social card, and the lesson's line in `llms.txt`. Write one useful sentence that says more than the title. No two pages can share a title or description.
+
+### What the build makes from a lesson
+
+- `yarn build` runs `yarn generate-markdown`, which writes a `.md` copy of every page and `/llms.txt` to `public/`. They're generated and ignored by git, so change the lesson instead.
+- A new MDX component needs a plain Markdown version in `utils/lessonMarkdown.ts`. `tests/lessonMarkdown.spec.ts` fails if a tag is left over.
+- `public/_headers` sends `noindex` with the `.md` copies, so search results link to the page. Agents can still fetch them. Don't block them in `robots.txt`.
+- `components/PageMeta.tsx` sets each page's title, description, canonical link, and social tags. Use it on every new page, and add the page to `utils/sitePages.ts`.
+- `utils/structuredData.ts` builds the JSON-LD. Only include what the page shows. Render it with `components/JsonLd.tsx` in the page body, never in `next/head`, which would put it ahead of Osano.
+- Every video needs an entry in `data/videos.json` with a `title`, a `description`, and a `duration` (`PT4M38S` is 4:38). `uploadDate` is the day it was published (`2022-07-21`). Leave it out if you don't know it, and the video is left out of the JSON-LD.
+- `public/robots.txt` is written by hand. Its `Content-Signal` line says AI companies can train on, search, and answer from the lessons, the same as docs.cypress.io. Don't change that line or name a crawler without asking. That's a policy decision.
+
 ## Verify with Cypress
 
 Check your work in a live Cypress session with `npx cypress tap`. Prefer `--json`.
@@ -47,7 +72,7 @@ learn.cypress.io is a static export on Cloudflare Pages. The README's "Deploying
 - **e2e isn't proof:** `yarn start` is a Next server, so it applies `redirects()` and serves pages differently from the static host. For routing or config changes, also run `yarn build && yarn export` and check the Cloudflare preview deploy linked from the PR's **Cloudflare Pages** check.
 - **Yarn 1:** `packageManager` pins `yarn@1.22.22`. Don't upgrade Yarn or regenerate `yarn.lock` with another package manager: Yarn 4 rewrites the v1 lockfile, which fails the Cloudflare install.
 - **Environment variables:** read at build time, from the Cloudflare Pages project's settings. A new one has to be added there under exactly the name the code reads, then deployed.
-- **Build leftovers:** `yarn build` rewrites `public/sitemap.xml` and `public/robots.txt`, adds `public/sitemap-0.xml`, and reformats `tsconfig.json`. Don't commit those changes.
+- **Build leftovers:** `yarn build` rewrites `public/sitemap.xml`, adds `public/sitemap-0.xml`, and reformats `tsconfig.json`. Don't commit those changes.
 - **Search:** `components/Search.tsx` takes a `placement` (`desktop` or `mobile`) and mounts only while its header is on screen. Both headers stay in the DOM, and two mounted DocSearch instances would both open on Ctrl/⌘+K and `/`.
 
 ## FullStory

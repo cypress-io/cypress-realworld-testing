@@ -11,6 +11,8 @@ import rehypePrism from "@mapbox/rehype-prism"
 import remarkAdmonitions from "remark-admonitions"
 import { progressService } from "../../machines/progressService"
 import Layout from "../../components/Layout"
+import JsonLd from "../../components/JsonLd"
+import PageMeta from "../../components/PageMeta"
 import LessonLayout from "../../components/Lesson/LessonLayout"
 import MCChallenge from "../../components/Lesson/MultipleChoiceChallenge"
 import apiLink from "../../components/Markdown/apiLink"
@@ -21,6 +23,7 @@ import {
   getToCForMarkdown,
 } from "../../utils/mdxUtils"
 import { isLessonCompleted } from "../../utils/machineUtils"
+import { getVideoIds, lessonJsonLd } from "../../utils/structuredData"
 import coursesJson from "../../data/courses.json"
 import { useActor } from "@xstate/react"
 import CopyToClipboard from "@/components/CopyToClipboard"
@@ -70,6 +73,7 @@ type Props = {
   coursesJson: object
   courses: []
   course: string
+  videoIds: string[]
 }
 
 export default function LessonPage({
@@ -83,6 +87,7 @@ export default function LessonPage({
   coursesJson,
   courses,
   course,
+  videoIds,
 }: Props) {
   useActor(progressService)
 
@@ -92,10 +97,23 @@ export default function LessonPage({
       courses={courses}
       progressService={progressService}
     >
-      <Head>
-        <title>{lessonData.title} | Cypress Testing Tools</title>
-        <meta name="description" content={lessonData.description} />
-      </Head>
+      <PageMeta
+        path={`/${lessonPath}`}
+        title={lessonData.title}
+        description={lessonData.description}
+      />
+      <JsonLd
+        data={lessonJsonLd({
+          lesson: { ...lessonData, path: `/${lessonPath}` },
+          parent: {
+            type: "Course",
+            path: `/${course}`,
+            title: sectionTitle,
+            description: coursesJson[course].description,
+          },
+          videoIds,
+        })}
+      />
 
       <LessonLayout
         toc={toc}
@@ -183,6 +201,7 @@ export const getStaticProps = async ({ params }) => {
       coursesJson,
       courses,
       course: params.course,
+      videoIds: getVideoIds(content),
     },
   }
 }

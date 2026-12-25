@@ -2,7 +2,7 @@
   "testing-your-first-application": {
     "title": "Testing Your First Application",
     "slug": "testing-your-first-application",
-    "description": "How to test your first application with Cypress.",
+    "description": "Install Cypress and write your first end-to-end tests for a real application, covering forms, custom commands, multiple pages, and user journeys.",
     "image": "/images/courses/course-app.png",
     "learnFeatures": [
       "How to install Cypress",
@@ -18,29 +18,29 @@
       {
         "title": "Installing Cypress and writing your first test",
         "slug": "installing-cypress-and-writing-your-first-test",
-        "description": "How to install Cypress and write your first end to end test."
+        "description": "Install Cypress, create a spec file, and write your first end-to-end test. You will also learn how to select elements and set a baseUrl."
       },
       {
         "title": "How to test forms and custom Cypress commands",
         "slug": "how-to-test-forms-and-custom-cypress-commands",
-        "description": "How to test forms and create custom Cypress commands."
+        "description": "Test a newsletter form with valid, invalid, and already subscribed email addresses, and write a custom getByData() command."
       },
       {
         "title": "How to test multiple pages",
         "slug": "how-to-test-multiple-pages",
-        "description": "How to test multiple pages"
+        "description": "Test that a link takes users to the right page by clicking it and checking the URL, and group related tests with context()."
       },
       {
         "title": "How to test user journeys",
         "slug": "how-to-test-user-journeys",
-        "description": "Learn what user journey's are and how to write tests for them."
+        "description": "Learn what a user journey is, then write one test that follows a user from the home page through a lesson and its quiz."
       }
     ]
   },
   "testing-foundations": {
     "title": "Testing Foundations",
     "slug": "testing-foundations",
-    "description": "The fundamentals and testing basics you need to write great tests.",
+    "description": "Learn how to decide what to test, who should write tests, and when to use unit, integration, component, and end-to-end tests.",
     "image": "/images/courses/cypress-features.jpg",
     "learnFeatures": [
       "Learn what to test and why",
@@ -118,7 +118,7 @@
   "cypress-fundamentals": {
     "title": "Cypress Fundamentals",
     "slug": "cypress-fundamentals",
-    "description": "The fundamentals of Cypress you must know.",
+    "description": "Learn how Cypress runs tests in the browser, chains commands, and waits for your application, so you can write reliable tests and debug failing ones.",
     "image": "/images/courses/cypress-rwa.png",
     "learnFeatures": [
       "How to use Aliases",
@@ -160,7 +160,7 @@
       {
         "title": "Command Chaining",
         "slug": "command-chaining",
-        "description": "It's important to understand the mechanism Cypress uses to chain commands together. This lesson will teach you how.",
+        "description": "Learn how each Cypress command passes its subject to the next one, and which commands you can keep chaining from.",
         "challenges": [
           {
             "challengeType": "multiple-choice",
@@ -173,7 +173,7 @@
       {
         "title": "The Asynchronous Nature of Cypress",
         "slug": "understanding-the-asynchronous-nature-of-cypress",
-        "description": "How Cypress handles things asynchronously is often misunderstood by developers and can lead to issues later on. Find out more in this lesson.",
+        "description": "Learn why you can't save the result of cy.get() in a variable or use async/await, and how to use .then() and cy.wrap() instead.",
         "challenges": [
           {
             "challengeType": "multiple-choice",
@@ -186,7 +186,7 @@
       {
         "title": "Waiting and Retry-ability",
         "slug": "waiting-and-retry-ability",
-        "description": "Cypress will automatically wait until an element becomes visible, becomes enabled, or when another element is no longer covering an element.",
+        "description": "Learn what Cypress waits for automatically, how assertions retry, and how to wait for a network request with an alias.",
         "challenges": [
           {
             "challengeType": "multiple-choice",
@@ -199,7 +199,7 @@
       {
         "title": "How to Debug Failing Tests",
         "slug": "how-to-debug-failing-tests",
-        "description": "Best practices and tips on how to debug failing tests.",
+        "description": "Find out why a test failed using the command log, screenshots, videos, cy.log(), and your browser's developer tools.",
         "challenges": [
           {
             "challengeType": "multiple-choice",
@@ -227,7 +227,7 @@
   "advanced-cypress-concepts": {
     "title": "Advanced Cypress Testing Concepts",
     "slug": "advanced-cypress-concepts",
-    "description": "Some of the more advanced Cypress testing concepts that take your tests to the next level.",
+    "description": "Learn how to seed a database, intercept network requests, test APIs, write custom commands, and run Cypress in continuous integration (CI).",
     "image": "/images/courses/pay-app.jpg",
     "learnFeatures": [
       "How to debug test failures",
@@ -251,7 +251,7 @@
       {
         "title": "Running in Continuous Integration (CI)",
         "slug": "running-cypress-in-ci",
-        "description": "How to run your Cypress tests in your favorite Continuous Integration providers.",
+        "description": "Learn what continuous integration is, and find guides for running Cypress in GitHub Actions, GitLab CI, CircleCI, and other providers.",
         "challenges": [
           {
             "challengeType": "multiple-choice",
@@ -264,7 +264,7 @@
       {
         "title": "Intercepting HTTP Requests",
         "slug": "intercepting-network-requests",
-        "description": "In this lesson you will learn how to use cy.intercept() to manipulate and test network http requests and responses.",
+        "description": "Use cy.intercept() to wait for a request, return a fake response from a fixture, or change part of a real response.",
         "challenges": [
           {
             "challengeType": "multiple-choice",
@@ -282,7 +282,7 @@
       {
         "title": "API and Integration Tests",
         "slug": "integration-and-api-tests",
-        "description": "How to use Cypress for your API and integration tests.",
+        "description": "Test an API with cy.request() by checking the status code and body of a response, then inspect the response in Cypress.",
         "challenges": [
           {
             "challengeType": "multiple-choice",
@@ -295,7 +295,7 @@
       {
         "title": "Building Custom Commands",
         "slug": "building-the-right-cypress-commands",
-        "description": "Best practices and methods for writing Cypress custom commands.",
+        "description": "Learn when a custom command is worth writing, with examples that select elements by data-test attribute and log in through an API.",
         "challenges": [
           {
             "challengeType": "multiple-choice",
@@ -308,7 +308,7 @@
       {
         "title": "Viewport and Browser Testing",
         "slug": "how-to-test-various-browsers-and-viewports",
-        "description": "How to run your Cypress tests in different browsers and various viewports.",
+        "description": "Run your tests in Chrome, Firefox, or another browser, limit a test to one browser, and test mobile screen sizes.",
         "challenges": [
           {
             "challengeType": "multiple-choice",
@@ -321,7 +321,7 @@
       {
         "title": "Cypress Methods You Need to Know",
         "slug": "important-cypress-methods-you-need-to-know",
-        "description": "Some of the most useful Cypress testing methods available that few people know about.",
+        "description": "Learn when to use .its(), .invoke(), cy.request(), and .within(), with an example of each.",
         "challenges": [
           {
             "challengeType": "multiple-choice",
@@ -334,7 +334,7 @@
       {
         "title": "Using Data for Dynamic Tests",
         "slug": "using-data-to-build-dynamic-tests",
-        "description": "How to use real data to drive your dynamic tests.",
+        "description": "Write tests that get their data from variables, fixtures, or your database instead of hard-coded values.",
         "challenges": [
           {
             "challengeType": "multiple-choice",
