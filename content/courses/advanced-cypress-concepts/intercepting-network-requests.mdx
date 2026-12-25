@@ -54,7 +54,7 @@ describe("Public transactions", () => {
 })
 ```
 
-The `*` at the end of the URL matches anything that comes after it, including a query string like `?page=1`.
+The `*` at the end of the URL matches anything up to the next `/`, including a query string like `?page=1`. It won't match a longer path like `/transactions/public/1`. For that, use `/transactions/public/**`.
 
 You can also return an error, which is a great way to test what your users see when something goes wrong:
 
