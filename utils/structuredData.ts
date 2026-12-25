@@ -1,5 +1,5 @@
 import videos from "../data/videos.json"
-import { LessonPage, SiteSection } from "./sitePages"
+import { SitePage, SiteSection } from "./sitePages"
 import { pageUrl } from "./siteUrl"
 
 type JsonLd = Record<string, unknown>
@@ -20,14 +20,17 @@ const videoObjects = (ids: string[]): JsonLd[] =>
     .map((id) => ({
       "@type": "VideoObject",
       name: videos[id].title,
-      uploadDate: videos[id].uploadDate,
+      description: videos[id].description,
+      // Google wants a time and a time zone, but we only know the day. Noon UTC
+      // is still that day almost everywhere.
+      uploadDate: `${videos[id].uploadDate}T12:00:00Z`,
       thumbnailUrl: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
       embedUrl: `https://www.youtube.com/embed/${id}`,
       url: `https://www.youtube.com/watch?v=${id}`,
     }))
 
 const learningResource = (
-  lesson: Pick<LessonPage, "path" | "title" | "description">,
+  lesson: SitePage,
   learningResourceType: string
 ): JsonLd => ({
   "@type": "LearningResource",
@@ -55,8 +58,8 @@ export const lessonJsonLd = ({
   parent,
   videoIds = [],
 }: {
-  lesson: Pick<LessonPage, "path" | "title" | "description">
-  parent: { type: "Course" | "CollectionPage"; path: string; title: string }
+  lesson: SitePage
+  parent: SitePage & { type: "Course" | "CollectionPage" }
   videoIds?: string[]
 }): JsonLd => {
   const video = videoObjects(videoIds)
@@ -73,7 +76,9 @@ export const lessonJsonLd = ({
         isPartOf: {
           "@type": parent.type,
           name: parent.title,
+          description: parent.description,
           url: pageUrl(parent.path),
+          provider: PROVIDER,
         },
         ...(video.length > 0 && { video }),
       },
