@@ -184,12 +184,6 @@ export default function Header({ content, courses, progressService }: Props) {
                                       }
                                     )}
                                   >
-                                    {/* <Image
-                                      src={`/images/home/course-icons/${course}.svg`}
-                                      alt="Course Icon"
-                                      height={50}
-                                      width={50}
-                                    /> */}
                                     <div className="ml-4">
                                       <p className="text-base font-medium text-gray-900">
                                         {`${index + 1}. ${
