@@ -46,12 +46,17 @@ export async function setCommandLogEdge(page, x) {
 
 export async function rerunSpec(page) {
   const reporter = must(await frameWith(page, ".restart"), "No rerun button")
+  const oldTest = must(await reporter.$(".test"), "Run a spec first")
   await reporter.locator(".restart").click()
-  await sleep(500)
-  await reporter.waitForSelector(".runnable-active, .runnable-processing", {
-    hidden: true,
-  })
-  await reporter.waitForSelector(".runnable-passed, .runnable-failed")
+  // Until Cypress clears the last run, its results look like a finished one
+  await reporter.waitForFunction((el) => !el.isConnected, {}, oldTest)
+  await reporter.waitForFunction(
+    () =>
+      document.querySelector(".test") &&
+      document.querySelector(".restart") &&
+      !document.querySelector(".runnable-active, .runnable-processing"),
+    { timeout: 5 * 60 * 1000 } // specs that seed a database can be slow
+  )
   await sleep(500)
 }
 
@@ -61,6 +66,14 @@ export function parkMouse(page) {
 }
 
 export async function pinCommand(page, command, nth) {
+  // Cypress collapses passing tests, which takes their rows off the page
+  const reporter = must(await frameWith(page, ".test"), "Run a spec first")
+  await reporter.$$eval(
+    '.test > .collapsible > .collapsible-header-wrapper > [aria-expanded="false"]',
+    (headers) => headers.forEach((header) => header.click())
+  )
+  await sleep(500)
+
   const frame = must(await frameWith(page, command), `No rows match ${command}`)
   // Direct children only, because a command's child commands render inside it
   const rows = await frame.$$(`${command} > .command-wrapper`)

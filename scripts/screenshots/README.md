@@ -26,7 +26,7 @@ Screenshots of the Cypress App go stale as its UI changes. Recapture them from a
 | The launch window: testing type, config files, browser | [`launch.mjs --screen <name>`](#the-launch-window) |
 | A page of an app, with no Cypress in it                | [Playwright](#pages-without-cypress)               |
 
-A Command Log row is `.command-name-<command>`, such as `.command-name-eq`. A whole test is `.test`. If a test has several rows for the same command, add `--nth 2` to `--command` to pin the second.
+A Command Log row is `.command-name-<command>`, such as `.command-name-eq`. A whole test is `.test`. If a test has several rows for the same command, add `--nth 2` to `--command` to pin the second. `--command` opens every test in the spec and counts rows across all of them, so add `.only` to the test you want if the image should show just that one.
 
 ## Window size and scale
 
