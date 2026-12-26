@@ -143,7 +143,7 @@ First, we are using <apiLink apiName="intercept" displayName="cy.intercept()" />
 cy.intercept("GET", "/transactions/public*", {
 ```
 
-We are also adding two additional headers to the response's headers. These headers will be appended to the original response headers, leaving the original ones intact.
+We are passing a static response, which replaces the server's whole response. The request never reaches the server, so the app only gets what we define here, starting with two headers. None of the server's own headers are kept.
 
 ```js
 headers: {
@@ -152,12 +152,14 @@ headers: {
         },
 ```
 
-We are then using a fixture to mock the response's payload. This fixture can be found inside of **cypress/fixtures**
+We are then using a fixture to mock the response's payload. This fixture can be found inside of **cypress/fixtures**. Without it, the response's body would be empty.
 
 ```js
 fixture: "public-transactions.json",
       }).as("mockedPublicTransactions");
 ```
+
+If you want to keep the real response and only add a header to it, use `req.continue()` instead. We show you how in the [Intercepting HTTP Requests](/advanced-cypress-concepts/intercepting-network-requests#how-to-change-part-of-a-response) lesson.
 
 Then we visit the root route to trigger the **GET** request to **/transactions/public**
 
