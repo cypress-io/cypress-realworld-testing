@@ -61,7 +61,7 @@ describe("Todo list", () => {
 })
 ```
 
-When the test reaches `cy.pause()`, two buttons appear at the top of the Command Log. The “Next” button runs one command and stops again, and the “Resume” button runs the rest of the test.
+When the test reaches `cy.pause()`, two icon buttons appear at the top of the Command Log. The skip icon (“Next”) runs one command and stops again, and the play icon (“Resume”) runs the rest of the test. Hover over a button to see its name.
 
 ## How to see what a command found
 
@@ -78,6 +78,8 @@ describe("Todo list", () => {
 ```
 
 `.debug()` logs the command and what it yielded to the console, then pauses in your browser's debugger. While it's paused, type `subject` in the console to work with the elements that `cy.get()` found.
+
+`.debug()` pauses the first time the command runs. If your page is still loading, you may see fewer elements than `cy.get()` ends up with once it has finished retrying.
 
 :::tip
 Your browser's developer tools need to be open for `.debug()` to pause. Without them, the test keeps running.
@@ -142,7 +144,7 @@ The `cy.log()` message shows up as a step of its own, in order with your other c
 
 The `console.log()` is inside <apiLink apiName="then" displayName=".then()" /> so that it runs after `cy.get()` has found the todos. Outside of it, `console.log()` would run before any of your Cypress commands do. To learn why, see [understanding the asynchronous nature of Cypress](/cypress-fundamentals/understanding-the-asynchronous-nature-of-cypress).
 
-A message from `console.log()` looks like this in the console:
+A message from `console.log()` looks like this in the console. Other messages can show up there too, so we typed “todos” in the filter box to show only ours:
 
 ![The browser’s console, filtered to messages containing ‘todos’. It shows ‘Number of todos: 2’, logged from line 7 of logging.cy.ts.](/images/cypress-fundamentals/how-to-debug-failing-tests/console-log.png)
 
@@ -157,7 +159,7 @@ Open your browser's developer tools while Cypress is running, and debug your tes
 Record your runs to Cypress Cloud, and you can look back at a test that failed in [CI](/advanced-cypress-concepts/running-cypress-in-ci) even though you weren't there to watch it. Cypress Cloud gives you two tools for this:
 
 - [Test Replay](https://on.cypress.io/test-replay) lets you replay a test exactly as it ran in CI. You can time travel through it and inspect the DOM, network requests, and console logs, just like you would locally.
-- The [Debug page](https://on.cypress.io/open-mode#Debug) in the Cypress App brings the failed tests from your latest recorded run to you, so you can review them and re-run only the ones that failed.
+- The [Debug page](https://on.cypress.io/open-mode#Debug) in the Cypress App shows the failed tests from the latest completed run for the commit you have checked out, so you can review them and re-run only the ones that failed. If that commit has no run, it uses your branch's latest run, then your default branch's.
 
 ## How to debug from your terminal
 

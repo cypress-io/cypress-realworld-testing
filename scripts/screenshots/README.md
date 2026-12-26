@@ -18,11 +18,11 @@ Screenshots of the Cypress App go stale as its UI changes. Recapture them from a
 | Only the DevTools panel, on the Console tab     | `devtools.mjs --panel-height <px>`  |
 | Command Log rows, or a whole test               | `crop.mjs --rows <selector>`        |
 
-A Command Log row is `.command-name-<command>`, such as `.command-name-eq`. A whole test is `.test`.
+A Command Log row is `.command-name-<command>`, such as `.command-name-eq`. A whole test is `.test`. If a test has several rows for the same command, add `--nth 2` to `--command` to pin the second.
 
 ## Capture
 
-You need Xvfb, ImageMagick (`import`), and a Chromium-based browser. Work in a scratch project outside this repo.
+You need the Node version in `.nvmrc` (`puppeteer-core` doesn't install on Node older than 22.12), Xvfb, ImageMagick (`import`), and a Chromium-based browser. Work in a scratch project outside this repo.
 
 1. Create the scratch project. Its folder name shows in the browser tab.
 
@@ -66,6 +66,7 @@ You need Xvfb, ImageMagick (`import`), and a Chromium-based browser. Work in a s
    ```shell
    export DISPLAY=:78
    Xvfb $DISPLAY -screen 0 3000x1900x24 > /dev/null 2>&1 &
+   XVFB_PID=$!
    npx cypress open --e2e --browser /opt/pw-browsers/chromium > open.log 2>&1 &
    timeout 90 bash -c 'until npx cypress tap status --json | grep -q "browserAttached\": true"; do sleep 1; done'
    PORT=$(pgrep -a chrome | grep -o 'remote-debugging-port=[0-9]\+' | head -1 | cut -d= -f2)
@@ -82,7 +83,12 @@ You need Xvfb, ImageMagick (`import`), and a Chromium-based browser. Work in a s
 
 5. Look at every image, then copy it into `public/images`. The pre-commit hook compresses it and limits its width to 1920 px.
 
-6. Stop what you started: `pkill -x Cypress; pkill -x Xvfb`. `pkill -f` can kill your own shell.
+6. Stop what you started. `npx cypress tap status` prints the session's `pid`, so other Cypress sessions stay open.
+
+   ```shell
+   kill "$(npx cypress tap status --json | grep -o '"pid": [0-9]*' | grep -o '[0-9]*')"
+   kill "$XVFB_PID"
+   ```
 
 ## Editing the scripts
 

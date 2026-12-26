@@ -21,6 +21,7 @@ const { values: args } = parseArgs({
   options: {
     port: { type: "string" },
     command: { type: "string" },
+    nth: { type: "string", default: "1" },
     inspect: { type: "string" },
     filter: { type: "string" },
     "panel-height": { type: "string" }, // CSS px
@@ -65,9 +66,10 @@ if (args.command) {
     await frameWith(page, args.command),
     `No rows match ${args.command}`
   )
+  const rows = await frame.$$(`${args.command} > .command-wrapper`)
   const row = must(
-    await frame.$(`${args.command} > .command-wrapper`),
-    `No row in ${args.command}`
+    rows[Number(args.nth) - 1],
+    `No row ${args.nth} of ${rows.length} matching ${args.command}`
   )
   const isPinned = () =>
     row.evaluate((el) => el.classList.contains("command-is-pinned"))
