@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process"
 import puppeteer from "puppeteer-core"
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -41,4 +42,43 @@ export async function setCommandLogEdge(page, x) {
   await page.mouse.down()
   await page.mouse.move(x, y, { steps: 10 })
   await page.mouse.up()
+}
+
+export async function rerunSpec(page) {
+  const reporter = must(await frameWith(page, ".restart"), "No rerun button")
+  await reporter.locator(".restart").click()
+  await sleep(500)
+  await reporter.waitForSelector(".runnable-active, .runnable-processing", {
+    hidden: true,
+  })
+  await reporter.waitForSelector(".runnable-passed, .runnable-failed")
+  await sleep(500)
+}
+
+// Rows, cards, and buttons have hover styles, and 0,0 is over the sidebar.
+export function parkMouse(page) {
+  return page.mouse.move(-1, -1)
+}
+
+export async function pinCommand(page, command, nth) {
+  const frame = must(await frameWith(page, command), `No rows match ${command}`)
+  // Direct children only, because a command's child commands render inside it
+  const rows = await frame.$$(`${command} > .command-wrapper`)
+  const row = must(
+    rows[Number(nth) - 1],
+    `No row ${nth} of ${rows.length} matching ${command}`
+  )
+  const isPinned = () =>
+    row.evaluate((el) => el.classList.contains("command-is-pinned"))
+  // Clicking a pinned row unpins it, and only a new pin prints to the console
+  if (await isPinned()) await row.click()
+  await row.click()
+  must((await isPinned()) || null, "The row never pinned")
+}
+
+// Page screenshots leave out the tabs, the address bar, and docked DevTools, so
+// this captures the X display.
+export function captureScreen(out) {
+  must(process.env.DISPLAY, "Set DISPLAY to the Xvfb display Cypress runs on")
+  execFileSync("import", ["-window", "root", out])
 }
