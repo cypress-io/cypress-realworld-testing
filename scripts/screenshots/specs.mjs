@@ -25,6 +25,7 @@ const { values: args } = parseArgs({
 })
 const port = must(args.port, "--port is required")
 const out = must(args.out, "--out is required")
+must(process.env.DISPLAY, "Set DISPLAY to the Xvfb display Cypress runs on")
 if (args.dialog) {
   must(
     ["path", "created"].includes(args.dialog) || null,
@@ -41,15 +42,20 @@ const close = await page.$(`[data-cy=standard-modal] ${button("Close")}`)
 if (close) await close.click()
 await page.locator("[data-cy=sidebar-link-specs-page]").click()
 
-// Announcements change from week to week and push the list down
+// Only a project that already has specs shows "New spec"
+const newSpec = "[data-cy=new-spec-button]"
+await page.waitForSelector(`${newSpec}, ${button("Create new spec")}`)
+
+// Announcements and Cypress Cloud promotions push the list down
 await sleep(1000)
-const dismiss = "[data-cy=cloud-message-banner] [data-cy=alert-suffix-icon]"
-if (await page.$(dismiss)) await page.locator(dismiss).click()
+const dismiss = "[data-cy$=-banner] [data-cy=alert-suffix-icon]"
+while (await page.$(dismiss)) {
+  await page.locator(dismiss).click()
+  await sleep(500)
+}
 
 if (args.dialog) {
-  // Only a project that already has specs shows "New spec" first
-  const newSpec = await page.$("[data-cy=new-spec-button]")
-  if (newSpec) await newSpec.click()
+  if (await page.$(newSpec)) await page.locator(newSpec).click()
   await page.locator(button("Create new spec")).click()
 
   const input = "[data-cy=standard-modal] input"

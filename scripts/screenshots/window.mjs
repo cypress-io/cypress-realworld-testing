@@ -28,7 +28,14 @@ const { values: args } = parseArgs({
 })
 const port = must(args.port, "--port is required")
 const out = must(args.out, "--out is required")
-if (args.snapshot) must(args.command, "--snapshot needs --command")
+must(process.env.DISPLAY, "Set DISPLAY to the Xvfb display Cypress runs on")
+if (args.snapshot) {
+  must(args.command, "--snapshot needs --command")
+  must(
+    ["before", "after"].includes(args.snapshot) || null,
+    '--snapshot is "before" or "after"'
+  )
+}
 
 const browser = await connect(port)
 const page = must(await runnerPage(browser), "No runner page (URL with /__/)")
@@ -41,10 +48,12 @@ await rerunSpec(page)
 if (args.command) await pinCommand(page, args.command, args.nth)
 
 if (args.snapshot) {
-  await page
-    .locator(`::-p-aria([name="${args.snapshot}"][role="button"])`)
-    .setTimeout(5000)
-    .click()
+  const button = await page
+    .waitForSelector(`::-p-aria([name="${args.snapshot}"][role="button"])`, {
+      timeout: 5000,
+    })
+    .catch(() => null)
+  await must(button, `This step has no "${args.snapshot}" snapshot`).click()
 }
 
 await parkMouse(page)
