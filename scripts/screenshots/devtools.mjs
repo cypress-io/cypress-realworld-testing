@@ -6,12 +6,14 @@
 //   node scripts/screenshots/devtools.mjs --port 39121 \
 //     --filter todos --panel-height 130 --out console-log.png
 
-import { execFileSync } from "node:child_process"
 import { parseArgs } from "node:util"
 import {
+  captureScreen,
   connect,
-  frameWith,
   must,
+  parkMouse,
+  pinCommand,
+  rerunSpec,
   runnerPage,
   setCommandLogEdge,
   sleep,
@@ -44,14 +46,7 @@ await setCommandLogEdge(page, 515) // leaves room for the app preview
 
 // The console keeps messages from earlier runs, so clear it and run again
 await devtools.locator('>>> [aria-label^="Clear console"]').click()
-const reporter = must(await frameWith(page, ".restart"), "No rerun button")
-await reporter.locator(".restart").click()
-await sleep(500)
-await reporter.waitForSelector(".runnable-active, .runnable-processing", {
-  hidden: true,
-})
-await reporter.waitForSelector(".runnable-passed, .runnable-failed")
-await sleep(500)
+await rerunSpec(page)
 
 // DevTools remembers the filter between sessions, so always replace it
 await devtools.locator('::-p-aria([name="Filter"][role="combobox"])').click()
@@ -62,21 +57,7 @@ await devtools.keyboard.press("Backspace")
 if (args.filter) await devtools.keyboard.type(args.filter)
 
 if (args.command) {
-  const frame = must(
-    await frameWith(page, args.command),
-    `No rows match ${args.command}`
-  )
-  const rows = await frame.$$(`${args.command} > .command-wrapper`)
-  const row = must(
-    rows[Number(args.nth) - 1],
-    `No row ${args.nth} of ${rows.length} matching ${args.command}`
-  )
-  const isPinned = () =>
-    row.evaluate((el) => el.classList.contains("command-is-pinned"))
-  // Clicking a pinned row unpins it, and only a new pin prints to the console
-  if (await isPinned()) await row.click()
-  await row.click()
-  must((await isPinned()) || null, "The row never pinned")
+  await pinCommand(page, args.command, args.nth)
 }
 
 if (args.inspect) {
@@ -93,9 +74,8 @@ if (args.inspect) {
   await devtools.keyboard.press("Enter")
 }
 
-// Both panels have hover styles and tooltips
-await devtools.mouse.move(0, 0)
-await page.mouse.move(0, 0)
+await parkMouse(devtools)
+await parkMouse(page)
 await sleep(2500) // the click flashes "Printed output to your console"
 
 const panelHeight = args["panel-height"]
@@ -108,7 +88,6 @@ if (panelHeight) {
     clip: { x: left, y: 0, width: right - left, height: Number(panelHeight) },
   })
 } else {
-  // Page screenshots leave out docked DevTools, so capture the X display
-  execFileSync("import", ["-window", "root", out])
+  captureScreen(out)
 }
 await browser.disconnect()
