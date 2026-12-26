@@ -1,6 +1,8 @@
 # Database Initialization & Seeding
 
-Many people struggle with how to manage data necessary for testing. One reason why they struggle is that working with data for testing is often overlooked or forgotten about. In this lesson, we will discuss some strategies on how to work with data in your tests.
+The best way to get the data your tests need is to create it directly, before each test runs, instead of clicking through your UI to build it. Your tests are faster, and each one starts from the same data no matter what ran before it.
+
+Data is easy to overlook when you are planning your tests, so in this lesson, we will compare the ways to create it. Then we will write a script that generates users, and call it from a test with <apiLink apiName="task" displayName="cy.task()" />.
 
 ## You need a strategy for your data
 
@@ -88,6 +90,8 @@ This method involves using a SQL dump or an export from one of your databases an
 
 ## Custom scripts (factories) to generate "test" data
 
+This method involves writing a script that builds the data you need, often with a library that makes up realistic values, and saves it to your database.
+
 **Pros**
 
 - Ultimate control over test data for entities and relationships
@@ -97,43 +101,194 @@ This method involves using a SQL dump or an export from one of your databases an
 - All responsibility for test data is on the frontend/testing team
 - Script maintenance when data model or backend changes
 
-## Creating database seeds with factory scripts
+## How to generate seed data with Faker
 
-There are many different libraries available to generate dummy test data. [Faker.js](https://www.npmjs.com/package/@faker-js/faker) is a popular library for Node.
+To generate seed data, write a script that builds each record with [Faker](https://fakerjs.dev/), a popular library for making up realistic names, emails, dates, and more. Let's write one that creates users. First, install Faker in your project:
 
-Here is an example script for generating fake users with [Faker](https://www.npmjs.com/package/@faker-js/faker).
+```shell
+npm install --save-dev @faker-js/faker
+```
+
+Next, create a file with a function that builds the users and another that saves them:
 
 ```js
-// generateSeedUsers.js
-
-import path from "path"
-import fs from "fs"
-import shortid from "shortid"
-import faker from "faker"
-import bcrypt from "bcryptjs"
-import { times } from "lodash"
-
-const passwordHash = bcrypt.hashSync("s3cret", 10)
+// scripts/seedUsers.mjs
+import fs from "node:fs"
+import { faker } from "@faker-js/faker"
 
 const createFakeUser = () => ({
-  id: shortid(),
-  firstName: faker.name.firstName(),
-  lastName: faker.name.lastName(),
-  username: faker.internet.userName(),
-  password: passwordHash,
-  email: faker.internet.email(),
+  id: faker.string.uuid(),
+  firstName: faker.person.firstName(),
+  lastName: faker.person.lastName(),
+  username: faker.internet.username(),
+  email: faker.internet.exampleEmail(),
   createdAt: faker.date.past(),
-  modifiedAt: faker.date.recent(),
 })
 
-export const createSeedUsers = (numberOfUsers) =>
-  times(numberOfUsers, () => createFakeUser())
+export const createSeedUsers = (numberOfUsers) => {
+  faker.seed(123)
+  faker.setDefaultRefDate("2026-01-01T00:00:00.000Z")
 
-export const saveUsersSeed = (numberOfUsers) => {
-  const seedUsers = createSeedUsers(numberOfUsers)
-  // write seed users to seedUsers.json
-  fs.writeFile(path.join(process.cwd(), "seedUsers.json"), seedUsers)
+  return faker.helpers.multiple(createFakeUser, { count: numberOfUsers })
+}
+
+export const saveSeedUsers = (numberOfUsers) => {
+  const users = createSeedUsers(numberOfUsers)
+  fs.writeFileSync("seedUsers.json", JSON.stringify(users, null, 2))
+
+  return users
 }
 ```
 
-In this example, we have a simple script that creates fake users and then writes those users to a **.json** file. You could then use this **.json** file as a fixture to drive some of your tests, or you could use this script to write the users to your test database, etc.
+Two lines in `createSeedUsers()` make sure you get the same users every time:
+
+- `faker.seed(123)` makes Faker pick the same "random" values on every run. The number can be anything, as long as it stays the same. Call it inside the function, because each value Faker creates moves it along to the next one. If you only set the seed once, at the top of the file, the second test would get different users than the first.
+- `faker.setDefaultRefDate()` gives `faker.date.past()` a fixed date to count back from. Without it, Faker counts back from the current time, so your dates change on every run.
+
+We also use `exampleEmail()` rather than `email()`. It only creates addresses at domains reserved for examples, such as `example.com`, so your app can't email a real person by accident.
+
+To try it out, add a small script that calls `saveSeedUsers()`:
+
+```js
+// scripts/generateSeedUsers.mjs
+import { saveSeedUsers } from "./seedUsers.mjs"
+
+const users = saveSeedUsers(3)
+
+console.log(`Wrote ${users.length} users to seedUsers.json`)
+```
+
+Then run it from the root of your project:
+
+```shell
+node scripts/generateSeedUsers.mjs
+```
+
+You will see `Wrote 3 users to seedUsers.json`, and the new file will have three users in it. Here is the first one:
+
+```json
+{
+  "id": "b438b6fa-765b-4706-8b22-88adb9b5534a",
+  "firstName": "Kailey",
+  "lastName": "Kautzer",
+  "username": "Kacey.Hamill86",
+  "email": "Kraig_Mitchell34@example.net",
+  "createdAt": "2025-06-02T05:06:52.030Z"
+}
+```
+
+Run the script again, and you will get the same three users. Your values may not match ours, because a new version of Faker can [create different values from the same seed](https://fakerjs.dev/guide/usage.html#reproducible-results).
+
+The JSON file stands in for your database here. In your own app, change `saveSeedUsers()` to delete the existing records and insert the new ones, using the same database library or ORM your backend uses.
+
+## How to seed your database from a test with cy.task()
+
+To seed your database from a test, register a task in your Cypress config and call it with `cy.task()` in a `beforeEach()` hook. Your tests run in the browser, which can't write files or connect to a database. A task runs in Node.js, so it can do both.
+
+Register the task inside of `setupNodeEvents()`. We named ours `db:seed`:
+
+```js
+// cypress.config.mjs
+import { defineConfig } from "cypress"
+import { saveSeedUsers } from "./scripts/seedUsers.mjs"
+
+export default defineConfig({
+  e2e: {
+    baseUrl: "http://localhost:3000",
+    setupNodeEvents(on, config) {
+      on("task", {
+        "db:seed"() {
+          return saveSeedUsers(3)
+        },
+      })
+    },
+  },
+})
+```
+
+If your project already has a `cypress.config.js` or `cypress.config.ts` file, add the task there instead of creating a second config file.
+
+Now let's call the task before each test. In this example, our app has a page that lists the users in the database:
+
+```js
+// cypress/e2e/users.cy.js
+describe("Users page", () => {
+  beforeEach(() => {
+    cy.task("db:seed")
+    cy.visit("/users")
+  })
+
+  it("deletes a user", () => {
+    cy.get('[data-test="delete-user"]').first().click()
+    cy.get('[data-test="user"]').should("have.length", 2)
+  })
+
+  it("lists every seeded user", () => {
+    cy.get('[data-test="user"]').should("have.length", 3)
+  })
+})
+```
+
+The first test deletes a user, but the second test still finds all three, because `db:seed` puts the data back before each test. This means you can run these tests in any order, or run just one of them.
+
+Seed in `beforeEach()` rather than cleaning up in `afterEach()`. If a run stops partway through, the cleanup may never happen, but the next test will always seed its own data. You can read more about this in our [best practices](https://on.cypress.io/best-practices#Using-after-Or-afterEach-Hooks).
+
+### A task must return a value or null
+
+Every task has to return a value, `null`, or a promise that resolves to one of them. If a task returns `undefined`, Cypress can't tell whether you handled it or forgot to, so your test fails with this error:
+
+```text
+The task 'db:seed' returned undefined. You must return a value, null, or a promise that resolves to a value or null to indicate that the task was handled.
+```
+
+If your seeding function has nothing to give back, end the task with `return null`. If it does, return it, and `cy.task()` will pass it to your test. Our task returns the users it created, so a test can look for one of them without hard coding a name or an email:
+
+```js
+// cypress/e2e/users.cy.js
+it("shows the first user's email", () => {
+  cy.task("db:seed").then((users) => {
+    cy.visit("/users")
+    cy.contains('[data-test="user"]', users[0].email)
+  })
+})
+```
+
+## How to seed your database through an API with cy.request()
+
+If your backend has an endpoint that seeds the database, you can call it with <apiLink apiName="request" displayName="cy.request()" /> and skip the task. The rest of the test stays the same:
+
+```js
+// cypress/e2e/users.cy.js
+describe("Users page", () => {
+  beforeEach(() => {
+    cy.request("POST", "/testData/seed")
+    cy.visit("/users")
+  })
+
+  it("lists every seeded user", () => {
+    cy.get('[data-test="user"]').should("have.length", 3)
+  })
+})
+```
+
+`cy.request()` waits for the server to respond, so the data is ready before `cy.visit()` loads the page.
+
+Which one should you choose? Pick `cy.request()` when:
+
+- Your backend team owns the test data and already gives you an endpoint for it.
+- The machine running Cypress can reach your app but not its database, such as when you test a staging environment.
+- Your backend has rules for how records relate to each other, and you don't want to copy those rules into a script.
+
+Pick `cy.task()` when you can reach the database or your backend's code from Node.js, and you don't want to add an endpoint just for testing.
+
+:::tip
+
+Anyone who can reach a seeding endpoint can wipe your data, so never turn it on in production.
+
+:::
+
+## How the Real World App seeds its database
+
+The [Cypress Real World App](https://github.com/cypress-io/cypress-realworld-app) uses both approaches together. Its tests call `cy.task("db:seed")` in a `beforeEach()` hook, and [the `db:seed` task in `cypress.config.ts`](https://github.com/cypress-io/cypress-realworld-app/blob/develop/cypress.config.ts) sends a `POST` request to the backend. The backend then replaces everything in the database with a saved set of seed data. Its [`/testData` routes](https://github.com/cypress-io/cypress-realworld-app/blob/develop/backend/testdata-routes.ts) are only available when the app runs in development or test mode.
+
+Now that you have data, you can use it to fill out forms and even generate tests. We cover that in [Using Data to Build Dynamic Tests](/advanced-cypress-concepts/using-data-to-build-dynamic-tests).
