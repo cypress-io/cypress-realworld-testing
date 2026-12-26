@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process"
 import puppeteer from "puppeteer-core"
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -41,4 +42,57 @@ export async function setCommandLogEdge(page, x) {
   await page.mouse.down()
   await page.mouse.move(x, y, { steps: 10 })
   await page.mouse.up()
+}
+
+export async function rerunSpec(page) {
+  const reporter = must(await frameWith(page, ".restart"), "No rerun button")
+  const oldTest = must(await reporter.$(".test"), "Run a spec first")
+  await reporter.locator(".restart").click()
+  // Until Cypress clears the last run, its results look like a finished one
+  await reporter.waitForFunction((el) => !el.isConnected, {}, oldTest)
+  // A failed hook leaves the tests it skips as "processing", so check the button
+  await reporter.waitForFunction(
+    () =>
+      document.querySelector(".restart") &&
+      document.querySelector(
+        ".runnable-passed, .runnable-failed, .runnable-pending"
+      ),
+    { timeout: 5 * 60 * 1000 } // specs that seed a database can be slow
+  )
+  await sleep(500)
+}
+
+// Rows, cards, and buttons have hover styles, and 0,0 is over the sidebar.
+export function parkMouse(page) {
+  return page.mouse.move(-1, -1)
+}
+
+export async function pinCommand(page, command, nth) {
+  // Cypress collapses passing tests, which takes their rows off the page
+  const reporter = must(await frameWith(page, ".test"), "Run a spec first")
+  await reporter.$$eval(
+    '.test > .collapsible > .collapsible-header-wrapper > [aria-expanded="false"]',
+    (headers) => headers.forEach((header) => header.click())
+  )
+  await sleep(500)
+
+  const frame = must(await frameWith(page, command), `No rows match ${command}`)
+  // Direct children only, because a command's child commands render inside it
+  const rows = await frame.$$(`${command} > .command-wrapper`)
+  const row = must(
+    rows[Number(nth) - 1],
+    `No row ${nth} of ${rows.length} matching ${command}`
+  )
+  const isPinned = () =>
+    row.evaluate((el) => el.classList.contains("command-is-pinned"))
+  // Clicking a pinned row unpins it, and only a new pin prints to the console
+  if (await isPinned()) await row.click()
+  await row.click()
+  must((await isPinned()) || null, "The row never pinned")
+}
+
+// Page screenshots leave out the tabs, the address bar, and docked DevTools, so
+// this captures the X display.
+export function captureScreen(out) {
+  execFileSync("import", ["-window", "root", out])
 }
