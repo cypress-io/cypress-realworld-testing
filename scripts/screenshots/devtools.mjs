@@ -1,11 +1,4 @@
 #!/usr/bin/env node
-// @ts-check
-//
-// Capture a `cypress open` session in Chromium with DevTools docked beside it:
-// the whole browser window, or with --panel-height only the DevTools panel.
-// A page screenshot leaves docked DevTools out, so the window is grabbed from
-// the X display with ImageMagick's `import`.
-//
 //   node scripts/screenshots/devtools.mjs --port 39121 \
 //     --command .command-name-eq --out browser-console.png
 //   node scripts/screenshots/devtools.mjs --port 39121 \
@@ -27,14 +20,10 @@ import {
 const { values: args } = parseArgs({
   options: {
     port: { type: "string" },
-    // Command Log row to pin; its details show in the Console panel
     command: { type: "string" },
-    // Element of the app under test to select in the Elements panel
     inspect: { type: "string" },
-    // Text for the Console's filter box, to show only matching messages
     filter: { type: "string" },
-    // Capture only this many CSS px from the top of the DevTools panel
-    "panel-height": { type: "string" },
+    "panel-height": { type: "string" }, // CSS px
     out: { type: "string" },
   },
 })
@@ -52,7 +41,7 @@ const devtools = await must(
 await devtools.locator('::-p-aria(Console[role="tab"])').click()
 await setCommandLogEdge(page, 515) // leaves room for the app preview
 
-// Opening a spec can log errors from Cypress itself, so capture a fresh run
+// The console keeps messages from earlier runs, so clear it and run again
 await devtools.locator('>>> [aria-label^="Clear console"]').click()
 const reporter = must(await frameWith(page, ".restart"), "No rerun button")
 await reporter.locator(".restart").click()
@@ -102,8 +91,9 @@ if (args.inspect) {
   await devtools.keyboard.press("Enter")
 }
 
+// Both panels have hover styles and tooltips
 await devtools.mouse.move(0, 0)
-await page.mouse.move(0, 0) // no hover styles or tooltips on the rows
+await page.mouse.move(0, 0)
 await sleep(2500) // the click flashes "Printed output to your console"
 
 const panelHeight = args["panel-height"]
@@ -112,10 +102,11 @@ if (panelHeight) {
   const left = await page.evaluate(() => innerWidth)
   const right = await devtools.evaluate(() => innerWidth)
   await devtools.screenshot({
-    path: /** @type {`${string}.png`} */ (out),
+    path: out,
     clip: { x: left, y: 0, width: right - left, height: Number(panelHeight) },
   })
 } else {
+  // Page screenshots leave out docked DevTools, so capture the X display
   execFileSync("import", ["-window", "root", out])
 }
 await browser.disconnect()
