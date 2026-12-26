@@ -21,7 +21,7 @@ In the same way that you need to have a testing strategy to determine what to te
 
 ## Ways to create data for your tests
 
-There are many ways to seed your database. Below are a few ways we recommend, ordered by our least favorite to our best option.
+There are many ways to seed your database. Below are a few of them, ordered from our least favorite to our best option.
 
 ## Using the UI to create the data you need (during your tests)
 
@@ -166,7 +166,7 @@ export default defineConfig({
 })
 ```
 
-If your project already has a `cypress.config.js` or `cypress.config.ts` file, add the task there instead of creating a second config file.
+If your project already has a `cypress.config.js` or `cypress.config.ts` file, add the task there instead of creating a second config file. If that file uses `require()`, load the script with `const { saveSeedUsers } = require("./scripts/seedUsers.mjs")`.
 
 Now let's call the task before each test. In this example, our app has a page that lists the users in the database:
 
@@ -195,7 +195,7 @@ Seed in `beforeEach()` rather than cleaning up in `afterEach()`. If a run stops 
 
 ### A task must return a value or null
 
-Every task has to return a value, `null`, or a promise that resolves to one of them. If a task returns `undefined`, Cypress can't tell whether you handled it or forgot to, so your test fails with this error:
+Every task has to return a value, `null`, or a promise that resolves to one of them. If a task returns `undefined`, Cypress can't tell whether it finished or you forgot to return something, so your test fails with this error:
 
 ```text
 The task 'db:seed' returned undefined. You must return a value, null, or a promise that resolves to a value or null to indicate that the task was handled.
@@ -243,7 +243,7 @@ Pick `cy.task()` when you can reach the database or your backend's code from Nod
 
 :::tip
 
-Anyone who can reach a seeding endpoint can wipe your data, so never turn it on in production.
+Seeding replaces the data that is already there, so only seed a database that is just for testing. If you add a seeding endpoint, never turn it on in production, because anyone who can reach it could wipe your data.
 
 :::
 
