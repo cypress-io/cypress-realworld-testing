@@ -1,6 +1,6 @@
 # Using Data to Build Dynamic Tests
 
-Your data can fill in the values a test uses, and it can even create the tests for you, so you can cover more cases without copying and pasting. In this lesson, we will do both with data from variables, fixtures, and a database. If you still need to create that data, start with [Database Initialization & Seeding](/advanced-cypress-concepts/database-initialization-and-seeding).
+Your data can fill in the values a test uses, and it can even create the tests for you, so you can cover more cases without copying and pasting. In this lesson, we will fill out a form with data from variables, fixtures, and a database, then generate a test for each row of a fixture. If you still need to create that data, start with [Database Initialization & Seeding](/advanced-cypress-concepts/database-initialization-and-seeding).
 
 ## What are Data-Driven Tests?
 
@@ -95,7 +95,7 @@ describe("Newsletter signup", () => {
 })
 ```
 
-The `beforeEach()` hook loads the fixture again before every test, so each test in the `describe()` block can read `@usersData`.
+Cypress clears aliases between tests, so creating this one in `beforeEach()` makes `@usersData` available to every test in the `describe()` block.
 
 ### Import the data to generate tests
 
