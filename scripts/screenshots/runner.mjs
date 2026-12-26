@@ -50,11 +50,13 @@ export async function rerunSpec(page) {
   await reporter.locator(".restart").click()
   // Until Cypress clears the last run, its results look like a finished one
   await reporter.waitForFunction((el) => !el.isConnected, {}, oldTest)
+  // A failed hook leaves the tests it skips as "processing", so check the button
   await reporter.waitForFunction(
     () =>
-      document.querySelector(".test") &&
       document.querySelector(".restart") &&
-      !document.querySelector(".runnable-active, .runnable-processing"),
+      document.querySelector(
+        ".runnable-passed, .runnable-failed, .runnable-pending"
+      ),
     { timeout: 5 * 60 * 1000 } // specs that seed a database can be slow
   )
   await sleep(500)
@@ -92,6 +94,5 @@ export async function pinCommand(page, command, nth) {
 // Page screenshots leave out the tabs, the address bar, and docked DevTools, so
 // this captures the X display.
 export function captureScreen(out) {
-  must(process.env.DISPLAY, "Set DISPLAY to the Xvfb display Cypress runs on")
   execFileSync("import", ["-window", "root", out])
 }

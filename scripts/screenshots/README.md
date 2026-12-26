@@ -43,7 +43,7 @@ The browser window is 1 px bigger than half the screen, because Chrome draws a d
 
 ## Capture
 
-You need the Node version in `.nvmrc` (`puppeteer-core` doesn't install on Node older than 22.12), Xvfb, ImageMagick (`import`), and a Chromium-based browser. Work in a scratch project outside this repo. For a lesson that tests the course app or the Real World App, use [that app](#the-course-app-and-the-real-world-app) as the project instead.
+You need the Node version in `.nvmrc` (`puppeteer-core` doesn't install on Node older than 22.12), Xvfb, ImageMagick (`import`), `lsof`, and a Chromium-based browser. Work in a scratch project outside this repo. For a lesson that tests the course app or the Real World App, use [that app](#the-course-app-and-the-real-world-app) as the project instead.
 
 1. Create the scratch project. Its folder name shows in the browser tab.
 
@@ -106,7 +106,7 @@ You need the Node version in `.nvmrc` (`puppeteer-core` doesn't install on Node 
 
    The scripts capture whichever spec `cypress tap run` opened last. `devtools.mjs` and `window.mjs` re-run it first, so the console and the app hold only that run. Cypress can log errors of its own in the console, and `--filter` narrows it to the lesson's message. To crop a step unpinned after `--command` pinned it, run the spec again.
 
-   `specs.mjs` needs no spec to run first. `--dialog created` writes the new spec to the project, so capture the path dialog before it. Announcements at the top of the Specs page are dismissed.
+   `specs.mjs` needs no spec to run first. `--dialog created` writes the new spec to the project, so capture the path dialog before it. Announcements and Cypress Cloud promotions at the top of the Specs page are dismissed.
 
 5. Look at every image, then copy it into `public/images`. The pre-commit hook compresses it and limits its width to 1920 px.
 
@@ -145,7 +145,7 @@ Run the lesson's code in the app it's about. Both apps use port 3000, so run one
 
 3. Put the lesson's code in the spec it names. The `final` branch has the finished tests, so cut a spec back to the step the lesson is on. To show one test of a long spec, add `.only` to it.
 
-4. Add this config next to the app's own. It keeps the app's settings and adds the flags.
+4. Add this config next to the app's own. It keeps the app's settings and adds the flags. For `devtools.mjs`, also add `--auto-open-devtools-for-tabs` and use the [larger size](#window-size-and-scale) for the window and the Xvfb screen.
 
    ```ts
    // cypress.capture.config.ts
@@ -176,7 +176,7 @@ Run the lesson's code in the app it's about. Both apps use port 3000, so run one
    })
    ```
 
-5. Follow [Capture](#capture) from step 3, with a `2400x1600x24` screen and this command to open Cypress:
+5. Follow [Capture](#capture) from step 3, with a `2400x1600x24` screen (`3000x1900x24` for `devtools.mjs`) and this command to open Cypress:
 
    ```shell
    npx cypress open --e2e --browser chrome --config-file cypress.capture.config.ts > open.log 2>&1 &
@@ -223,11 +223,18 @@ The launch window is where you choose a testing type and a browser. It belongs t
 
    `config-files` makes Cypress write its config and support files to the project. In a project that already has them, skip it.
 
-5. Stop Cypress as in [Capture](#capture). To go on to the Specs page, add `cypress.capture.config.ts` and [open Cypress with it](#the-course-app-and-the-real-world-app).
+5. Stop what you started. `npx cypress tap status` doesn't list a launch window, and can print another session's `pid`, so find Cypress by its port.
+
+   ```shell
+   kill "$(lsof -ti tcp:9333 -sTCP:LISTEN)"
+   kill "$XVFB_PID"
+   ```
+
+   To go on to the Specs page, add `cypress.capture.config.ts` and [open Cypress with it](#the-course-app-and-the-real-world-app).
 
 ## Pages without Cypress
 
-For a page of the course app or the Real World App with no Cypress in it, use [Playwright](https://playwright.dev/docs/screenshots) at a 2x scale. Start the app, then save this outside the repo and run it with `node page.cjs http://localhost:3000 home-page.png`:
+For a page of the course app or the Real World App with no Cypress in it, use [Playwright](https://playwright.dev/docs/screenshots) at a 2x scale. Start the app. Then, in a folder outside the repo, run `npm install playwright`, save this script, and run it with `node page.cjs http://localhost:3000 home-page.png`:
 
 ```js
 // page.cjs
