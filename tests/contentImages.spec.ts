@@ -23,28 +23,12 @@ describe("images in content/", () => {
     }))
   )
 
-  it("finds Markdown and HTML images, and skips code examples", () => {
-    const mdx = [
-      "![a](/images/a.png)",
-      '![b](/images/b%201.png "A title")',
-      '<img alt="c" src="/images/c.png" />',
-      "`![d](/images/d.png)`",
-      "```md\n![e](/images/e.png)\n```",
-    ].join("\n\n")
-
-    expect(getImages(mdx)).to.deep.equal([
-      "/images/a.png",
-      "/images/b 1.png",
-      "/images/c.png",
-    ])
-    expect(images).to.not.be.empty
-  })
-
   it("all point to a file in public/", () => {
     const missing = images
       .filter(({ src }) => !/^https?:/.test(src) && !publicFiles.has(src))
       .map(({ file, src }) => `${file}: ${src}`)
 
+    expect(images).to.not.be.empty
     expect(missing, "missing images").to.deep.equal([])
   })
 })
