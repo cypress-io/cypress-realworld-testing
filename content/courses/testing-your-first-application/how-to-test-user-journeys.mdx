@@ -56,7 +56,7 @@ Next, we need to get the “Get started” button of one of our courses
 describe("User Journey", () => {
   it("a user can find a course on the home page and complete the courses lessons", () => {
     cy.visit("/")
-    cy.getByData("course-0").find("a").contains('Get started').click()
+    cy.getByData("course-0").find("a").contains("Get started").click()
   })
 })
 ```
@@ -69,7 +69,7 @@ Then we will write an assertion that the “Get started” button has navigated 
 describe("User Journey", () => {
   it("a user can find a course on the home page and complete the courses lessons", () => {
     cy.visit("/")
-    cy.getByData("course-0").find("a").contains('Get started').click()
+    cy.getByData("course-0").find("a").contains("Get started").click()
     cy.location("pathname").should("equal", "/testing-your-first-application")
   })
 })
@@ -81,7 +81,7 @@ Next, we need to get the “Start Course” button and click on it.
 describe("User Journey", () => {
   it("a user can find a course on the home page and complete the courses lessons", () => {
     cy.visit("/")
-    cy.getByData("course-0").find("a").contains('Get started').click()
+    cy.getByData("course-0").find("a").contains("Get started").click()
     cy.location("pathname").should("equal", "/testing-your-first-application")
     cy.getByData("next-lesson-button").click()
   })
@@ -96,7 +96,7 @@ We will then write another assertion to verify that the “Start Course” butto
 describe("User Journey", () => {
   it("a user can find a course on the home page and complete the courses lessons", () => {
     cy.visit("/")
-    cy.getByData("course-0").find("a").contains('Get started').click()
+    cy.getByData("course-0").find("a").contains("Get started").click()
     cy.location("pathname").should("equal", "/testing-your-first-application")
     cy.getByData("next-lesson-button").click()
     cy.location("pathname").should(
@@ -119,7 +119,7 @@ In this demo application, all of the answers are true.
 describe("User Journey", () => {
   it("a user can find a course on the home page and complete the courses lessons", () => {
     cy.visit("/")
-    cy.getByData("course-0").find("a").contains('Get started').click()
+    cy.getByData("course-0").find("a").contains("Get started").click()
     cy.location("pathname").should("equal", "/testing-your-first-application")
     cy.getByData("next-lesson-button").click()
     cy.location("pathname").should(
@@ -139,7 +139,7 @@ We then want to assert that the “Next Lesson” button has appeared on the pag
 describe("User Journey", () => {
   it("a user can find a course on the home page and complete the courses lessons", () => {
     cy.visit("/")
-    cy.getByData("course-0").find("a").contains('Get started').click()
+    cy.getByData("course-0").find("a").contains("Get started").click()
     cy.location("pathname").should("equal", "/testing-your-first-application")
     cy.getByData("next-lesson-button").click()
     cy.location("pathname").should(
@@ -160,7 +160,7 @@ Finally, we write our final assertion that verifies that the “Next Lesson” t
 describe("User Journey", () => {
   it("a user can find a course on the home page and complete the courses lessons", () => {
     cy.visit("/")
-    cy.getByData("course-0").find("a").contains('Get started').click()
+    cy.getByData("course-0").find("a").contains("Get started").click()
     cy.location("pathname").should("equal", "/testing-your-first-application")
     cy.getByData("next-lesson-button").click()
     cy.location("pathname").should(
@@ -195,7 +195,7 @@ If you get stuck the answers are provided below.
 describe("User Journey", () => {
   it("a user can find a course on the home page and complete the courses lessons", () => {
     cy.visit("/")
-    cy.getByData("course-0").find("a").contains('Get started').click()
+    cy.getByData("course-0").find("a").contains("Get started").click()
     cy.location("pathname").should("equal", "/testing-your-first-application")
     cy.getByData("next-lesson-button").click()
     cy.location("pathname").should(
@@ -217,7 +217,10 @@ describe("User Journey", () => {
       "/testing-your-first-application/setting-up-data-before-each-test"
     )
     cy.getByData("challenge-answer-0").click()
-    cy.getByData("next-lesson-button").should("exist").contains("Complete Course").click()
+    cy.getByData("next-lesson-button")
+      .should("exist")
+      .contains("Complete Course")
+      .click()
 
     cy.location("pathname").should("equal", "/")
   })

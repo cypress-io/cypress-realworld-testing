@@ -2,7 +2,7 @@
 
 Cypress waits for your application automatically. If an element isn't on the page yet, or its text hasn't updated, Cypress keeps checking for up to 4 seconds before it fails your test. That means you rarely need to tell it to wait.
 
-In this lesson, you'll learn what Cypress waits for on its own, how to reuse an element with an alias, and how to wait for a specific network request.
+In this lesson, you'll learn what Cypress waits for on its own, why you should end a chain after an action, how to reuse an element with an alias, and how to wait for a specific network request.
 
 ## How Cypress retries commands and assertions
 
@@ -65,6 +65,55 @@ We don't need to check whether the button is enabled. Cypress waits for that, th
 
 Cypress also waits for pages to load. When a click takes the user to a new page, Cypress pauses your test until that page has loaded.
 
+## Why you should end a chain after an action
+
+Cypress retries queries and assertions, but it runs an action only once. If you chain an assertion off of an action, Cypress can't go back and find the element again, so your test may be flaky: it passes on one run and fails on the next.
+
+- **Queries**, like `cy.get()` and <apiLink apiName="find" displayName=".find()" />, look something up. Cypress retries them.
+- **Assertions**, like `.should()`, check what the queries found. Cypress retries them together with the queries before them.
+- **Actions**, like `.click()` and `.type()`, change your application. Cypress runs them once, because clicking a button twice could do something you didn't intend.
+
+Let's take a look at a flaky test. Clicking a transaction marks it as read.
+
+```ts
+// cypress/e2e/read-transaction.cy.ts
+describe("Transactions", () => {
+  it("marks a transaction as read", () => {
+    cy.visit("/")
+    // Flaky: the assertion is chained off of the click
+    cy.get("[data-test='transaction-list'] li")
+      .first()
+      .click()
+      .should("have.class", "read")
+  })
+})
+```
+
+Many applications re-render a list after a click, which can replace the `<li>` you clicked with a new one. The click has already run, so the assertion keeps checking the old `<li>`. If the list re-renders before the old `<li>` is marked as read, the test fails with an error that includes:
+
+```text
+The subject is no longer attached to the DOM, and Cypress cannot requery the page after commands such as `cy.should()`.
+```
+
+To fix it, end the chain after the click and start a new one for the assertion:
+
+```ts
+// cypress/e2e/read-transaction.cy.ts
+describe("Transactions", () => {
+  it("marks a transaction as read", () => {
+    cy.visit("/")
+    cy.get("[data-test='transaction-list'] li").first().click()
+    cy.get("[data-test='transaction-list'] li")
+      .first()
+      .should("have.class", "read")
+  })
+})
+```
+
+Now the assertion has its own queries to retry, so Cypress finds the new `<li>` as long as it shows up before the timeout.
+
+You may see tests that chain off of an action, like `.clear().type("Bob")`. That works when your application keeps the same element on the page. If it might replace the element, start a new chain.
+
 ## How to reuse an element with an alias
 
 An alias is a name you give to something so you can use it again later in your test. To create one, use the <apiLink apiName="as" displayName=".as()" /> command. To use it, put an `@` in front of the name.
@@ -83,6 +132,16 @@ describe("Transactions", () => {
 ```
 
 In this example, `cy.get("@transactions")` gets the list items without repeating the selector. Cypress looks them up again each time you use the alias, so you get what's on the page now, not what was there when you created it.
+
+If you want to keep a value from before something changes, pass `{ type: "static" }` when you create the alias:
+
+```ts
+cy.get("[data-test='balance']")
+  .invoke("text")
+  .as("startingBalance", { type: "static" })
+```
+
+Now `@startingBalance` keeps the original text, even after the balance on the page changes. You can learn more in our docs on [static aliases](https://on.cypress.io/as#Static-value).
 
 You can also create aliases for [network requests](https://on.cypress.io/variables-and-aliases#Intercepts), which is how you wait for one to finish.
 
