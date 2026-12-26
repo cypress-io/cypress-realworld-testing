@@ -538,7 +538,7 @@ cy.visit("/signin", { log: false }).then(() => {
 })
 ```
 
-Next, we log in our user by sending an event to the [XState](https://xstate.js.org/docs/) store, responsible for handling all of our client-side state around authentication. It is very similar to [Redux](https://redux.js.org/). The `authservice` is attached to the `window` object, so we use <apiLink apiName="window" displayName="cy.window()" /> to grab the `window` object from the browser. We intentionally expose this service to the `window` object so that Cypress has access to it. You can see an example of how we are doing this [here](https://github.com/cypress-io/cypress-realworld-app/blob/86bc319b33a98fc70a5c2e431e98307f5f28e532/src/containers/App.tsx#L17-L21).
+Next, we log in our user by sending an event to the [XState](https://xstate.js.org/docs/) store, responsible for handling all of our client-side state around authentication. It is very similar to [Redux](https://redux.js.org/). The `authservice` is attached to the `window` object, so we use <apiLink apiName="window" displayName="cy.window()" /> to grab the `window` object from the browser. We intentionally expose this service to the `window` object so that Cypress has access to it. You can see how we do this in the [Real World App's `App.tsx` file](https://github.com/cypress-io/cypress-realworld-app/blob/86bc319b33a98fc70a5c2e431e98307f5f28e532/src/containers/App.tsx#L17-L21).
 
 Then we trigger the `LOGIN` action with our username and the resolved password (`pw`), which updates XState, and logs in the user. This runs inside the `doLogin` helper so it works whether the password was passed in directly or resolved from `cy.env(["defaultPassword"])`.
 
@@ -625,7 +625,7 @@ const log = Cypress.log({
 })
 ```
 
-Next, we log out our user by updating the [XState](https://xstate.js.org/docs/) store, which handles all of our client-side state around authentication. It is very similar to [Redux](https://redux.js.org/). The `authservice` is attached to the `window` object, so we use <apiLink apiName="window" displayName="cy.window()" /> to grab the `window` object from the browser. We intentionally expose this service to the `window` object so that Cypress has access to it. You can see an example of how we are doing this [here](https://github.com/cypress-io/cypress-realworld-app/blob/86bc319b33a98fc70a5c2e431e98307f5f28e532/src/containers/App.tsx#L17-L21).
+Next, we log out our user by updating the [XState](https://xstate.js.org/docs/) store, which handles all of our client-side state around authentication. It is very similar to [Redux](https://redux.js.org/). The `authservice` is attached to the `window` object, so we use <apiLink apiName="window" displayName="cy.window()" /> to grab the `window` object from the browser. We intentionally expose this service to the `window` object so that Cypress has access to it. You can see how we do this in the [Real World App's `App.tsx` file](https://github.com/cypress-io/cypress-realworld-app/blob/86bc319b33a98fc70a5c2e431e98307f5f28e532/src/containers/App.tsx#L17-L21).
 
 Then we trigger the `LOGOUT` action, which updates XState, and logs out the user.
 
@@ -997,7 +997,7 @@ Cypress.Commands.add("visualSnapshot", (maybeName) => {
 
 ![](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_9.43.27_AM.png)
 
-The Cypress [Real World App (RWA)](https://github.com/cypress-io/cypress-realworld-app) uses the `cy.percySnapshot()` command provided by the Cypress Percy plugin to take visual snapshots throughout the user journey end-to-end tests. You can learn more about using Percy with Cypress [here](https://on.cypress.io/visual-testing#Percy).
+The Cypress [Real World App (RWA)](https://github.com/cypress-io/cypress-realworld-app) uses the `cy.percySnapshot()` command provided by the Cypress Percy plugin to take visual snapshots throughout the user journey end-to-end tests. Learn more about [using Percy with Cypress](https://on.cypress.io/visual-testing#Percy).
 
 First, we create a variable called `snapshotTitle` that creates a title for our visual snapshot.
 
@@ -1015,7 +1015,7 @@ if (maybeName) {
 
 It is important that we provide a name for each snapshot and that each name is unique.
 
-Finally, we take a snapshot using the `cy.percySnapshot()` command and pass in the `snapshotTitle`, `width` and `minheight` from our current viewport. The `cy.percySnapshot()` command comes from a package created by the Percy team called @percy/cypress and can be found [here](https://github.com/percy/percy-cypress).
+Finally, we take a snapshot using the `cy.percySnapshot()` command and pass in the `snapshotTitle`, `width` and `minheight` from our current viewport. The `cy.percySnapshot()` command comes from [`@percy/cypress`](https://github.com/percy/percy-cypress), a package created by the Percy team.
 
 ```js
 cy.percySnapshot(snapshotTitle, {
