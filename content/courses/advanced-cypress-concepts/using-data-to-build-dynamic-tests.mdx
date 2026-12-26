@@ -75,7 +75,7 @@ it("fills out the form with a user from a fixture", () => {
 
 Cypress loads `users.json`, parses it, and passes the array to our callback function as `users`.
 
-If several tests need the same fixture, you can load it in a `beforeEach()` hook and give it an [alias](https://on.cypress.io/variables-and-aliases) with <apiLink apiName="as" displayName=".as()" />. An alias does not create a variable called `usersData`. If you try to use one, your test fails with `usersData is not defined`. Instead, Cypress makes the data available as `this.usersData`.
+If several tests need the same fixture, you can load it in a `beforeEach()` hook and give it an [alias](https://on.cypress.io/variables-and-aliases) with <apiLink apiName="as" displayName=".as()" />. An alias does not create a variable called `usersData`. If you try to use one, your test fails with `usersData is not defined`. Instead, read the alias with `cy.get("@usersData")`.
 
 ```js
 // cypress/e2e/newsletter.cy.js
@@ -84,21 +84,18 @@ describe("Newsletter signup", () => {
     cy.fixture("users.json").as("usersData")
   })
 
-  it("fills out the form with a user from a fixture", function () {
+  it("fills out the form with a user from a fixture", () => {
     cy.visit("/newsletter")
-    cy.get('[data-test="first-name"]').type(this.usersData[0].firstName)
-    cy.get('[data-test="email"]').type(this.usersData[0].email)
+
+    cy.get("@usersData").then((users) => {
+      cy.get('[data-test="first-name"]').type(users[0].firstName)
+      cy.get('[data-test="email"]').type(users[0].email)
+    })
   })
 })
 ```
 
-Notice that the test uses `function ()` instead of an arrow function. Cypress stores aliases on Mocha's test context, which Mocha passes to your test as `this`. Arrow functions do not get their own `this`, so inside of one, `this.usersData` fails with `Cannot read properties of undefined (reading 'usersData')`.
-
-:::tip
-
-If you prefer arrow functions, you can skip `this` and read the alias with `cy.get("@usersData").then((users) => { ... })`.
-
-:::
+The `beforeEach()` hook loads the fixture again before every test, so each test in the `describe()` block can read `@usersData`.
 
 ### Import the data to generate tests
 
