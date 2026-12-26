@@ -8,14 +8,26 @@ In this lesson, you'll learn how to inspect each step of a failed test, pause a 
 
 The Command Log shows you which command failed, the error, and the line of your test it came from. It's on the left side of the Cypress App when you run a test with `cypress open`.
 
-For example, this test looks for the text “4 Courses”, but the page doesn't have it:
+For example, this test expects the second todo to say “Learn to debug”, but it doesn't:
 
-![Screenshot of Cypress Command Log with a failing test marked as red with the 'contains: 4 Courses' assertion failing and a full error message printed as 'Timed out retrying after 4000ms, expected to find 4 Courses within the element dt but never did'. There's also a stack trace highlighting the exact line of test code that failed.](/images/cypress-fundamentals/how-to-debug-failing-tests/failing-test.png)
+```ts
+// cypress/e2e/failing.cy.ts
+describe("Todo list", () => {
+  it("has a todo about debugging", () => {
+    cy.visit("https://example.cypress.io/todo")
+    cy.get(".todo-list li").eq(1).contains("Learn to debug")
+  })
+})
+```
+
+When we run it, the Command Log marks the `contains` step as failed and shows the error below it:
+
+![The Command Log with the test ‘has a todo about debugging’ marked as failed. The ‘contains Learn to debug’ step is highlighted in red, with the full error message below it, followed by the lines of test code around the one that failed.](/images/cypress-fundamentals/how-to-debug-failing-tests/failing-test.png)
 
 The error tells you what Cypress was looking for and how long it kept trying:
 
 ```text
-Timed out retrying after 4000ms: Expected to find content: '4 Courses' within the element: <dt> but never did.
+Timed out retrying after 4000ms: Expected to find content: 'Learn to debug' within the element: <li> but never did.
 ```
 
 ## How to inspect each step of a test
@@ -25,9 +37,9 @@ Hover over any step in the Command Log to see your application as it was when th
 - **Hover** over a step to see the page at that moment, with the element the step found highlighted.
 - **Click** a step to pin it. The page stays at that moment, so you can move your mouse away and take your time inspecting it. Click the step again to unpin it.
 
-Pinning a step also prints details about it to your browser's console, so open your browser's developer tools first. For example, the “4 Courses” test fails on `cy.get("dt").eq(1).contains("4 Courses")`. When we click the `eq` step, the console shows the three `dt` elements that <apiLink apiName="eq" displayName=".eq()" /> chose from, and the one it picked.
+Pinning a step also prints details about it to your browser's console, so open your browser's developer tools first. For example, the “Learn to debug” test fails on `cy.get(".todo-list li").eq(1).contains("Learn to debug")`. When we click the `eq` step, the console shows the two `li` elements that <apiLink apiName="eq" displayName=".eq()" /> chose from, and the one it picked. The page highlights that one too, and it says “Walk the dog”.
 
-![Screenshot of browser displaying the Cypress command log with a failed assertion on 'contains: 4 Courses' and the 'eq: 1' command highlighted in purple. The Developer Tool's console is expanded showing log details about the 'eq' command such as the command, selector, what element it was applied to, what the command yielded, and the number of elements found.](/images/cypress-fundamentals/how-to-debug-failing-tests/browser-console.png)
+![The Cypress App with the ‘eq 1’ step pinned in the Command Log and the ‘Walk the dog’ todo highlighted in the app. Next to it, the browser’s console lists the step’s details: Command, Selector, Applied to, Yielded, and Elements.](/images/cypress-fundamentals/how-to-debug-failing-tests/browser-console.png)
 
 To learn more, see [time traveling](https://on.cypress.io/open-mode#Time-traveling) in our docs.
 
@@ -126,19 +138,19 @@ describe("Todo list", () => {
 
 The `cy.log()` message shows up as a step of its own, in order with your other commands:
 
-![Screenshot of Cypress command log with an arrow pointing to 'log: my custom message' in the passing test's log](/images/cypress-fundamentals/how-to-debug-failing-tests/cy-log-custom-message.png)
+![The Command Log of a passing test, with ‘log my custom message’ as the second step, between the ‘visit’ and ‘get’ steps.](/images/cypress-fundamentals/how-to-debug-failing-tests/cy-log-custom-message.png)
 
 The `console.log()` is inside <apiLink apiName="then" displayName=".then()" /> so that it runs after `cy.get()` has found the todos. Outside of it, `console.log()` would run before any of your Cypress commands do. To learn why, see [understanding the asynchronous nature of Cypress](/cypress-fundamentals/understanding-the-asynchronous-nature-of-cypress).
 
 A message from `console.log()` looks like this in the console:
 
-![Screenshot of Developer Tool's Console tab with 'my custom message' as a log in the Console](/images/cypress-fundamentals/how-to-debug-failing-tests/Screen_Shot_2021-08-31_at_2.55.53_PM.png)
+![The browser’s console, filtered to messages containing ‘todos’. It shows ‘Number of todos: 2’, logged from line 7 of logging.cy.ts.](/images/cypress-fundamentals/how-to-debug-failing-tests/console-log.png)
 
 ## How to use your browser's developer tools
 
 Open your browser's developer tools while Cypress is running, and debug your test the same way you debug your application. [Cypress runs in the browser](/cypress-fundamentals/cypress-runs-in-the-browser), so you can inspect elements, read the console, and check network requests as usual.
 
-![Screenshot of the browser showing the Cypress UI with the command log, application under test, and developer tools expanded at the bottom showing the command logs in the console](/images/cypress-fundamentals/how-to-debug-failing-tests/browser-dev-tools.png)
+![The Cypress App with the browser’s developer tools open on the right. The Elements tab has the first todo in the application selected, with its styles below.](/images/cypress-fundamentals/how-to-debug-failing-tests/browser-dev-tools.png)
 
 ## How to debug tests that fail in CI
 
