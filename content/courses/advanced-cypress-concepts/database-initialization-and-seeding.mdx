@@ -101,15 +101,15 @@ This method involves writing a script that builds the data you need, often with 
 - All responsibility for test data is on the frontend/testing team
 - Script maintenance when data model or backend changes
 
-## How to generate seed data with Faker
+## How to write a seed script
 
-To generate seed data, write a script that builds each record with [Faker](https://fakerjs.dev/), a popular library for making up realistic names, emails, dates, and more. Let's write one that creates users. First, install Faker in your project:
+A seed script creates the records your tests need and saves them to your database. Let's write one that creates users. We will use [Faker](https://fakerjs.dev/), a library that makes up realistic names and emails, so we don't have to write them by hand:
 
 ```shell
 npm install --save-dev @faker-js/faker
 ```
 
-Next, create a file with a function that builds the users and another that saves them:
+The script has one function that builds the users and another that saves them:
 
 ```js
 // scripts/seedUsers.mjs
@@ -120,14 +120,11 @@ const createFakeUser = () => ({
   id: faker.string.uuid(),
   firstName: faker.person.firstName(),
   lastName: faker.person.lastName(),
-  username: faker.internet.username(),
   email: faker.internet.exampleEmail(),
-  createdAt: faker.date.past(),
 })
 
 export const createSeedUsers = (numberOfUsers) => {
   faker.seed(123)
-  faker.setDefaultRefDate("2026-01-01T00:00:00.000Z")
 
   return faker.helpers.multiple(createFakeUser, { count: numberOfUsers })
 }
@@ -140,46 +137,9 @@ export const saveSeedUsers = (numberOfUsers) => {
 }
 ```
 
-Two lines in `createSeedUsers()` make sure you get the same users every time:
+The line that matters most for your tests is `faker.seed(123)`. Faker's values are random, and random data can make a test pass one time and fail the next. Setting a seed gives you the same users every time. Keep it inside the function, so the data starts over each time you seed.
 
-- `faker.seed(123)` makes Faker pick the same "random" values on every run. The number can be anything, as long as it stays the same. Call it inside the function, because each value Faker creates moves it along to the next one. If you only set the seed once, at the top of the file, the second test would get different users than the first.
-- `faker.setDefaultRefDate()` gives `faker.date.past()` a fixed date to count back from. Without it, Faker counts back from the current time, so your dates change on every run.
-
-We also use `exampleEmail()` rather than `email()`. It only creates addresses at domains reserved for examples, such as `example.com`, so your app can't email a real person by accident.
-
-To try it out, add a small script that calls `saveSeedUsers()`:
-
-```js
-// scripts/generateSeedUsers.mjs
-import { saveSeedUsers } from "./seedUsers.mjs"
-
-const users = saveSeedUsers(3)
-
-console.log(`Wrote ${users.length} users to seedUsers.json`)
-```
-
-Then run it from the root of your project:
-
-```shell
-node scripts/generateSeedUsers.mjs
-```
-
-You will see `Wrote 3 users to seedUsers.json`, and the new file will have three users in it. Here is the first one:
-
-```json
-{
-  "id": "b438b6fa-765b-4706-8b22-88adb9b5534a",
-  "firstName": "Kailey",
-  "lastName": "Kautzer",
-  "username": "Kacey.Hamill86",
-  "email": "Kraig_Mitchell34@example.net",
-  "createdAt": "2025-06-02T05:06:52.030Z"
-}
-```
-
-Run the script again, and you will get the same three users. Your values may not match ours, because a new version of Faker can [create different values from the same seed](https://fakerjs.dev/guide/usage.html#reproducible-results).
-
-The JSON file stands in for your database here. In your own app, change `saveSeedUsers()` to delete the existing records and insert the new ones, using the same database library or ORM your backend uses.
+We save the users to a JSON file to keep this example small. In your own app, change `saveSeedUsers()` to delete the existing records and insert the new ones, using the same database library or ORM your backend uses.
 
 ## How to seed your database from a test with cy.task()
 
