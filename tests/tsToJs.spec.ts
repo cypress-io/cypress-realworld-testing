@@ -31,6 +31,51 @@ describe("tsToJs", () => {
     )
   })
 
+  it("keeps the React import that JSX needs", () => {
+    const start = 'import React from "react"\nconst A'
+    expect(tsToJs(`${start}: React.FC<Props> = () => <div />`, "tsx")).to.equal(
+      `${start} = () => <div />`
+    )
+  })
+
+  it("removes a type's import when a property has the same name", () => {
+    expect(
+      tsToJs(
+        'import { User } from "../models"\nfind((res: { body: User }) => res.body.User)'
+      )
+    ).to.equal("find((res) => res.body.User)")
+    expect(
+      tsToJs('import { User } from "../models"\nconst a: User = { User: 1 }')
+    ).to.equal("const a = { User: 1 }")
+  })
+
+  it("keeps the code that shares a line with a type", () => {
+    expect(tsToJs("const n = 1; type B = string\nrun(n)")).to.equal(
+      "const n = 1;\nrun(n)"
+    )
+    expect(tsToJs("if (a) { type B = string; run() }")).to.equal(
+      "if (a) { run() }"
+    )
+  })
+
+  it("keeps an arrow function returning its object", () => {
+    expect(tsToJs("const f = () => <Foo>{ a: 1 }")).to.equal(
+      "const f = () => ({ a: 1 })"
+    )
+    expect(tsToJs("const f = () => <Foo><any>{ a: 1 }")).to.equal(
+      "const f = () => ({ a: 1 })"
+    )
+  })
+
+  it("keeps the parentheses that change what the code does", () => {
+    expect(tsToJs("new (load() as any).Client()")).to.equal(
+      "new (load()).Client()"
+    )
+    expect(tsToJs("(new Foo as Bar).x")).to.equal("(new Foo).x")
+    expect(tsToJs("(a?.b as Foo).c")).to.equal("(a?.b).c")
+    expect(tsToJs("(this.user as User).id")).to.equal("this.user.id")
+  })
+
   it("removes types from classes", () => {
     expect(
       tsToJs(

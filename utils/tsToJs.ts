@@ -53,13 +53,34 @@ const isEmptyExport = (node: ts.Node) =>
   ts.isNamedExports(node.exportClause) &&
   !node.exportClause.elements.length
 
+/** A name like `User` in `body.User` or `{ User: 1 }`, which doesn't refer to an import. */
+const isMemberName = (node: ts.Identifier): boolean => {
+  const { parent } = node
+  if (ts.isQualifiedName(parent)) return parent.right === node
+  if (ts.isBindingElement(parent)) return parent.propertyName === node
+  return (
+    (ts.isPropertyAccessExpression(parent) ||
+      ts.isPropertyAssignment(parent) ||
+      ts.isPropertySignature(parent) ||
+      ts.isJsxAttribute(parent) ||
+      ts.isClassElement(parent)) &&
+    parent.name === node
+  )
+}
+
 /** Imported names the code uses as types and nowhere else. */
 const findTypeNames = (source: ts.SourceFile): Set<string> => {
   const types = new Set<string>()
   const values = new Set<string>()
   const visit = (node: ts.Node, inType: boolean) => {
     if (ts.isImportDeclaration(node)) return
-    if (ts.isIdentifier(node)) (inType ? types : values).add(node.text)
+    if (ts.isIdentifier(node) && !isMemberName(node)) {
+      ;(inType ? types : values).add(node.text)
+    }
+    // The classic JSX runtime calls `React.createElement`.
+    if (ts.isJsxOpeningLikeElement(node) || ts.isJsxFragment(node)) {
+      values.add("React")
+    }
     const isType =
       inType ||
       isTypeOnly(node) ||
@@ -69,6 +90,17 @@ const findTypeNames = (source: ts.SourceFile): Set<string> => {
   visit(source, false)
   return new Set([...Array.from(types)].filter((name) => !values.has(name)))
 }
+
+const withoutAssertions = (node: ts.Expression): ts.Expression =>
+  ts.isTypeAssertionExpression(node) ? withoutAssertions(node.expression) : node
+
+/** `user` and `this.user.name`, but not a call or an optional chain. */
+const isPlainName = (node: ts.Node): boolean =>
+  ts.isIdentifier(node) ||
+  node.kind === ts.SyntaxKind.ThisKeyword ||
+  (ts.isPropertyAccessExpression(node) &&
+    !node.questionDotToken &&
+    isPlainName(node.expression))
 
 const findEdits = (source: ts.SourceFile): Edit[] => {
   const code = source.text
@@ -83,6 +115,14 @@ const findEdits = (source: ts.SourceFile): Edit[] => {
   /** Erases whole lines, the comment that sits directly above, and the blank lines after. */
   const eraseLines = (node: ts.Node) => {
     let start = code.lastIndexOf("\n", node.getStart(source) - 1) + 1
+    const before = code.slice(start, node.getStart(source))
+    if (before.trim()) {
+      const [after] = code.slice(node.end).match(/^;?[ \t]*/)
+      const end = node.end + after.length
+      const endsLine = end === code.length || code[end] === "\n"
+      erase(start + (endsLine ? before.trimEnd() : before).length, end)
+      return
+    }
     const comments = ts.getLeadingCommentRanges(code, node.getFullStart()) ?? []
     for (const comment of comments.reverse()) {
       const text = code.slice(comment.pos, comment.end)
@@ -213,7 +253,18 @@ const findEdits = (source: ts.SourceFile): Edit[] => {
     ) {
       erase(node.expression.end, node.end)
     } else if (ts.isTypeAssertionExpression(node)) {
-      erase(node.getStart(source), node.expression.getStart(source))
+      // Without parentheses, an arrow function would read the object as its body.
+      const needsParentheses =
+        ts.isArrowFunction(node.parent) &&
+        withoutAssertions(node).getText(source).startsWith("{")
+      edits.push({
+        start: node.getStart(source),
+        end: node.expression.getStart(source),
+        text: needsParentheses ? "(" : "",
+      })
+      if (needsParentheses) {
+        edits.push({ start: node.end, end: node.end, text: ")" })
+      }
     }
 
     // `(user as User).id` reads better as `user.id` than as `(user).id`.
@@ -221,8 +272,7 @@ const findEdits = (source: ts.SourceFile): Edit[] => {
       ts.isParenthesizedExpression(node) &&
       ts.isPropertyAccessExpression(node.parent) &&
       ts.isAsExpression(node.expression) &&
-      ts.isLeftHandSideExpression(node.expression.expression) &&
-      !ts.isObjectLiteralExpression(node.expression.expression)
+      isPlainName(node.expression.expression)
     ) {
       erase(node.getStart(source), node.expression.getStart(source))
       erase(node.expression.end, node.end)
