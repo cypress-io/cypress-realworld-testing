@@ -74,6 +74,19 @@ describe("mdxToMarkdown", () => {
   })
 })
 
+describe("TypeScript samples", () => {
+  it("are in the Markdown once, without the JavaScript version", () => {
+    const code = "```ts\n// home.cy.ts\nconst id: string = getId()\n```"
+    expect(mdxToMarkdown(code, "")).to.equal(code)
+  })
+
+  it("don't show the tsOnly marker", () => {
+    expect(mdxToMarkdown("```ts tsOnly\nenum A {}\n```", "")).to.equal(
+      "```ts\nenum A {}\n```"
+    )
+  })
+})
+
 describe("Markdown pages", () => {
   it("has an entry in data/ for every lesson file", () => {
     expect(allLessons.map(({ sourcePath }) => sourcePath)).to.have.members([

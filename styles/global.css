@@ -245,6 +245,39 @@ input[type="search"]:focus {
   color: #f08d49;
 }
 
+/*
+  TypeScript and JavaScript versions of a code sample
+
+  utils/codeLang.ts sets data-code-lang on <html> before the first paint. These
+  rules use it instead of the component's state, so the page never shows the
+  other version while React loads.
+*/
+
+html:not([data-code-lang]) .code-lang-tabs [role="tablist"],
+html:not([data-code-lang="js"]) [data-code-lang-panel="js"],
+html[data-code-lang="js"] [data-code-lang-panel="ts"] {
+  display: none;
+}
+
+html[data-code-lang="ts"] [data-code-lang-tab="ts"],
+html[data-code-lang="js"] [data-code-lang-tab="js"] {
+  border-color: #69d3a7;
+  color: #ffffff;
+}
+
+.prose .code-lang-tabs {
+  margin: 1.7777778em 0;
+}
+
+.prose .code-lang-tabs pre {
+  margin: 0;
+}
+
+html[data-code-lang] .code-lang-tabs pre {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
 /* FullStory reports a click on a nested <span>, <img>, or <svg> by its own CSS
    path instead of the labeled ancestor's data-fs-element, so clicks inside labeled
    links and buttons land on the labeled element itself. See utils/fullstory.ts. */

@@ -2,32 +2,31 @@
 
 Before continuing, make sure you have read the [Transaction View Overview & Setup](/real-world-examples/transaction-view-overview-and-setup) lesson first.
 
-```js
+```ts
 it("does not display accept/reject buttons on completed request", () => {
-    cy.database("find", "transactions", {
-      receiverId: ctx.authenticatedUser!.id,
-      status: "complete",
-      requestStatus: "accepted",
-    }).then((transactionRequest) => {
-      cy.visit(`/transaction/${transactionRequest!.id}`);
+  cy.database("find", "transactions", {
+    receiverId: ctx.authenticatedUser!.id,
+    status: "complete",
+    requestStatus: "accepted",
+  }).then((transactionRequest) => {
+    cy.visit(`/transaction/${transactionRequest!.id}`)
 
-      cy.wait("@getNotifications");
-      cy.getBySel("nav-top-notifications-count").should("be.visible");
-      cy.getBySel("transaction-detail-header").should("be.visible");
-      cy.getBySel("transaction-accept-request").should("not.exist");
-      cy.getBySel("transaction-reject-request").should("not.exist");
-      cy.getBySel("transaction-detail-header").should("be.visible");
-      cy.visualSnapshot("Transaction Completed (not able to accept or reject)");
-    });
-  });
-
+    cy.wait("@getNotifications")
+    cy.getBySel("nav-top-notifications-count").should("be.visible")
+    cy.getBySel("transaction-detail-header").should("be.visible")
+    cy.getBySel("transaction-accept-request").should("not.exist")
+    cy.getBySel("transaction-reject-request").should("not.exist")
+    cy.getBySel("transaction-detail-header").should("be.visible")
+    cy.visualSnapshot("Transaction Completed (not able to accept or reject)")
+  })
+})
 ```
 
 Learn more about the [custom Cypress commands](/real-world-examples/custom-cypress-commands) used in this test.
 
 The first thing we do is retrieve a "complete" transaction from the database associated with our `authenticatedUser`, which we set up in the `beforeEach()` hook at the top of this spec file. This test is another example of a "Data-Driven Test." Rather than hard-coding this information, we are using real data from our database to drive our test.
 
-```js
+```ts
 cy.database("find", "transactions", {
       receiverId: ctx.authenticatedUser!.id,
       status: "complete",
@@ -37,13 +36,12 @@ cy.database("find", "transactions", {
 
 ```
 
-![](/images/real-world-examples/transaction-view/does-not-display-accept-reject-buttons-on-completed-request/Screen_Shot_2021-09-16_at_9.22.00_AM.png)
+![The DATABASE step pinned in the Command Log with the message “finding within transactions data.” The next step visits that transaction's page.](/images/real-world-examples/transaction-view/does-not-display-accept-reject-buttons-on-completed-request/Screen_Shot_2021-09-16_at_9.22.00_AM.png)
 
 Once we locate the transaction, we then navigate the application to the specific transactions screen.
 
-```js
-cy.visit(`/transaction/${transactionRequest!.id}`);
-
+```ts
+cy.visit(`/transaction/${transactionRequest!.id}`)
 ```
 
 Next, we wait for the `@getNotifications` intercept.
@@ -64,4 +62,4 @@ cy.getBySel("transaction-reject-request").should("not.exist")
 cy.getBySel("transaction-detail-header").should("be.visible")
 ```
 
-![](/images/real-world-examples/transaction-view/does-not-display-accept-reject-buttons-on-completed-request/Screen_Shot_2021-09-16_at_9.22.50_AM.png)
+![The passing assertions in the Command Log: the accept and reject buttons don't exist, and the header is visible. The Transaction Detail page has no accept or reject button.](/images/real-world-examples/transaction-view/does-not-display-accept-reject-buttons-on-completed-request/Screen_Shot_2021-09-16_at_9.22.50_AM.png)

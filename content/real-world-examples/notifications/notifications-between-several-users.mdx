@@ -2,7 +2,7 @@
 
 Before continuing, make sure you have read the [Notifications Overview & Setup](/real-world-examples/notifications-overview-and-setup) lesson first.
 
-```js
+```ts
 it("User C comments on a transaction between User A and User B; User A and B get notifications that User C commented on their transaction", () => {
   cy.loginByXstate(ctx.userC.username)
 
@@ -53,11 +53,11 @@ First, we log in as `userC` from the `ctx` object, which we set up in the `befor
 cy.loginByXstate(ctx.userC.username)
 ```
 
-![](/images/real-world-examples/notifications/notifications-between-several-users/Screen_Shot_2021-09-16_at_9.11.51_AM.png)
+![The Command Log after user C, Dina20, logs in with the LOGIN BY XSTATE command. The app shows that user's home page.](/images/real-world-examples/notifications/notifications-between-several-users/Screen_Shot_2021-09-16_at_9.11.51_AM.png)
 
 Next, we us a custom Cypress command `cy.database()` to find transactions between `userB` and `userA`, which again come from the `ctx` object we setup in the `beforeEach()` hook at the top of this spec file. After we find a transaction, we visit that specific transaction page.
 
-```js
+```ts
 cy.database("find", "transactions", {
   senderId: ctx.userB.id,
   receiverId: ctx.userA.id,
@@ -66,7 +66,7 @@ cy.database("find", "transactions", {
 })
 ```
 
-![A screenshot of the Cypress App with the 'Database' command highlighted in purple in the Cypress Command Log. The Dev Tools console is open and shows details about the database command including entity, and query data.](/images/real-world-examples/notifications/notifications-between-several-users/Screen_Shot_2021-09-16_at_9.12.20_AM.png)
+![The DATABASE step pinned in the Command Log with the message “finding within transactions data.” The next step visits that transaction's page.](/images/real-world-examples/notifications/notifications-between-several-users/Screen_Shot_2021-09-16_at_9.12.20_AM.png)
 
 Then, we enter a comment on the transaction page and wait on the `@postComment` intercept. Remember, this intercept happens in the `beforeEach()` at the top of this spec file.
 
@@ -76,7 +76,7 @@ cy.getBySelLike("comment-input").type("Thank You{enter}")
 cy.wait("@postComment")
 ```
 
-![Screenshot of Cypress App with the 'type' command highlighted in purple in the Cypress Command Log with the text 'Thank You enter'. The input is highlighted in the application under text with a red dot indicating where the click happened before typing.](/images/real-world-examples/notifications/notifications-between-several-users/Screen_Shot_2021-09-16_at_9.12.52_AM.png)
+![The type step pinned in the Command Log with the text “Thank You{enter}.” The comment field on the Transaction Detail page is highlighted, with a red dot where Cypress clicked before typing.](/images/real-world-examples/notifications/notifications-between-several-users/Screen_Shot_2021-09-16_at_9.12.52_AM.png)
 
 Next, we switch users again, this time logging in a `userA`
 
@@ -84,7 +84,7 @@ Next, we switch users again, this time logging in a `userA`
 cy.switchUserByXstate(ctx.userA.username)
 ```
 
-![Screenshot of Cypress App with the 'login by xstate' command highlighted in purple in the Cypress Command Log. The application under test shows a Sign In screen of the Real World App including an email, password, and button. The DevTools Console is open showing details of the loginByXState command.](/images/real-world-examples/notifications/notifications-between-several-users/Screen_Shot_2021-09-16_at_9.13.37_AM.png)
+![The contains step for Heath93 pinned in the Command Log after user A logs in. The username is highlighted in the app's sidebar.](/images/real-world-examples/notifications/notifications-between-several-users/Screen_Shot_2021-09-16_at_9.13.37_AM.png)
 
 Now that we are logged in as `userA` we click on the notifications button to view `userA`'s notifications. We also wait for the `@getNotifications` intercept. Remember, this intercept happens in the `beforeEach()` at the top of this spec file.
 
@@ -94,7 +94,7 @@ cy.getBySelLike("notifications-link").click()
 cy.wait("@getNotifications")
 ```
 
-![](/images/real-world-examples/notifications/notifications-between-several-users/Screen_Shot_2021-09-16_at_9.14.39_AM.png)
+![The click step pinned in the Command Log. The notifications button in the app's header is highlighted, with a red dot where Cypress clicked.](/images/real-world-examples/notifications/notifications-between-several-users/Screen_Shot_2021-09-16_at_9.14.39_AM.png)
 
 Then, we confirm our user has a total of **9** notifications and that the first notifications contains the first name of `userC` along with the text "commented"
 
@@ -106,7 +106,7 @@ cy.getBySelLike("notification-list-item")
   .and("contain", "commented")
 ```
 
-![](/images/real-world-examples/notifications/notifications-between-several-users/Screen_Shot_2021-09-16_at_9.15.06_AM.png)
+![The assertion that the first notification contains “commented” pinned in the Command Log, below the assertion that there are 9. The first notification says that Darrel Ortiz commented on a transaction.](/images/real-world-examples/notifications/notifications-between-several-users/Screen_Shot_2021-09-16_at_9.15.06_AM.png)
 
 We switch users yet again, this time logging in as `userB`
 
@@ -114,7 +114,7 @@ We switch users yet again, this time logging in as `userB`
 cy.switchUserByXstate(ctx.userB.username)
 ```
 
-![](/images/real-world-examples/notifications/notifications-between-several-users/Screen_Shot_2021-09-16_at_9.15.23_AM.png)
+![The contains step for Arvilla_Hegmann pinned in the Command Log after user B logs in. The username is highlighted in the app's sidebar while the transactions load.](/images/real-world-examples/notifications/notifications-between-several-users/Screen_Shot_2021-09-16_at_9.15.23_AM.png)
 
 We then perform similar assertions like we just did for `userA`. We want to make sure that `userB` has a total of **9** notifications and that the first notifications contains the first name of `userC` along with the text "commented"
 
@@ -127,4 +127,4 @@ cy.getBySelLike("notification-list-item")
   .and("contain", "commented")
 ```
 
-![](/images/real-world-examples/notifications/notifications-between-several-users/Screen_Shot_2021-09-16_at_9.15.41_AM.png)
+![The same assertions passing for user B in the Command Log. The first of 9 notifications says that Darrel Ortiz commented on a transaction.](/images/real-world-examples/notifications/notifications-between-several-users/Screen_Shot_2021-09-16_at_9.15.41_AM.png)

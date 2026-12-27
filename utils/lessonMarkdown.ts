@@ -8,6 +8,7 @@ import {
   SitePage,
   SiteSection,
 } from "./sitePages"
+import { TS_ONLY } from "./remarkCodeLangTabs"
 import { markdownPath, pageUrl } from "./siteUrl"
 
 const getAttribute = (tag: string, name: string): string | undefined =>
@@ -66,10 +67,16 @@ const convertAdmonitions = (markdown: string): string =>
       .join("\n")
   )
 
+// The site's own marker means nothing to a reader of the Markdown.
+const removeTsOnly = (markdown: string): string =>
+  markdown.replace(new RegExp(`^(\`{3,}tsx?) ${TS_ONLY}$`, "gm"), "$1")
+
 /** Turns a lesson's MDX into Markdown that reads correctly without the site's components. */
 export const mdxToMarkdown = (mdx: string, path: string): string =>
   convertAdmonitions(
-    replaceOutsideCode(mdx, (text) => convertLinks(convertTags(text), path))
+    replaceOutsideCode(removeTsOnly(mdx), (text) =>
+      convertLinks(convertTags(text), path)
+    )
   ).trim()
 
 const frontmatter = (

@@ -2,28 +2,26 @@
 
 Before continuing, make sure you have read the [Transaction View Overview & Setup](/real-world-examples/transaction-view-overview-and-setup) lesson first.
 
-```js
+```ts
 it("rejects a transaction request", () => {
-    cy.visit(`/transaction/${ctx.transactionRequest!.id}`);
-    cy.wait("@getTransaction");
+  cy.visit(`/transaction/${ctx.transactionRequest!.id}`)
+  cy.wait("@getTransaction")
 
-    cy.getBySelLike("reject-request").click();
-    cy.wait("@updateTransaction").its("response.statusCode").should("equal", 204);
-    cy.getBySelLike("reject-request").should("not.exist");
-    cy.getBySel("transaction-detail-header").should("be.visible");
-    cy.visualSnapshot("Transaction Rejected");
-  });
-
+  cy.getBySelLike("reject-request").click()
+  cy.wait("@updateTransaction").its("response.statusCode").should("equal", 204)
+  cy.getBySelLike("reject-request").should("not.exist")
+  cy.getBySel("transaction-detail-header").should("be.visible")
+  cy.visualSnapshot("Transaction Rejected")
+})
 ```
 
 Learn more about the [custom Cypress commands](/real-world-examples/custom-cypress-commands) used in this test.
 
 First, we visit the transaction screen for the specific transaction we looked up within the `beforeEach()` hook at the top of the spec file. Then we wait upon the `@getTransaction` intercept.
 
-```js
-cy.visit(`/transaction/${ctx.transactionRequest!.id}`);
-    cy.wait("@getTransaction");
-
+```ts
+cy.visit(`/transaction/${ctx.transactionRequest!.id}`)
+cy.wait("@getTransaction")
 ```
 
 Next, we click on the "Reject Request" button and wait on the `@updateTransaction` intercept and confirm that this intercepts status code is **204**.
@@ -33,9 +31,9 @@ cy.getBySelLike("reject-request").click()
 cy.wait("@updateTransaction").its("response.statusCode").should("equal", 204)
 ```
 
-![Screenshot of Cypress App with a 'click' command highlighted in purple in the Cypress Command Log. A red button with the text 'Reject Request' is highlighted in the application under text, with a red dot indicating the exact point that was clicked, which is in the center of the button.](/images/real-world-examples/transaction-view/rejects-a-transaction-request/Screen_Shot_2021-09-16_at_9.24.53_AM.png)
+![The click step pinned in the Command Log on its “before” snapshot. The Reject Request button is highlighted in the app, with a red dot where Cypress clicked.](/images/real-world-examples/transaction-view/rejects-a-transaction-request/Screen_Shot_2021-09-16_at_9.24.53_AM.png)
 
-![Screenshot of Cypress App with an 'assert' highlighted in purple in the Cypress Command Log. The assert text says 'expected 204 to equal 204'. The Dev Tools console is open showing details of the assert command.](/images/real-world-examples/transaction-view/rejects-a-transaction-request/Screen_Shot_2021-09-16_at_9.25.17_AM.png)
+![The assertion “expected 204 to equal 204” pinned in the Command Log, below the wait for @updateTransaction.](/images/real-world-examples/transaction-view/rejects-a-transaction-request/Screen_Shot_2021-09-16_at_9.25.17_AM.png)
 
 Finally, we make sure the reject request button is no longer in the DOM and that the transaction detail header is visible.
 
@@ -44,4 +42,4 @@ cy.getBySelLike("reject-request").should("not.exist")
 cy.getBySel("transaction-detail-header").should("be.visible")
 ```
 
-![Screenshot of Cypress App with the 'assert' highlighted in purple in the Cypress Command Log. The passing assertion text says 'expected h2 to be visible'. The application under test shows the Real World App on the Transaction Detail page where a transaction is visible.](/images/real-world-examples/transaction-view/rejects-a-transaction-request/Screen_Shot_2021-09-16_at_9.25.33_AM.png)
+![The assertion that the header is visible pinned at the end of the passing test. The Transaction Detail header is highlighted, and the accept and reject buttons are gone.](/images/real-world-examples/transaction-view/rejects-a-transaction-request/Screen_Shot_2021-09-16_at_9.25.33_AM.png)

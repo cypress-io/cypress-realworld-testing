@@ -2,15 +2,15 @@
 
 Before continuing, make sure you have read the [Transaction Feeds Overview & Setup](/real-world-examples/transaction-feeds-overview-and-setup) lesson first.
 
-```js
+```ts
 describe("filters transaction feeds by date range", () => {
   if (isMobile()) {
     it("closes date range picker modal", () => {
       cy.getBySelLike("filter-date-range-button").click({ force: true })
-      cy.get(".Cal__Header__root").should("be.visible")
+      cy.get(".react-calendar").should("be.visible")
       cy.visualSnapshot("Mobile Open Date Range Picker")
       cy.getBySel("date-range-filter-drawer-close").click()
-      cy.get(".Cal__Header__root").should("not.exist")
+      cy.get(".react-calendar").should("not.exist")
       cy.visualSnapshot("Mobile Close Date Range Picker")
     })
   }
@@ -18,10 +18,15 @@ describe("filters transaction feeds by date range", () => {
   _.each(feedViews, (feed, feedName) => {
     it(`filters ${feedName} transaction feed by date range`, () => {
       cy.database("find", "transactions").then((transaction: Transaction) => {
-        const dateRangeStart = startOfDay(new Date(transaction.createdAt))
-        const dateRangeEnd = endOfDayUTC(addDays(dateRangeStart, 1))
+        const dateRangeStart = isoStringToLocalMidnightStart(
+          `${transaction.createdAt}`
+        )
+        const dateRangeEnd = isoStringToLocalMidnightEnd(
+          addDays(startOfDay(transaction.createdAt), 1).toISOString()
+        )
 
-        cy.getBySelLike(feed.tab).click().should("have.class", "Mui-selected")
+        cy.getBySelLike(feed.tab).click()
+        cy.getBySelLike(feed.tab).should("have.class", "Mui-selected")
 
         cy.wait(`@${feed.routeAlias}`)
           .its("response.body.results")
@@ -38,16 +43,18 @@ describe("filters transaction feeds by date range", () => {
             )
 
             transactions.forEach(({ createdAt }) => {
-              const createdAtDate = startOfDayUTC(new Date(createdAt))
+              const createdAtDate = isoStringToLocalDateFull(`${createdAt}`)
 
               expect(
                 isWithinInterval(createdAtDate, {
-                  start: startOfDayUTC(dateRangeStart),
+                  start: dateRangeStart,
                   end: dateRangeEnd,
                 }),
-                `transaction created date (${createdAtDate.toISOString()})
-                  is within ${dateRangeStart.toISOString()}
-                  and ${dateRangeEnd.toISOString()}`
+                `transaction created date (${localDateToIsoString(
+                  createdAtDate
+                )})
+                  is within ${localDateToIsoString(dateRangeStart)}
+                  and ${localDateToIsoString(dateRangeEnd)}`
               ).to.equal(true)
             })
 
@@ -70,7 +77,7 @@ describe("filters transaction feeds by date range", () => {
     })
 
     it(`does not show ${feedName} transactions for out of range date limits`, () => {
-      const dateRangeStart = startOfDay(new Date(2014, 1, 1))
+      const dateRangeStart = startOfDay(new Date(2025, 7, 1))
       const dateRangeEnd = endOfDayUTC(addDays(dateRangeStart, 1))
 
       cy.getBySelLike(feed.tab).click()
@@ -84,7 +91,7 @@ describe("filters transaction feeds by date range", () => {
       cy.getBySelLike("empty-create-transaction-button")
         .should("have.attr", "href", "/transaction/new")
         .contains("create a transaction", { matchCase: false })
-        .should("have.css", { "text-transform": "uppercase" })
+        .should("have.css", "text-transform", "uppercase")
       cy.visualSnapshot("No Transactions")
     })
   })
@@ -93,16 +100,16 @@ describe("filters transaction feeds by date range", () => {
 
 Learn more about the [custom Cypress commands](/real-world-examples/custom-cypress-commands) used in this test.
 
-First, we are checking to see if our test is being run inside of a mobile viewport. If so, we ensure that the data range picker works properly on a mobile device by clicking on it to open it, confirming that it is open, and then closing it.
+First, we are checking to see if our test is being run inside of a mobile viewport. If so, we ensure that the date range picker works properly on a mobile device by clicking on it to open it, confirming that it is open, and then closing it.
 
 ```js
 if (isMobile()) {
   it("closes date range picker modal", () => {
     cy.getBySelLike("filter-date-range-button").click({ force: true })
-    cy.get(".Cal__Header__root").should("be.visible")
+    cy.get(".react-calendar").should("be.visible")
     cy.visualSnapshot("Mobile Open Date Range Picker")
     cy.getBySel("date-range-filter-drawer-close").click()
-    cy.get(".Cal__Header__root").should("not.exist")
+    cy.get(".react-calendar").should("not.exist")
     cy.visualSnapshot("Mobile Close Date Range Picker")
   })
 }
@@ -140,22 +147,35 @@ _.each(feedViews, (feed, feedName) => {
 We then create a test for each `feedView` dynamically.
 
 ```js
-it.only(`filters ${feedName} transaction feed by date range`, () => {
+it(`filters ${feedName} transaction feed by date range`, () => {
 ```
 
-Next, we use a custom Cypress command `cy.database()` to find some transactions from the database.
+Next, we use a custom Cypress command `cy.database()` to find a transaction from the database.
 
-```js
+```ts
 cy.database("find", "transactions").then((transaction: Transaction) => {
 ```
+
+We build our date range from the day that transaction was created. It starts at midnight on that day and ends at the last millisecond of the next one.
+
+```js
+const dateRangeStart = isoStringToLocalMidnightStart(`${transaction.createdAt}`)
+const dateRangeEnd = isoStringToLocalMidnightEnd(
+  addDays(startOfDay(transaction.createdAt), 1).toISOString()
+)
+```
+
+- `isoStringToLocalMidnightStart` and `isoStringToLocalMidnightEnd` are utility functions from the Real World App that can be found in **src/utils/transactionUtils.ts**
+- `addDays` and `startOfDay` are functions from the [date-fns](https://date-fns.org/) library.
 
 Then, we click on the appropriate tab for our feed.
 
 ```js
-cy.getBySelLike(feed.tab).click().should("have.class", "Mui-selected")
+cy.getBySelLike(feed.tab).click()
+cy.getBySelLike(feed.tab).should("have.class", "Mui-selected")
 ```
 
-![](/images/real-world-examples/transaction-feeds/filters-transaction-feeds-by-date-range/Screen_Shot_2021-09-16_at_9.42.01_AM.png)
+![The assertion that the public tab has the class Mui-selected pinned in the Command Log. The Everyone tab is highlighted in the app's header.](/images/real-world-examples/transaction-feeds/filters-transaction-feeds-by-date-range/Screen_Shot_2021-09-16_at_9.42.01_AM.png)
 
 Next we wait on the intercept associated with the feed.
 
@@ -165,9 +185,9 @@ cy.wait(`@${feed.routeAlias}`)
   .as("unfilteredResults")
 ```
 
-![](/images/real-world-examples/transaction-feeds/filters-transaction-feeds-by-date-range/Screen_Shot_2021-09-16_at_9.43.33_AM.png)
+![The its step for .response.body.results pinned in the Command Log and saved as the @unfilteredResults alias. The app shows the Everyone feed.](/images/real-world-examples/transaction-feeds/filters-transaction-feeds-by-date-range/Screen_Shot_2021-09-16_at_9.43.33_AM.png)
 
-Next, we use another custom Cypress command `cy.pickDateRange()` to pick select the dates we want.
+Next, we use another custom Cypress command `cy.pickDateRange()` to select the dates we want.
 
 ```js
 cy.pickDateRange(dateRangeStart, dateRangeEnd)
@@ -193,21 +213,21 @@ cy.getBySelLike("transaction-item").should("have.length", transactions.length)
 
 Then we loop through all of the transactions and make sure that all of the transaction dates are within the correct range.
 
-- `startOfDayUTC` is a utility function that can be found in **src/utils/transactionUtils.ts**
-- `isWithinInterval` is a function from the [date-fns](https://date-fns.org/) library.
+- `isoStringToLocalDateFull` and `localDateToIsoString` are also in **src/utils/transactionUtils.ts**
+- `isWithinInterval` is a function from date-fns.
 
 ```js
 transactions.forEach(({ createdAt }) => {
-  const createdAtDate = startOfDayUTC(new Date(createdAt))
+  const createdAtDate = isoStringToLocalDateFull(`${createdAt}`)
 
   expect(
     isWithinInterval(createdAtDate, {
-      start: startOfDayUTC(dateRangeStart),
+      start: dateRangeStart,
       end: dateRangeEnd,
     }),
-    `transaction created date (${createdAtDate.toISOString()})
-                  is within ${dateRangeStart.toISOString()}
-                  and ${dateRangeEnd.toISOString()}`
+    `transaction created date (${localDateToIsoString(createdAtDate)})
+                  is within ${localDateToIsoString(dateRangeStart)}
+                  and ${localDateToIsoString(dateRangeEnd)}`
   ).to.equal(true)
 })
 ```
@@ -241,4 +261,4 @@ cy.get("@unfilteredResults").then((unfilteredResults) => {
 })
 ```
 
-![](/images/real-world-examples/transaction-feeds/filters-transaction-feeds-by-date-range/Screen_Shot_2021-09-16_at_9.58.15_AM.png)
+![The assertion “expected [ Array(10) ] to deeply equal [ Array(10) ]” pinned at the end of the passing test. The app shows the full feed, with the date filter set to ALL.](/images/real-world-examples/transaction-feeds/filters-transaction-feeds-by-date-range/Screen_Shot_2021-09-16_at_9.58.15_AM.png)

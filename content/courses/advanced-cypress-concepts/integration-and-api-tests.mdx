@@ -6,20 +6,37 @@ Cypress provides a great developer experience for testing APIs. We used Cypress 
 
 Let's look at one of the API tests from the RWA to understand better how to test APIs using Cypress.
 
-```js
+```ts
 // cypress/tests/api/api-users.spec.ts
+import { User } from "../../../src/models"
 
-context("GET /users", () => {
-  it("gets a list of users", () => {
-    cy.request("GET", "/users").then((response) => {
-      expect(response.status).to.eq(200)
-      expect(response.body.results).length.to.be.greaterThan(1)
+const apiUsers = `${Cypress.expose("apiUrl")}/users`
+
+describe("Users API", () => {
+  beforeEach(() => {
+    cy.task("db:seed")
+
+    cy.database("filter", "users").then((users: User[]) => {
+      return cy.loginByApi(users[0].username)
+    })
+  })
+
+  context("GET /users", () => {
+    it("gets a list of users", () => {
+      cy.request("GET", apiUsers).then((response) => {
+        expect(response.status).to.eq(200)
+        expect(response.body.results).length.to.be.greaterThan(1)
+      })
     })
   })
 })
 ```
 
-In this simple test, we make a **GET** request to our **/users** route using <apiLink apiName="request" displayName="cy.request()" />. We assert that the response returns a **200** status code and that more than one user is returned from the response.
+The API only answers users who are logged in, so the `beforeEach()` hook seeds the database and logs in as the first user. `cy.database()` and `cy.loginByApi()` are [custom commands](/real-world-examples/custom-cypress-commands) in the RWA.
+
+The API runs on its own port, so we build its address from the `apiUrl` value in **cypress.config.ts**, which we read with <apiLink apiName="expose" displayName="Cypress.expose()" />.
+
+In the test, we make a **GET** request to our **/users** route using <apiLink apiName="request" displayName="cy.request()" />. We assert that the response returns a **200** status code and that more than one user is returned from the response.
 
 ## Developer Experience
 
@@ -27,6 +44,6 @@ One of the pleasant aspects of using Cypress for testing APIs is that you can ea
 
 Clicking upon the request step in the Cypress Command Log, we can see all of the response data in the browser's console.
 
-![Screenshot of browser testing in the Cypress App showing a api-users.spec.ts file running. The request command is higlighted in purple in the Command Log. The devtools are open displaying the request and response data from the request.](/images/advanced-cypress-concepts/integration-and-api-tests/Screen_Shot_2021-09-01_at_9.20.04_AM.png)
+![The request step for GET http://localhost:3001/users pinned in the Command Log. The browser's console shows the request, including the response body, and the response it yielded with a status of 200.](/images/advanced-cypress-concepts/integration-and-api-tests/Screen_Shot_2021-09-01_at_9.20.04_AM.png)
 
 This allows you to quickly inspect and debug the data coming back from your APIs against the actual data returned in the original requests.

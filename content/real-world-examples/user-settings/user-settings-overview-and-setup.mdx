@@ -1,6 +1,6 @@
 # User Settings Overview & Setup
 
-![](/images/real-world-examples/user-settings/user-settings-overview-and-setup/Screen_Shot_2021-06-29_at_9.51.44_AM.png)
+![The User Settings page of the Real World App, with a form for the user's first name, last name, email, and phone number, and a Save button.](/images/real-world-examples/user-settings/user-settings-overview-and-setup/Screen_Shot_2021-06-29_at_9.51.44_AM.png)
 
 In this section, we will be discussing the various tests located within the **cypress/tests/ui/user-settings.spec.ts** file.
 
@@ -8,7 +8,7 @@ Let's breakdown what is happening within the `beforeEach()` as it is important t
 
 ## beforeEach()
 
-```js
+```ts
 beforeEach(() => {
   cy.task("db:seed")
 
@@ -51,7 +51,7 @@ We then use a custom Cypress command `cy.database()` to query our database for o
 
 Learn more about how [`cy.database()`](/real-world-examples/custom-cypress-commands#cydatabase) and [`cy.loginByXstate()`](/real-world-examples/custom-cypress-commands#cyloginbyxstate) work.
 
-```js
+```ts
 cy.database("find", "users").then((user: User) => {
   cy.loginByXstate(user.username)
 })
