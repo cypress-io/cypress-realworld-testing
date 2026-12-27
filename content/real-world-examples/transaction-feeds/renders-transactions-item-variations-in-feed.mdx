@@ -32,9 +32,14 @@ describe("renders and paginates all transaction feeds", () => {
         cy.log("🚩Testing a paid payment transaction item")
         cy.contains("[data-test*='transaction-item']", "paid").within(($el) => {
           const transaction = getTransactionFromEl($el)
-          const formattedAmount = Dinero({
-            amount: transaction.amount,
-          }).toFormat()
+          const formattedAmount = toDecimal(
+            dinero({ amount: transaction.amount, currency: USD }),
+            ({ value }) =>
+              Number(value).toLocaleString("en-US", {
+                style: "currency",
+                currency: "USD",
+              })
+          )
 
           expect([
             TransactionStatus.pending,
@@ -67,9 +72,14 @@ describe("renders and paginates all transaction feeds", () => {
         cy.contains("[data-test*='transaction-item']", "charged").within(
           ($el) => {
             const transaction = getTransactionFromEl($el)
-            const formattedAmount = Dinero({
-              amount: transaction.amount,
-            }).toFormat()
+            const formattedAmount = toDecimal(
+              dinero({ amount: transaction.amount, currency: USD }),
+              ({ value }) =>
+                Number(value).toLocaleString("en-US", {
+                  style: "currency",
+                  currency: "USD",
+                })
+            )
 
             expect(TransactionStatus.complete).to.equal(transaction.status)
 
@@ -87,9 +97,14 @@ describe("renders and paginates all transaction feeds", () => {
         cy.contains("[data-test*='transaction-item']", "requested").within(
           ($el) => {
             const transaction = getTransactionFromEl($el)
-            const formattedAmount = Dinero({
-              amount: transaction.amount,
-            }).toFormat()
+            const formattedAmount = toDecimal(
+              dinero({ amount: transaction.amount, currency: USD }),
+              ({ value }) =>
+                Number(value).toLocaleString("en-US", {
+                  style: "currency",
+                  currency: "USD",
+                })
+            )
 
             expect([
               TransactionStatus.pending,
@@ -111,22 +126,17 @@ describe("renders and paginates all transaction feeds", () => {
 
   _.each(feedViews, (feed, feedName) => {
     it(`paginates ${feedName} transaction feed`, () => {
+      cy.getBySelLike(feed.tab).click()
       cy.getBySelLike(feed.tab)
-        .click()
         .should("have.class", "Mui-selected")
         .contains(feed.tabLabel, { matchCase: false })
-        .should("have.css", { "text-transform": "uppercase" })
+        .should("have.css", "text-transform", "uppercase")
       cy.getBySel("list-skeleton").should("not.exist")
       cy.visualSnapshot(`Paginate ${feedName}`)
 
       cy.wait(`@${feed.routeAlias}`)
         .its("response.body.results")
         .should("have.length", Cypress.expose("paginationPageSize"))
-
-      // Temporary fix: <https://github.com/cypress-io/cypress-realworld-app/issues/338>
-      if (isMobile()) {
-        cy.wait(10)
-      }
 
       cy.log("📃 Scroll to next page")
       cy.getBySel("transaction-list").children().scrollTo("bottom")
@@ -194,14 +204,12 @@ cy.wait("@mockedPublicTransactions")
 ```
 
 We then grab the results from the `@mockedPublicTransactions` intercept. Remember, these results are coming from our **public-transactions.json** fixture.
-.its("response.body.results")
 
 ```js
 .its("response.body.results")
-
 ```
 
-![](/images/real-world-examples/transaction-feeds/renders-transactions-item-variations-in-feed/Screen_Shot_2021-09-16_at_10.12.03_AM.png)
+![The its step for .response.body.results pinned in the Command Log, after the wait for @mockedPublicTransactions. The feed shows the three transactions from the fixture.](/images/real-world-examples/transaction-feeds/renders-transactions-item-variations-in-feed/Screen_Shot_2021-09-16_at_10.12.03_AM.png)
 
 Then, we have a function called `getTransactionFromEl` which finds the `transactionID` from the transaction element in the DOM. This function is a little complicated, so let's break it down line by line.
 
@@ -255,7 +263,7 @@ We then use <apiLink apiName="log" displayName="cy.log()" /> to output a custom 
 cy.log("🚩Testing a paid payment transaction item")
 ```
 
-![](/images/real-world-examples/transaction-feeds/renders-transactions-item-variations-in-feed/Screen_Shot_2021-09-17_at_9.35.22_AM.png)
+![The log step pinned in the Command Log with the message “Testing a paid payment transaction item.”](/images/real-world-examples/transaction-feeds/renders-transactions-item-variations-in-feed/Screen_Shot_2021-09-17_at_9.35.22_AM.png)
 
 Next, we are looking for a "paid" transaction, which in this case is the first transaction in the list.
 
@@ -263,7 +271,7 @@ Next, we are looking for a "paid" transaction, which in this case is the first t
 cy.contains("[data-test*='transaction-item']", "paid").within(($el) => {
 ```
 
-![](/images/real-world-examples/transaction-feeds/renders-transactions-item-variations-in-feed/Screen_Shot_2021-09-17_at_9.37.38_AM.png)
+![The within step pinned in the Command Log. The first transaction, “Amir paid Kevin,” is highlighted in the feed.](/images/real-world-examples/transaction-feeds/renders-transactions-item-variations-in-feed/Screen_Shot_2021-09-17_at_9.37.38_AM.png)
 
 We then grab the transaction with our `getTransactionFromEl` function. Remember, this is going to return the transaction from our intercepted response, which is a fixture.
 
@@ -296,15 +304,20 @@ Here is the transaction from the fixture:
     },
 ```
 
-We then use a 3rd part library called [Dinero.js](https://www.dinerojs.com/) to properly format the amount.
+We then use a 3rd party library called [Dinero.js](https://www.dinerojs.com/), which we import at the top of the spec file, to properly format the amount. `dinero()` creates an amount in cents, and `toDecimal()` passes its value in dollars to our function, which formats it as US currency.
 
 ```js
-const formattedAmount = Dinero({
-  amount: transaction.amount,
-}).toFormat()
+const formattedAmount = toDecimal(
+  dinero({ amount: transaction.amount, currency: USD }),
+  ({ value }) =>
+    Number(value).toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD",
+    })
+)
 ```
 
-This will convert the `"amount": 8647` from the fixture above to **$86.47**
+This will convert the `"amount": 8647` from the fixture above to **$86.47**.
 
 ```js
 expect([TransactionStatus.pending, TransactionStatus.complete]).to.include(
@@ -338,7 +351,7 @@ cy.getBySelLike("comment-count").should(
 )
 ```
 
-![](/images/real-world-examples/transaction-feeds/renders-transactions-item-variations-in-feed/Screen_Shot_2021-09-17_at_9.48.04_AM.png)
+![The assertion that the like count has the text “0” pinned in the Command Log, with the same assertion for the comment count below it.](/images/real-world-examples/transaction-feeds/renders-transactions-item-variations-in-feed/Screen_Shot_2021-09-17_at_9.48.04_AM.png)
 
 Next, we confirm that the sender and receiver of the transaction are the correct persons.
 
@@ -347,7 +360,7 @@ cy.getBySelLike("sender").should("contain", transaction.senderName)
 cy.getBySelLike("receiver").should("contain", transaction.receiverName)
 ```
 
-![](/images/real-world-examples/transaction-feeds/renders-transactions-item-variations-in-feed/Screen_Shot_2021-09-17_at_9.47.50_AM.png)
+![The assertion that the sender contains “Amir” pinned in the Command Log, with the assertion that the receiver contains “Kevin” below it.](/images/real-world-examples/transaction-feeds/renders-transactions-item-variations-in-feed/Screen_Shot_2021-09-17_at_9.47.50_AM.png)
 
 Finally, we are asserting that the amount displayed in the DOM is correct and has the correct css. In the case of this transaction amount, since it is negative, the UI should display a "-" before the dollar amount and make it red.
 
@@ -357,6 +370,6 @@ cy.getBySelLike("amount")
   .should("have.css", "color", "rgb(255, 0, 0)")
 ```
 
-![](/images/real-world-examples/transaction-feeds/renders-transactions-item-variations-in-feed/Screen_Shot_2021-09-17_at_9.48.25_AM.png)
+![The assertion that the amount has the color rgb(255, 0, 0) pinned in the Command Log, below the assertion that it contains -$86.47. The amount is highlighted in the feed.](/images/real-world-examples/transaction-feeds/renders-transactions-item-variations-in-feed/Screen_Shot_2021-09-17_at_9.48.25_AM.png)
 
 Now that you understand how we are testing for "paid" transaction items, you can see we are more or less doing the same thing for both "charged" and "requested" transactions in the rest of the test.

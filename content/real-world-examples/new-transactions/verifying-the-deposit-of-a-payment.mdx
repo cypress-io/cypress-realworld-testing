@@ -44,9 +44,17 @@ it("submits a transaction payment and verifies the deposit for the receiver", ()
 
   cy.switchUserByXstate(ctx.contact!.username)
 
-  const updatedAccountBalance = Dinero({
-    amount: ctx.contact!.balance + transactionPayload.amount * 100,
-  }).toFormat()
+  const updatedAccountBalance = toDecimal(
+    dinero({
+      amount: ctx.contact!.balance + transactionPayload.amount * 100,
+      currency: USD,
+    }),
+    ({ value }) =>
+      Number(value).toLocaleString("en-US", {
+        style: "currency",
+        currency: "USD",
+      })
+  )
 
   if (isMobile()) {
     cy.getBySel("sidenav-toggle").click()
@@ -65,7 +73,7 @@ First, we click on the "New" transaction button.
 cy.getBySel("nav-top-new-transaction").click()
 ```
 
-![](/images/real-world-examples/new-transactions/verifying-the-deposit-of-a-payment/Screen_Shot_2021-09-14_at_4.23.04_PM.png)
+![The get step for the nav-top-new-transaction button pinned in the Command Log. The New button is highlighted in the app's header.](/images/real-world-examples/new-transactions/verifying-the-deposit-of-a-payment/Screen_Shot_2021-09-14_at_4.23.04_PM.png)
 
 We then create a `transactionPayload` object.
 
@@ -109,7 +117,7 @@ cy.wait("@createTransaction")
 cy.getBySel("new-transaction-create-another-transaction").should("be.visible")
 ```
 
-![](/images/real-world-examples/new-transactions/verifying-the-deposit-of-a-payment/Screen_Shot_2021-09-14_at_4.27.36_PM.png)
+![The assertion that the Create Another Transaction button is visible pinned in the Command Log. The app says “Paid $25.00 for Indian Food,” and the button is highlighted.](/images/real-world-examples/new-transactions/verifying-the-deposit-of-a-payment/Screen_Shot_2021-09-14_at_4.27.36_PM.png)
 
 We then make sure we are not in a mobile viewport and assert that the user balance has been updated from the transaction we just created.
 
@@ -131,12 +139,20 @@ We then switch users by using a custom command `cy.switchUserByXstate()`
 cy.switchUserByXstate(ctx.contact!.username)
 ```
 
-We then use a 3rd party library called [Dinero.js](https://www.dinerojs.com/) to format the `updatedAccountBalance` properly.
+We then use a 3rd party library called [Dinero.js](https://www.dinerojs.com/), which we import at the top of the spec file, to work out the balance we expect. `dinero()` creates an amount in cents, and `toDecimal()` passes its value in dollars to our function, which formats it as US currency.
 
 ```ts
-const updatedAccountBalance = Dinero({
-  amount: ctx.contact!.balance + transactionPayload.amount * 100,
-}).toFormat()
+const updatedAccountBalance = toDecimal(
+  dinero({
+    amount: ctx.contact!.balance + transactionPayload.amount * 100,
+    currency: USD,
+  }),
+  ({ value }) =>
+    Number(value).toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD",
+    })
+)
 ```
 
 If we are in a mobile viewport we click the button to open the sidebar.

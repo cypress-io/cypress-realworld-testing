@@ -62,7 +62,7 @@ const log = Cypress.log({
 })
 ```
 
-![](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_11.10.06_AM.png)
+![The CREATE TRANSACTION command pinned in the Command Log on its “before” snapshot. The app is on the first step of a new transaction, Select Contact.](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_11.10.06_AM.png)
 
 Next, we use <apiLink apiName="window" displayName="cy.window()" /> to grab the `window` object from the browser. Then we take a DOM snapshot and send the `SET_USERS` action to the `createTransactionService` from Xstate. We intentionally expose this service to the `window` object so that Cypress has access to it.
 
@@ -104,7 +104,7 @@ Finally, we take one final DOM snapshot.
     });
 ```
 
-![](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_11.17.16_AM.png)
+![The CREATE TRANSACTION command in the Command Log, followed by the pinned get step for the Create Another Transaction button. The app says “Paid $25.00 for Indian Food.”](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_11.17.16_AM.png)
 
 ---
 
@@ -169,7 +169,7 @@ const log = Cypress.log({
 })
 ```
 
-![](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_2.52.40_PM.png)
+![The DATABASE command pinned in the Command Log with the message “finding within users data.”](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_2.52.40_PM.png)
 
 Finally, we are returning a custom task which is responsible for performing whatever `operation` is passed into this command upon our database, either `find` or `filter`.
 
@@ -187,7 +187,6 @@ This task is registered in `setupNodeEvents` within the `e2e` block of `cypress.
 
 ```js
 on("task", {
-  percyHealthCheck,
   async "db:seed"() {
     // seed database with test data
     const { data } = await axios.post(`${testDataApiEndpoint}/seed`)
@@ -342,7 +341,7 @@ const log = Cypress.log({
 })
 ```
 
-![](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_10.10.06_AM.png)
+![The LOGIN command pinned in the Command Log with the message “Authenticating | Heath93.” The steps it runs are listed below it: visiting the sign-in page, then typing the username and password.](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_10.10.06_AM.png)
 
 Next, we are using <apiLink apiName="intercept" displayName="cy.intercept()" /> to intercept two requests and aliasing them.
 
@@ -351,7 +350,7 @@ cy.intercept("POST", "/login").as("loginUser")
 cy.intercept("GET", "checkAuth").as("getUserProfile")
 ```
 
-We then check the `currentPath`, which is the URL in the browser's address bar. If it is not "/signin," then we use `<apiLink apiName="visit" displayName="cy.visit()" /> to navigate to "/signin."
+We then check the `currentPath`, which is the URL in the browser's address bar. If it is not "/signin," then we use <apiLink apiName="visit" displayName="cy.visit()" /> to navigate to "/signin."
 
 ```js
 cy.location("pathname", { log: false }).then((currentPath) => {
@@ -405,17 +404,15 @@ cy.wait("@loginUser").then((loginUser: any) => {
 })
 ```
 
-![](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_10.10.06_AM.png)
-
 ---
 
-## cy.loginByAPI()
+## cy.loginByApi()
 
 Located in `cypress/support/commands.ts` .
 
-```js
+```ts
 Cypress.Commands.add("loginByApi", (username, password) => {
-  const sendLogin = (pw) =>
+  const sendLogin = (pw: string) =>
     cy.request("POST", `${Cypress.expose("apiUrl")}/login`, {
       username,
       password: pw,
@@ -457,7 +454,7 @@ Cypress.Commands.add("loginByXstate", (username, password) => {
     log.snapshot("before")
   })
 
-  const doLogin = (pw) => {
+  const doLogin = (pw: string) => {
     cy.window({ log: false }).then((win) =>
       win.authService.send("LOGIN", { username, password: pw })
     )
@@ -467,7 +464,6 @@ Cypress.Commands.add("loginByXstate", (username, password) => {
         consoleProps() {
           return {
             username,
-            password: pw,
             // @ts-ignore
             userId: loginUser.response.body.user.id,
           }
@@ -506,7 +502,7 @@ env: {
 },
 ```
 
-On the right hand side we are reading our environment variable from the `.env` file in the root of the project around line `10`
+On the right hand side we are reading our environment variable from the `.env` file in the root of the project around line `10`.
 
 ```js
 SEED_DEFAULT_USER_PASSWORD = s3cret
@@ -556,7 +552,6 @@ cy.wait("@loginUser").then((loginUser) => {
       consoleProps() {
         return {
           username,
-          password: pw,
           // @ts-ignore
           userId: loginUser.response.body.user.id,
         };
@@ -566,7 +561,7 @@ cy.wait("@loginUser").then((loginUser) => {
 
 Once complete, we set our custom log to log the user's information. This information will be logged to the browser's console when we click on this step in the Cypress UI.
 
-![Screenshot of Cypress App with the 'Login by Xstate' command highlighted in purple in the Cypress Command Log. The text beside the highlighted command says 'Authenticatin | Katharina...'. The DevTools console is opened with details about the Login by Xstate command including the command name, username, password, and userid.](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_10.47.45_AM.png)
+![The browser's console after clicking the LOGIN BY XSTATE command. It lists the command name, the username Heath93, and the user's id.](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_10.47.45_AM.png)
 
 Finally, we write an assertion to confirm that the "loading skeleton" is no longer in the DOM and take a final DOM snapshot.
 
@@ -580,7 +575,7 @@ return cy
   })
 ```
 
-![Screenshot of Cypress App with assert command highlighted in purple in the Cypress Command Log. The assert is showing green, which means passing and shows the text 'expected data-test=list-skeleton not to exist in the DOM'. The application under test shows the Real World App with a list of transactions.](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_10.49.15_AM.png)
+![The assertion that list-skeleton does not exist in the DOM pinned in the Command Log, below the LOGIN BY XSTATE command. The app shows the user's home page with its transactions loaded.](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_10.49.15_AM.png)
 
 ---
 
@@ -702,7 +697,7 @@ const log = Cypress.log({
 })
 ```
 
-![Screenshot of Cypress App with the 'Next Transaction Feed Page' command highlighted in purple in the Cypress Command Log. There is a DOM Snapshot that is pinned on the 'after' state of this command where the application under test shows transactions.](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_2.32.20_PM.png)
+![The NEXT TRANSACTION FEED PAGE command pinned in the Command Log on its “after” snapshot, with the message “Fetching page 4 with publicTransactionService.”](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_2.32.20_PM.png)
 
 Next, we are using <apiLink apiName="window" displayName="cy.window()" /> to grab the window object and take a DOM snapshot with `log.snapshot("before")`. We then send the `FETCH` action to whichever service is passed in along with the page number. We use pagination in the application, so the page number represents which paginated page of transactions we would like to return.
 
@@ -885,35 +880,39 @@ Located in `cypress/support/commands.ts` .
 
 ```js
 Cypress.Commands.add("setTransactionAmountRange", (min, max) => {
-  cy.getBySel("transaction-list-filter-amount-range-button")
-    .scrollIntoView()
-    .click({ force: true })
+  cy.getBySel("transaction-list-filter-amount-range-button").scrollIntoView()
+  cy.getBySel("transaction-list-filter-amount-range-button").click({
+    force: true,
+  })
 
   return cy
     .getBySelLike("filter-amount-range-slider")
     .reactComponent()
     .its("memoizedProps")
+    .its("ownerState")
     .invoke("onChange", null, [min / 10, max / 10])
 })
 ```
 
-First, we are getting the date range filter on the transaction page.
+First, we are opening the amount range filter on the transaction page.
 
 ```js
-cy.getBySel("transaction-list-filter-amount-range-button")
-  .scrollIntoView()
-  .click({ force: true })
+cy.getBySel("transaction-list-filter-amount-range-button").scrollIntoView()
+cy.getBySel("transaction-list-filter-amount-range-button").click({
+  force: true,
+})
 ```
 
-![Screenshot of Cypress App of a passing test showing the 'get' command highlighted in purple in the Cypress Command Log. The text beside the 'get' command says 'data-test=filter-amount-range-slider'. The application under test shows the Real World App with an ammount range slider displaying in a popover with a 'clear' button.](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_10.38.19_AM.png)
+![The get step for the filter-amount-range-slider pinned in the Command Log. The slider is highlighted in the app, in a popover that says “Amount Range: $0 - $1,000.”](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_10.38.19_AM.png)
 
-We then use the custom Cypress command `cy.reactComponent()` explained above, to set the min and max values of the slider. We are able to do this since the `cy.reactComponent()` command gives us access to the `memoizedProps` on the component which allows us to programmatically trigger the `onChange()` event setting the minimum and maximum values for the slider.
+We then use the custom Cypress command `cy.reactComponent()` explained above, to set the min and max values of the slider. We are able to do this since the `cy.reactComponent()` command gives us access to the `memoizedProps` on the component, and the `ownerState` inside them, which allows us to programmatically trigger the `onChange()` event setting the minimum and maximum values for the slider.
 
 ```js
 return cy
   .getBySelLike("filter-amount-range-slider")
   .reactComponent()
   .its("memoizedProps")
+  .its("ownerState")
   .invoke("onChange", null, [min / 10, max / 10])
 ```
 
@@ -923,7 +922,7 @@ Example usage.
 cy.setTransactionAmountRange(200, 800)
 ```
 
-![Screenshot of Cypress App with passing test with the 'invoke' command highlighted in purple in the Cypress Command Log. The text beside the invoke command says '.onChange' with arguments null, and an array with 20 and 80 as values. The application under test shows the Real World App on a page with transactions. There is a popover with an amount range slider.](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_10.39.06_AM.png)
+![The assertion that the amount range text contains “$200 - $800” pinned in the Command Log, below the invoke step for .onChange(). Both ends of the slider have moved in the app.](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_10.39.06_AM.png)
 
 ---
 
@@ -969,9 +968,9 @@ cy.getBySel("list-skeleton").should("not.exist")
 cy.getBySelLike("transaction-item").should("have.length.greaterThan", 1)
 ```
 
-![](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_11.04.58_AM.png)
+![The LOGOUT BY XSTATE command pinned in the Command Log on its “before” snapshot, followed by LOGIN BY XSTATE for Arvilla_Hegmann. The app still shows the first user, Heath93.](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_11.04.58_AM.png)
 
-![](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_11.05.06_AM.png)
+![The contains step for Arvilla_Hegmann pinned in the Command Log after switching users. The username is highlighted in the app's sidebar.](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_11.05.06_AM.png)
 
 ---
 
@@ -995,7 +994,7 @@ Cypress.Commands.add("visualSnapshot", (maybeName) => {
 })
 ```
 
-![](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_9.43.27_AM.png)
+![A public Percy build of the Real World App with one visual change. The baseline snapshot of the transaction feed is on the left, and the changed text is marked in red on the right.](/images/real-world-examples/custom-commands/Screen_Shot_2021-09-21_at_9.43.27_AM.png)
 
 The Cypress [Real World App (RWA)](https://github.com/cypress-io/cypress-realworld-app) uses the `cy.percySnapshot()` command provided by the Cypress Percy plugin to take visual snapshots throughout the user journey end-to-end tests. Learn more about [using Percy with Cypress](https://on.cypress.io/visual-testing#Percy).
 
@@ -1066,7 +1065,6 @@ export default defineConfig({
   projectId: "7s5okt",
   retries: {
     runMode: 2,
-    openMode: 1,
   },
   expose: {
     apiUrl: "http://localhost:3001", // Cypress.expose("apiUrl")
@@ -1074,6 +1072,7 @@ export default defineConfig({
     coverage: false,
     codeCoverage: {
       url: "http://localhost:3001/__coverage__",
+      exclude: "cypress/**/*.*",
     },
   },
   e2e: {
