@@ -4,7 +4,7 @@ Cypress can run the same tests in different browsers and at different screen siz
 
 Why does this matter? Your users don't all share your browser or your screen. A page that works on your laptop can hide its menu on a phone, or behave differently in Firefox.
 
-The first examples in this lesson use the [course application](/testing-your-first-application/app-install-and-overview) from “Testing Your First Application.” The mobile examples at the end come from the [Real World App (RWA)](https://github.com/cypress-io/cypress-realworld-app).
+Most of the examples in this lesson use the [course application](/testing-your-first-application/app-install-and-overview) from “Testing Your First Application.” The last one comes from the [Real World App (RWA)](https://github.com/cypress-io/cypress-realworld-app).
 
 ## How to choose a browser
 
@@ -16,15 +16,7 @@ Let's run the same tests in Firefox:
 npx cypress run --browser firefox
 ```
 
-Type the name in lowercase, because Cypress matches it exactly. With `--browser Firefox`, the run stops before any tests start, even if Firefox is installed:
-
-```text
-Can't run because you've entered an invalid browser name.
-
-Browser: Firefox was not found on your system or is not supported by Cypress.
-```
-
-The end of that message lists the browsers Cypress found on your computer. You can also run `npx cypress info` to see each one with the name to use.
+Run `npx cypress info` to list the browsers on your computer, along with the name to use for each one.
 
 ### In the Cypress App
 
@@ -34,79 +26,55 @@ When you run `npx cypress open` without a `defaultBrowser`, Cypress asks you to 
 
 ### In continuous integration (CI)
 
-You can use the same `--browser` flag in CI, as long as the browser is installed there. If you use the [Cypress GitHub Action](https://on.cypress.io/github-action), set its `browser` option instead. Here is a shortened version of the Firefox step in the [RWA's workflow](https://github.com/cypress-io/cypress-realworld-app/blob/develop/.github/workflows/main.yml):
+Use the same `--browser` flag in CI, with the browser installed on the machine that runs your tests. If you use the [Cypress GitHub Action](https://on.cypress.io/github-action), set its `browser` option:
 
 ```yaml
 # .github/workflows/main.yml
-- name: "UI Tests - Firefox"
+- name: Run the tests in Firefox
   uses: cypress-io/github-action@v6
   with:
-    start: yarn start:ci
-    wait-on: "http://localhost:3000, http://localhost:3001"
+    start: npm start
+    wait-on: "http://localhost:3000"
     browser: firefox
 ```
 
-The RWA has four jobs like this one, so its UI tests run in Chrome and Firefox, each at a desktop size and a mobile size. For ways to do this without slowing down every build, see [Cross Browser Testing](https://on.cypress.io/cross-browser-testing).
+To plan which browsers to run and when, see [Cross Browser Testing](https://on.cypress.io/cross-browser-testing).
 
 ## How to run a test only in certain browsers
 
-Add a `browser` option to a test to [limit which browsers it runs in](https://on.cypress.io/cross-browser-specific-tests). Put `!` in front of the name to run the test everywhere except that browser. This is useful when a feature only exists in one browser, or when you show a message to people who use a different one.
+Add a `browser` option to a test to [choose which browsers it runs in](https://on.cypress.io/cross-browser-specific-tests). This is useful when browsers behave differently.
 
-In this spec, each test checks [Cypress.browser](https://on.cypress.io/browser) to prove where it's running:
-
-```ts
-// cypress/e2e/browsers.cy.ts
-describe("choosing a browser for each test", () => {
-  it("runs in every browser", () => {
-    cy.visit("/")
-    cy.get("h1").should("be.visible")
-  })
-
-  // Runs only in Chrome
-  it("runs only in Chrome", { browser: "chrome" }, () => {
-    expect(Cypress.browser.name).to.equal("chrome")
-  })
-
-  // Runs only in Firefox
-  it("runs only in Firefox", { browser: "firefox" }, () => {
-    expect(Cypress.browser.name).to.equal("firefox")
-  })
-
-  // Runs in every browser except Chrome
-  it("runs outside Chrome", { browser: "!chrome" }, () => {
-    expect(Cypress.browser.name).to.not.equal("chrome")
-  })
-})
-```
-
-In Chrome, the first two tests pass, and Cypress marks the other two “skipped due to browser.” In Firefox, only the Chrome test is skipped.
-
-To limit a whole group of tests, add the same option to `describe()`:
+The email form on our course application's home page is a good example. When you type an address that isn't valid, the browser writes the error message itself, and each browser words it differently. Let's test the message in both Chrome and Firefox:
 
 ```ts
-// cypress/e2e/firefox-only.cy.ts
-describe("home page in Firefox", { browser: "firefox" }, () => {
+// cypress/e2e/email-message.cy.ts
+describe("invalid email message", () => {
   beforeEach(() => {
     cy.visit("/")
+    cy.get('[data-test="email-input"]').type("tom")
   })
 
-  it("shows the heading", () => {
-    cy.get("h1").should("be.visible")
+  it("asks for an @ in Chrome", { browser: "chrome" }, () => {
+    cy.get('[data-test="email-input"]')
+      .invoke("prop", "validationMessage")
+      .should("contain", "Please include an '@' in the email address")
   })
 
-  it("lists the courses", () => {
-    cy.get('[data-test="course-0"]').should("be.visible")
+  it("asks for an email address in Firefox", { browser: "firefox" }, () => {
+    cy.get('[data-test="email-input"]')
+      .invoke("prop", "validationMessage")
+      .should("contain", "Please enter an email address")
   })
 })
 ```
 
-Both tests run in Firefox, and both are skipped in any other browser.
+Each test runs in the browser it names, and Cypress skips it in the others. To run a test in every browser except one, put `!` in front of the name, such as `{ browser: "!chrome" }`. The `browser` option works on `describe()` too, for a whole group of tests.
 
 ## What is the default viewport size in Cypress?
 
-The default viewport is **1000 pixels wide and 660 pixels tall**. The viewport is the space your application has to draw in. Cypress keeps it at that size on every computer, however big the browser window is, and scales the page down if it doesn't fit your screen.
+Cypress's default viewport is **1000 pixels wide and 660 pixels tall**. The viewport is the space your application has to draw in. End-to-end (E2E) tests start with this size in every project, and they use it on every computer until you set a different one.
 
-That size is narrower than most laptops, so a responsive page may show you a layout you weren't expecting. Our course application is a good example. Each lesson page has an “On this page” menu that lists the lesson's sections, and it only appears when the page is at least 1024 pixels wide. At 1000 pixels, it's hidden:
+The default is narrower than most laptops, so a responsive page may show you a layout you weren't expecting. Our course application is a good example. Each lesson page has an “On this page” menu that lists the lesson's sections, and it only appears when the page is at least 1024 pixels wide. At 1000 pixels, it's hidden:
 
 ```ts
 // cypress/e2e/contents-menu.cy.ts
@@ -128,17 +96,13 @@ describe("contents menu", () => {
 
 Both tests pass. The menu is in the page both times, but you can only see it once there's room for it.
 
-:::tip
-Is a test telling you that an element “is not visible” when you can see it in your own browser? Check the viewport size before you change the test.
-:::
-
 ## How to change the viewport size
 
 Choose a size your users really have, then set it in the smallest place that covers the tests that need it: one step, one group of tests, or the whole project.
 
 ### During a test
 
-Use <apiLink apiName="viewport" displayName="cy.viewport()" /> to change the size partway through a test, as we did with `cy.viewport(1280, 800)` in the contents menu test. It also accepts the name of a device, such as `cy.viewport("iphone-x")`, and `cy.viewport("iphone-x", "landscape")` turns that device on its side. Only the size changes. Your tests still run in the same browser, not in a real phone's browser.
+Use <apiLink apiName="viewport" displayName="cy.viewport()" /> to change the size partway through a test, as we did with `cy.viewport(1280, 800)` in the contents menu test.
 
 The new size lasts until the end of the test. Cypress goes back to your configured size before the next one.
 
@@ -170,10 +134,6 @@ describe(
 
 The page is already 1280 by 800 when `cy.visit()` loads it, so neither test needs `cy.viewport()`.
 
-:::info
-You can't change the viewport with `Cypress.config("viewportWidth", 375)` inside a test. Cypress stops the test with an error that says `Cypress.config()` “cannot override `viewportWidth` during test execution.” The same goes for `viewportHeight`. Use `cy.viewport()` or test configuration instead.
-:::
-
 ### For the whole project
 
 If most of your users are on laptops, make a laptop size the default in your Cypress configuration:
@@ -184,10 +144,10 @@ import { defineConfig } from "cypress"
 
 export default defineConfig({
   defaultBrowser: "chrome",
+  viewportWidth: 1280,
+  viewportHeight: 800,
   e2e: {
     baseUrl: "http://localhost:3000",
-    viewportWidth: 1280,
-    viewportHeight: 800,
   },
 })
 ```
@@ -196,20 +156,19 @@ Every E2E test now starts at 1280 by 800, unless you give it a different size.
 
 ## How to run the same tests at a mobile size
 
-Override the viewport from the command line to run your existing tests at a mobile size. That way, you don't need a second copy of each test. The RWA's tests run at a desktop size by default, and its `package.json` has two scripts that switch to a mobile size:
+Pass the size on the command line to run your existing tests at a mobile size for a single run:
 
-```json
-"cypress:open:mobile": "cypress open --config '{\"e2e\":{\"viewportWidth\":375,\"viewportHeight\":667}}'",
-"cypress:run:mobile": "cypress run --config '{\"e2e\":{\"viewportWidth\":375,\"viewportHeight\":667}}'",
+```bash
+npx cypress run --config viewportWidth=375,viewportHeight=667
 ```
 
-The sizes are inside `e2e` because the RWA sets its desktop size inside `e2e` in `cypress.config.ts`. Settings there take priority over top-level ones, so `--config viewportWidth=375,viewportHeight=667` would have no effect in the RWA. That shorter version does work in a project that doesn't set a size inside `e2e`.
+The same option works with `npx cypress open`, so you can watch your tests run at that size.
 
 ### How to handle steps that only happen on mobile
 
-Check the configured width in your test, and add the extra step only when it's needed. On a phone, for example, the RWA's side navigation is closed until you click a button to open it.
+Check the width in your test, and add the extra step when it's needed. In the RWA, for example, the side navigation starts closed at a mobile size, so you click a button to open it.
 
-The RWA has a small function called `isMobile()` for this check:
+The RWA's team wrote a small helper function for this check and named it `isMobile()`:
 
 ```ts
 // cypress/support/utils.ts
@@ -221,27 +180,9 @@ export const isMobile = () => {
 }
 ```
 
-It returns `true` when the configured width is less than `mobileViewportWidthBreakpoint`. The RWA sets that value to 414 under `expose` in its configuration. This is a shortened version:
+It compares the width in your Cypress configuration with `mobileViewportWidthBreakpoint`, a value the RWA sets to 414 in its own `cypress.config.ts`. You can write a helper like this for your project, using the width where your layout changes.
 
-```ts
-// cypress.config.ts
-import { defineConfig } from "cypress"
-
-export default defineConfig({
-  expose: {
-    mobileViewportWidthBreakpoint: 414,
-  },
-  e2e: {
-    baseUrl: "http://localhost:3000",
-    viewportWidth: 1280,
-    viewportHeight: 1000,
-  },
-})
-```
-
-Values under `expose` can be read in the browser with [Cypress.expose()](https://on.cypress.io/expose), so only put public settings there. Keep secrets under `env`, and read them with <apiLink apiName="env" displayName="cy.env()" />.
-
-Let's take a look at `isMobile()` in one of the RWA's login tests:
+Let's take a look at how one of the RWA's login tests uses it:
 
 ```ts
 // cypress/tests/ui/auth.spec.ts
@@ -273,9 +214,5 @@ describe("User Sign-up and Login", () => {
 ```
 
 The test logs in and then signs out. At a mobile size, it opens the side navigation first, because the sign out button is inside it. At a desktop size, the navigation is already open, so the test skips that step.
-
-:::info
-`isMobile()` reads your configuration, and `cy.viewport()` doesn't change that. After `cy.viewport(375, 667)`, the page is 375 pixels wide, but `Cypress.config("viewportWidth")` still returns the configured width. Set the size with `--config` or test configuration when your tests use a check like this.
-:::
 
 To see more of the RWA's responsive tests, read [app layout and responsiveness](/real-world-examples/app-layout-and-responsiveness).
