@@ -145,6 +145,33 @@ describe("tsToJs", () => {
     ).to.equal("// cypress/e2e/home.cy.js (excerpt)\nconst u = load()")
   })
 
+  it("adds the semicolon that keeps two lines apart", () => {
+    expect(
+      tsToJs("const a = b\ntype X = string\n[1, 2].forEach(run)")
+    ).to.equal("const a = b\n;[1, 2].forEach(run)")
+    expect(
+      tsToJs(
+        "const a = b\ninterface X {}\n// Then run it\n(load() as any).run()"
+      )
+    ).to.equal("const a = b\n// Then run it\n;(load()).run()")
+    expect(
+      tsToJs("const a = b;\ntype X = string\n[1, 2].forEach(run)")
+    ).to.equal("const a = b;\n[1, 2].forEach(run)")
+  })
+
+  it("fails when removing the types would join two statements", () => {
+    expect(() =>
+      tsToJs("const a = b\ntype X = string\n/* note */\n[1].map(f)")
+    ).to.throw("would run differently")
+  })
+
+  it("removes the ? from optional methods", () => {
+    expect(tsToJs("class A {\n  run?(): void {}\n}")).to.equal(
+      "class A {\n  run() {}\n}"
+    )
+    expect(tsToJs("const o = { run?() {} }")).to.equal("const o = { run() {} }")
+  })
+
   it("removes types from classes", () => {
     expect(
       tsToJs(

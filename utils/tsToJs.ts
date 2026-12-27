@@ -114,7 +114,35 @@ const isPlainName = (node: ts.Node): boolean =>
     !node.questionDotToken &&
     isPlainName(node.expression))
 
-const findEdits = (source: ts.SourceFile): Edit[] => {
+/** A statement in a list of them, or a class member, but not a lone `;`. */
+const isCounted = (node: ts.Node): boolean => {
+  const { parent } = node
+  if (!parent || ts.isEmptyStatement(node)) return false
+  if (ts.isClassLike(parent)) {
+    return (
+      !ts.isSemicolonClassElement(node) &&
+      parent.members.includes(node as ts.ClassElement)
+    )
+  }
+  const statements = (parent as { statements?: ts.NodeArray<ts.Node> })
+    .statements
+  return !!statements?.includes(node)
+}
+
+const countStatements = (node: ts.Node): number => {
+  let count = isCounted(node) ? 1 : 0
+  ts.forEachChild(node, (child) => {
+    count += countStatements(child)
+  })
+  return count
+}
+
+// A line starting with one of these continues the line above unless a `;` ends it.
+const CONTINUES_LINE = /^[ \t]*(?:[[(`+-]|\/(?![/*]))/
+
+const findEdits = (
+  source: ts.SourceFile
+): { edits: Edit[]; removedStatements: number } => {
   const code = source.text
   const edits: Edit[] = []
   const typeNames = findTypeNames(source)
@@ -122,6 +150,7 @@ const findEdits = (source: ts.SourceFile): Edit[] => {
     (node) => ts.isModuleDeclaration(node) && isDeclared(node)
   )
 
+  let removedStatements = 0
   const erase = (start: number, end: number) => edits.push({ start, end })
 
   /**
@@ -142,6 +171,7 @@ const findEdits = (source: ts.SourceFile): Edit[] => {
 
   /** Erases whole lines, the comment that sits directly above, and the blank lines after. */
   const eraseLines = (node: ts.Node) => {
+    removedStatements += countStatements(node)
     const nodeEnd = endOf(node)
     let start = code.lastIndexOf("\n", node.getStart(source) - 1) + 1
     const before = code.slice(start, node.getStart(source))
@@ -160,7 +190,19 @@ const findEdits = (source: ts.SourceFile): Edit[] => {
       start = code.lastIndexOf("\n", comment.pos - 1) + 1
     }
     const rest = code.slice(nodeEnd).match(/^;?[ \t]*(?:\n[ \t]*(?=\n|$))*\n?/)
-    erase(start, nodeEnd + rest[0].length)
+    const end = nodeEnd + rest[0].length
+    erase(start, end)
+
+    // Without the erased line, the lines around it would join into one statement.
+    const above = code.slice(0, start).trimEnd()
+    const [commentLines] = code
+      .slice(end)
+      .match(/^(?:[ \t]*(?:\/\/[^\n]*)?\n)*/)
+    const next = code.slice(end + commentLines.length).match(CONTINUES_LINE)
+    if (next && above && !/[;{]$/.test(above)) {
+      const at = end + commentLines.length + next[0].length - 1
+      edits.push({ start: at, end: at, text: ";" })
+    }
   }
 
   const eraseAngleBrackets = (list?: ts.NodeArray<ts.Node>) => {
@@ -296,6 +338,9 @@ const findEdits = (source: ts.SourceFile): Edit[] => {
     } else if (ts.isFunctionLike(node) && node.type) {
       erase(node.type.pos - 1, node.type.end)
     }
+    if (ts.isMethodDeclaration(node) && node.questionToken) {
+      erase(node.questionToken.getStart(source), node.questionToken.end)
+    }
 
     if (ts.isFunctionLike(node) || ts.isClassLike(node)) {
       eraseAngleBrackets(node.typeParameters)
@@ -351,7 +396,10 @@ const findEdits = (source: ts.SourceFile): Edit[] => {
   visit(source)
   eraseTypeOnlyComments()
 
-  return edits.sort((a, b) => a.start - b.start)
+  return {
+    edits: edits.sort((a, b) => a.start - b.start),
+    removedStatements,
+  }
 }
 
 const parse = (code: string, extension: string): ts.SourceFile =>
@@ -387,9 +435,10 @@ export const tsToJs = (
 ): string | undefined => {
   const source = parse(code, extension)
 
+  const { edits, removedStatements } = findEdits(source)
   let js = ""
   let position = 0
-  for (const { start, end, text = "" } of findEdits(source)) {
+  for (const { start, end, text = "" } of edits) {
     js += code.slice(position, Math.max(start, position)) + text
     position = Math.max(end, position)
   }
@@ -412,6 +461,16 @@ export const tsToJs = (
         errors[0].messageText,
         "\n"
       )}):\n\n${code}`
+    )
+  }
+  // Fragments parse with guesses, so only whole samples can be compared.
+  const statements = countStatements(parse(js, jsExtension))
+  if (
+    !isFragment &&
+    statements !== countStatements(source) - removedStatements
+  ) {
+    throw new Error(
+      `The JavaScript version of this TypeScript sample would run differently, because removing the types joined two statements. Rewrite it, or mark the block \`\`\`ts tsOnly:\n\n${code}`
     )
   }
   return js
