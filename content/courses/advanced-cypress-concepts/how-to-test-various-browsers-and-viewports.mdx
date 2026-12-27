@@ -74,7 +74,7 @@ Each test runs in the browser it names, and Cypress skips it in the others. To r
 
 Cypress's default viewport is **1000 pixels wide and 660 pixels tall**. The viewport is the space your application has to draw in. End-to-end (E2E) tests start with this size in every project, and they use it on every computer until you set a different one.
 
-The default is narrower than most laptops, so a responsive page may show you a layout you weren't expecting. Our course application is a good example. Each lesson page has an “On this page” menu that lists the lesson's sections, and it only appears when the page is at least 1024 pixels wide. At 1000 pixels, it's hidden:
+The default is narrower than most laptops, so a responsive page may show you a layout you weren't expecting. Our course application is a good example. It has lesson pages of its own, each with an “On this page” menu that lists the lesson's sections. The menu only appears when the page is at least 1024 pixels wide. At 1000 pixels, it's hidden:
 
 ```ts
 // cypress/e2e/contents-menu.cy.ts
