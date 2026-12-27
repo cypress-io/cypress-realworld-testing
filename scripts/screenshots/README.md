@@ -226,7 +226,7 @@ The launch window is where you choose a testing type and a browser. It belongs t
 5. Stop what you started. `npx cypress tap status` doesn't list a launch window, and can print another session's `pid`, so find Cypress by its port.
 
    ```shell
-   kill "$(lsof -ti tcp:9333 -sTCP:LISTEN)"
+   kill $(lsof -ti tcp:9333 -sTCP:LISTEN)
    kill "$XVFB_PID"
    ```
 
