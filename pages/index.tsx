@@ -26,17 +26,19 @@ export default function Home({ content, courses }: Props) {
 
       <HomeHero />
 
-      <HomeCoursesLayout
-        courses={courses}
-        content={content}
-        progressService={progressService}
-      />
+      <div id="courses">
+        <HomeCoursesLayout
+          courses={courses}
+          content={content}
+          progressService={progressService}
+        />
 
-      <HomeCoursesLayoutMobile
-        courses={courses}
-        content={content}
-        progressService={progressService}
-      />
+        <HomeCoursesLayoutMobile
+          courses={courses}
+          content={content}
+          progressService={progressService}
+        />
+      </div>
       <HomeFeatures />
       <HomeRealWorldExamples />
     </Layout>
