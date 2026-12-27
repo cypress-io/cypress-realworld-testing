@@ -2,9 +2,9 @@
 
 Before continuing, make sure you have read the [New Transaction Overview & Setup](/real-world-examples/new-transaction-overview-and-setup) lesson first.
 
-```js
+```ts
 it("submits a transaction payment and verifies the deposit for the receiver", () => {
-  cy.getBySel("nav-top-new-transaction").click();
+  cy.getBySel("nav-top-new-transaction").click()
 
   const transactionPayload = {
     transactionType: "payment",
@@ -12,24 +12,24 @@ it("submits a transaction payment and verifies the deposit for the receiver", ()
     description: "Indian Food",
     sender: ctx.user,
     receiver: ctx.contact,
-  };
+  }
 
   // first let's grab the current balance from the UI
-  let startBalance: string;
+  let startBalance: string
   if (!isMobile()) {
     // only check the balance display in desktop resolution
     // as it is NOT shown on mobile screen
     cy.get("[data-test=sidenav-user-balance]")
       .invoke("text")
       .then((x) => {
-        startBalance = x; // something like "$1,484.81"
-        expect(startBalance).to.match(/\$\d/);
-      });
+        startBalance = x // something like "$1,484.81"
+        expect(startBalance).to.match(/\$\d/)
+      })
   }
 
-  cy.createTransaction(transactionPayload);
-  cy.wait("@createTransaction");
-  cy.getBySel("new-transaction-create-another-transaction").should("be.visible");
+  cy.createTransaction(transactionPayload)
+  cy.wait("@createTransaction")
+  cy.getBySel("new-transaction-create-another-transaction").should("be.visible")
 
   if (!isMobile()) {
     // make sure the new balance is displayed
@@ -37,24 +37,24 @@ it("submits a transaction payment and verifies the deposit for the receiver", ()
       // here we only make sure the text has changed
       // we could also convert the balance to actual number
       // and confirm the new balance is the start balance - amount
-      expect($el.text()).to.not.equal(startBalance);
-    });
+      expect($el.text()).to.not.equal(startBalance)
+    })
   }
-  cy.visualSnapshot("Transaction Payment Submitted Notification");
+  cy.visualSnapshot("Transaction Payment Submitted Notification")
 
-  cy.switchUserByXstate(ctx.contact!.username);
+  cy.switchUserByXstate(ctx.contact!.username)
 
   const updatedAccountBalance = Dinero({
     amount: ctx.contact!.balance + transactionPayload.amount * 100,
-  }).toFormat();
+  }).toFormat()
 
   if (isMobile()) {
-    cy.getBySel("sidenav-toggle").click();
+    cy.getBySel("sidenav-toggle").click()
   }
 
-  cy.getBySelLike("user-balance").should("contain", updatedAccountBalance);
-  cy.visualSnapshot("Verify Updated Sender Account Balance");
-});
+  cy.getBySelLike("user-balance").should("contain", updatedAccountBalance)
+  cy.visualSnapshot("Verify Updated Sender Account Balance")
+})
 ```
 
 Learn more about the [custom Cypress commands](/real-world-examples/custom-cypress-commands) used in this test.
@@ -81,7 +81,7 @@ const transactionPayload = {
 
 Then, we grab the current balance from the UI, only if we are _not_ in a mobile viewport and store it inside of the `startBalance` variable.
 
-```js
+```ts
 // first let's grab the current balance from the UI
 let startBalance: string
 if (!isMobile()) {
@@ -127,16 +127,16 @@ if (!isMobile()) {
 
 We then switch users by using a custom command `cy.switchUserByXstate()`
 
-```js
-cy.switchUserByXstate(ctx.contact!.username);
+```ts
+cy.switchUserByXstate(ctx.contact!.username)
 ```
 
 We then use a 3rd party library called [Dinero.js](https://www.dinerojs.com/) to format the `updatedAccountBalance` properly.
 
-```js
+```ts
 const updatedAccountBalance = Dinero({
-      amount: ctx.contact!.balance + transactionPayload.amount * 100,
-    }).toFormat();
+  amount: ctx.contact!.balance + transactionPayload.amount * 100,
+}).toFormat()
 ```
 
 If we are in a mobile viewport we click the button to open the sidebar.

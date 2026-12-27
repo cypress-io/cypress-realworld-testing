@@ -2,7 +2,7 @@
 
 Before continuing, make sure you have read the [Transaction Feeds Overview & Setup](/real-world-examples/transaction-feeds-overview-and-setup) lesson first.
 
-```js
+```ts
 describe("filters transaction feeds by date range", () => {
   if (isMobile()) {
     it("closes date range picker modal", () => {
@@ -145,7 +145,7 @@ it.only(`filters ${feedName} transaction feed by date range`, () => {
 
 Next, we use a custom Cypress command `cy.database()` to find some transactions from the database.
 
-```js
+```ts
 cy.database("find", "transactions").then((transaction: Transaction) => {
 ```
 

@@ -119,11 +119,11 @@ describe("toJsFileNames", () => {
 })
 
 describe("remarkCodeLangTabs", () => {
-  const transform = (lang: string, value: string) => {
+  const transform = (lang: string, value: string, meta = null) => {
     const tree = {
       type: "root",
       children: [
-        { type: "admonition", children: [{ type: "code", lang, value }] },
+        { type: "admonition", children: [{ type: "code", lang, meta, value }] },
       ],
     }
     remarkCodeLangTabs()(tree)
@@ -148,5 +148,13 @@ describe("remarkCodeLangTabs", () => {
     expect(transform("ts", "cy.visit('/')").type).to.equal("code")
     expect(transform("ts", "type A = string").type).to.equal("code")
     expect(transform("js", "const a = 1 // a.ts").type).to.equal("code")
+  })
+
+  it("shows a tsOnly block as TypeScript, without the marker", () => {
+    expect(transform("ts", "enum A { b }", "tsOnly")).to.deep.include({
+      type: "code",
+      lang: "ts",
+      meta: null,
+    })
   })
 })

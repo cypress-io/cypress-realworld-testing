@@ -6,7 +6,7 @@ Let's breakdown what is happening within the `beforeEach()` as it is important t
 
 ## beforeEach()
 
-```js
+```ts
 describe("New Transaction", () => {
   const ctx: NewTransactionTestCtx = {};
 
@@ -56,7 +56,7 @@ cy.intercept("PATCH", "/transactions/*").as("updateTransaction")
 
 Next, we are using a custom Cypress command `cy.database()` to get some users from the database. We then store some of this information in the `ctx` object. Lastly, we log in as one of the users returned from the `cy.database()` command.
 
-```js
+```ts
 const ctx: NewTransactionTestCtx = {}
 // ...
 

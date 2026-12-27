@@ -2,137 +2,155 @@
 
 Before continuing, make sure you have read the [Transaction Feeds Overview & Setup](/real-world-examples/transaction-feeds-overview-and-setup) lesson first.
 
-```js
+```ts
 describe("renders and paginates all transaction feeds", () => {
-    it("renders transactions item variations in feed", () => {
-      cy.intercept("GET", "/transactions/public*", {
-        headers: {
-          "X-Powered-By": "Express",
-          Date: new Date().toString(),
-        },
-        fixture: "public-transactions.json",
-      }).as("mockedPublicTransactions");
+  it("renders transactions item variations in feed", () => {
+    cy.intercept("GET", "/transactions/public*", {
+      headers: {
+        "X-Powered-By": "Express",
+        Date: new Date().toString(),
+      },
+      fixture: "public-transactions.json",
+    }).as("mockedPublicTransactions")
 
-      // Visit page again to trigger call to /transactions/public
-      cy.visit("/");
+    // Visit page again to trigger call to /transactions/public
+    cy.visit("/")
 
-      cy.wait("@notifications");
-      cy.wait("@mockedPublicTransactions")
-        .its("response.body.results")
-        .then((transactions) => {
-          const getTransactionFromEl = ($el: JQuery<Element>): TransactionResponseItem => {
-            const transactionId = $el.data("test").split("transaction-item-")[1];
-            return _.find(transactions, (transaction) => {
-              return transaction.id === transactionId;
-            })!;
-          };
+    cy.wait("@notifications")
+    cy.wait("@mockedPublicTransactions")
+      .its("response.body.results")
+      .then((transactions) => {
+        const getTransactionFromEl = (
+          $el: JQuery<Element>
+        ): TransactionResponseItem => {
+          const transactionId = $el.data("test").split("transaction-item-")[1]
+          return _.find(transactions, (transaction) => {
+            return transaction.id === transactionId
+          })!
+        }
 
-          cy.log("🚩Testing a paid payment transaction item");
-          cy.contains("[data-test*='transaction-item']", "paid").within(($el) => {
-            const transaction = getTransactionFromEl($el);
+        cy.log("🚩Testing a paid payment transaction item")
+        cy.contains("[data-test*='transaction-item']", "paid").within(($el) => {
+          const transaction = getTransactionFromEl($el)
+          const formattedAmount = Dinero({
+            amount: transaction.amount,
+          }).toFormat()
+
+          expect([
+            TransactionStatus.pending,
+            TransactionStatus.complete,
+          ]).to.include(transaction.status)
+
+          expect(transaction.requestStatus).to.be.empty
+
+          cy.getBySelLike("like-count").should(
+            "have.text",
+            `${transaction.likes.length}`
+          )
+          cy.getBySelLike("comment-count").should(
+            "have.text",
+            `${transaction.comments.length}`
+          )
+
+          cy.getBySelLike("sender").should("contain", transaction.senderName)
+          cy.getBySelLike("receiver").should(
+            "contain",
+            transaction.receiverName
+          )
+
+          cy.getBySelLike("amount")
+            .should("contain", `-${formattedAmount}`)
+            .should("have.css", "color", "rgb(255, 0, 0)")
+        })
+
+        cy.log("🚩Testing a charged payment transaction item")
+        cy.contains("[data-test*='transaction-item']", "charged").within(
+          ($el) => {
+            const transaction = getTransactionFromEl($el)
             const formattedAmount = Dinero({
               amount: transaction.amount,
-            }).toFormat();
+            }).toFormat()
 
-            expect([TransactionStatus.pending, TransactionStatus.complete]).to.include(
-              transaction.status
-            );
+            expect(TransactionStatus.complete).to.equal(transaction.status)
 
-            expect(transaction.requestStatus).to.be.empty;
-
-            cy.getBySelLike("like-count").should("have.text", `${transaction.likes.length}`);
-            cy.getBySelLike("comment-count").should("have.text", `${transaction.comments.length}`);
-
-            cy.getBySelLike("sender").should("contain", transaction.senderName);
-            cy.getBySelLike("receiver").should("contain", transaction.receiverName);
-
-            cy.getBySelLike("amount")
-              .should("contain", `-${formattedAmount}`)
-              .should("have.css", "color", "rgb(255, 0, 0)");
-          });
-
-          cy.log("🚩Testing a charged payment transaction item");
-          cy.contains("[data-test*='transaction-item']", "charged").within(($el) => {
-            const transaction = getTransactionFromEl($el);
-            const formattedAmount = Dinero({
-              amount: transaction.amount,
-            }).toFormat();
-
-            expect(TransactionStatus.complete).to.equal(transaction.status);
-
-            expect(transaction.requestStatus).to.equal(TransactionRequestStatus.accepted);
+            expect(transaction.requestStatus).to.equal(
+              TransactionRequestStatus.accepted
+            )
 
             cy.getBySelLike("amount")
               .should("contain", `+${formattedAmount}`)
-              .should("have.css", "color", "rgb(76, 175, 80)");
-          });
+              .should("have.css", "color", "rgb(76, 175, 80)")
+          }
+        )
 
-          cy.log("🚩Testing a requested payment transaction item");
-          cy.contains("[data-test*='transaction-item']", "requested").within(($el) => {
-            const transaction = getTransactionFromEl($el);
+        cy.log("🚩Testing a requested payment transaction item")
+        cy.contains("[data-test*='transaction-item']", "requested").within(
+          ($el) => {
+            const transaction = getTransactionFromEl($el)
             const formattedAmount = Dinero({
               amount: transaction.amount,
-            }).toFormat();
+            }).toFormat()
 
-            expect([TransactionStatus.pending, TransactionStatus.complete]).to.include(
-              transaction.status
-            );
+            expect([
+              TransactionStatus.pending,
+              TransactionStatus.complete,
+            ]).to.include(transaction.status)
             expect([
               TransactionRequestStatus.pending,
               TransactionRequestStatus.rejected,
-            ]).to.include(transaction.requestStatus);
+            ]).to.include(transaction.requestStatus)
 
             cy.getBySelLike("amount")
               .should("contain", `+${formattedAmount}`)
-              .should("have.css", "color", "rgb(76, 175, 80)");
-          });
-          cy.visualSnapshot("Transaction Item");
-        });
-    });
+              .should("have.css", "color", "rgb(76, 175, 80)")
+          }
+        )
+        cy.visualSnapshot("Transaction Item")
+      })
+  })
 
-    _.each(feedViews, (feed, feedName) => {
-      it(`paginates ${feedName} transaction feed`, () => {
-        cy.getBySelLike(feed.tab)
-          .click()
-          .should("have.class", "Mui-selected")
-          .contains(feed.tabLabel, { matchCase: false })
-          .should("have.css", { "text-transform": "uppercase" });
-        cy.getBySel("list-skeleton").should("not.exist");
-        cy.visualSnapshot(`Paginate ${feedName}`);
+  _.each(feedViews, (feed, feedName) => {
+    it(`paginates ${feedName} transaction feed`, () => {
+      cy.getBySelLike(feed.tab)
+        .click()
+        .should("have.class", "Mui-selected")
+        .contains(feed.tabLabel, { matchCase: false })
+        .should("have.css", { "text-transform": "uppercase" })
+      cy.getBySel("list-skeleton").should("not.exist")
+      cy.visualSnapshot(`Paginate ${feedName}`)
 
-        cy.wait(`@${feed.routeAlias}`)
-          .its("response.body.results")
-          .should("have.length", Cypress.expose("paginationPageSize"));
+      cy.wait(`@${feed.routeAlias}`)
+        .its("response.body.results")
+        .should("have.length", Cypress.expose("paginationPageSize"))
 
-        // Temporary fix: <https://github.com/cypress-io/cypress-realworld-app/issues/338>
-        if (isMobile()) {
-          cy.wait(10);
-        }
+      // Temporary fix: <https://github.com/cypress-io/cypress-realworld-app/issues/338>
+      if (isMobile()) {
+        cy.wait(10)
+      }
 
-        cy.log("📃 Scroll to next page");
-        cy.getBySel("transaction-list").children().scrollTo("bottom");
+      cy.log("📃 Scroll to next page")
+      cy.getBySel("transaction-list").children().scrollTo("bottom")
 
-        cy.wait(`@${feed.routeAlias}`)
-          .its("response.body")
-          .then(({ results, pageData }) => {
-            expect(results).have.length(Cypress.expose("paginationPageSize"));
-            expect(pageData.page).to.equal(2);
-            cy.visualSnapshot(`Paginate ${feedName} Next Page`);
-            cy.nextTransactionFeedPage(feed.service, pageData.totalPages);
-          });
+      cy.wait(`@${feed.routeAlias}`)
+        .its("response.body")
+        .then(({ results, pageData }) => {
+          expect(results).have.length(Cypress.expose("paginationPageSize"))
+          expect(pageData.page).to.equal(2)
+          cy.visualSnapshot(`Paginate ${feedName} Next Page`)
+          cy.nextTransactionFeedPage(feed.service, pageData.totalPages)
+        })
 
-        cy.wait(`@${feed.routeAlias}`)
-          .its("response.body")
-          .then(({ results, pageData }) => {
-            expect(results).to.have.length.least(1);
-            expect(pageData.page).to.equal(pageData.totalPages);
-            expect(pageData.hasNextPages).to.equal(false);
-            cy.visualSnapshot(`Paginate ${feedName} Last Page`);
-          });
-      });
-    });
-  });
-
+      cy.wait(`@${feed.routeAlias}`)
+        .its("response.body")
+        .then(({ results, pageData }) => {
+          expect(results).to.have.length.least(1)
+          expect(pageData.page).to.equal(pageData.totalPages)
+          expect(pageData.hasNextPages).to.equal(false)
+          cy.visualSnapshot(`Paginate ${feedName} Last Page`)
+        })
+    })
+  })
+})
 ```
 
 Learn more about the [custom Cypress commands](/real-world-examples/custom-cypress-commands) used in this test.
@@ -187,7 +205,7 @@ We then grab the results from the `@mockedPublicTransactions` intercept. Remembe
 
 Then, we have a function called `getTransactionFromEl` which finds the `transactionID` from the transaction element in the DOM. This function is a little complicated, so let's break it down line by line.
 
-```js
+```ts
 .then((transactions) => {
           const getTransactionFromEl = ($el: JQuery<Element>): TransactionResponseItem => {
             const transactionId = $el.data("test").split("transaction-item-")[1];
@@ -197,11 +215,11 @@ Then, we have a function called `getTransactionFromEl` which finds the `transact
           };
 ```
 
-```js
+```ts
 const getTransactionFromEl = ($el: JQuery<Element>): TransactionResponseItem => {
 ```
 
-Our function `getTransactionFromEl` accepts a jQuery element as a parameter and returns a `TransactionResponseItem` which is a TypeScript interface which can be found in **src/models/transaction.ts** around line **50** .
+Our function `getTransactionFromEl` accepts a jQuery element as a parameter and returns the transaction for that element. In the TypeScript version, its return type is `TransactionResponseItem`, an interface which can be found in **src/models/transaction.ts** around line **50** .
 
 ```js
 const transactionId = $el.data("test").split("transaction-item-")[1]
@@ -209,10 +227,11 @@ const transactionId = $el.data("test").split("transaction-item-")[1]
 
 Next, we get the transactionID from the **data-test** attribute from the DOM. For example the HTML for one of our transactions looks like this.
 
-```js
+```html
 <li
-	class="MuiListItem-root MuiListItem-gutters MuiListItem-alignItemsFlexStart"
-  data-test="transaction-item-183VHWyuQMS">
+  class="MuiListItem-root MuiListItem-gutters MuiListItem-alignItemsFlexStart"
+  data-test="transaction-item-183VHWyuQMS"
+></li>
 ```
 
 Once we have the string located within the **data-test** attribute, we use `.split()` to grab the `transactionID`
@@ -224,10 +243,10 @@ Once we have the string located within the **data-test** attribute, we use `.spl
 
 Then, we use `_.find()` from [Lodash](https://lodash.com/docs/#find) to locate the transaction from the `@mockedPublicTransactions` request. using the ID we just located from the DOM .
 
-```js
+```ts
 return _.find(transactions, (transaction) => {
-              return transaction.id === transactionId;
-            })!;
+  return transaction.id === transactionId
+})!
 ```
 
 We then use <apiLink apiName="log" displayName="cy.log()" /> to output a custom message to the Cypress Command Log.
@@ -293,9 +312,9 @@ expect([TransactionStatus.pending, TransactionStatus.complete]).to.include(
 )
 ```
 
-Then we write an expectation asserting that our transactions status must be either "pending" or "complete." Both of these statuses are coming from a TypeScript enum which can be found in **src/models/transacation.ts** around line **4**.
+Then we write an expectation asserting that our transactions status must be either "pending" or "complete." Both of these statuses are coming from a TypeScript enum which can be found in **src/models/transacation.ts** around line **4**. In a JavaScript project, a plain object with the same keys and values does the same job.
 
-```js
+```ts tsOnly
 export enum TransactionStatus {
   pending = "pending",
   incomplete = "incomplete",

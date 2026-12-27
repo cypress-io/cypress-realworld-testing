@@ -6,7 +6,7 @@ Let's break down what is happening within the `beforeEach()` as it is important 
 
 ## beforeEach()
 
-```js
+```ts
 const ctx: NewTransactionCtx = {}
 
 beforeEach(() => {
@@ -67,7 +67,7 @@ cy.intercept("GET", "/bankAccounts").as("getBankAccounts")
 Then, we use a custom Cypress command `cy.database()` to retrieve the users from our database. We then add this user to our `ctx` object and log in with `cy.loginByXstate()`.
 We then perform another query to our database using `cy.databse()` to find all of the "pending" transactions for our user and store said pending transaction on the `ctx` object.
 
-```js
+```ts
 cy.database("find", "users").then((user: User) => {
   ctx.authenticatedUser = user
 

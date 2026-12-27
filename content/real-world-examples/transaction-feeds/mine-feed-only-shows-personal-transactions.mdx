@@ -2,35 +2,40 @@
 
 Before continuing, make sure you have read the [Transaction Feeds Overview & Setup](/real-world-examples/transaction-feeds-overview-and-setup) lesson first.
 
-```js
+```ts
 it("mine feed only shows personal transactions", () => {
-      cy.database("filter", "contacts", { userId: ctx.user!.id }).then((contacts: Contact[]) => {
-        ctx.contactIds = contacts.map((contact) => contact.contactUserId);
-      });
+  cy.database("filter", "contacts", { userId: ctx.user!.id }).then(
+    (contacts: Contact[]) => {
+      ctx.contactIds = contacts.map((contact) => contact.contactUserId)
+    }
+  )
 
-      cy.getBySelLike(feedViews.personal.tab).click();
+  cy.getBySelLike(feedViews.personal.tab).click()
 
-      cy.wait("@personalTransactions")
-        .its("response.body.results")
-        .each((transaction: Transaction) => {
-          const transactionParticipants = [transaction.senderId, transaction.receiverId];
-          expect(transactionParticipants).to.include(ctx.user!.id);
-        });
-      cy.getBySel("list-skeleton").should("not.exist");
-      cy.visualSnapshot("Personal Transactions");
-    });
-
+  cy.wait("@personalTransactions")
+    .its("response.body.results")
+    .each((transaction: Transaction) => {
+      const transactionParticipants = [
+        transaction.senderId,
+        transaction.receiverId,
+      ]
+      expect(transactionParticipants).to.include(ctx.user!.id)
+    })
+  cy.getBySel("list-skeleton").should("not.exist")
+  cy.visualSnapshot("Personal Transactions")
+})
 ```
 
 Learn more about the [custom Cypress commands](/real-world-examples/custom-cypress-commands) used in this test.
 
 First, we are using a custom Cypress command `cy.database()` to filter through the `contacts` of the user from the `ctx` object. Remember, the `ctx` object's data is setup in the `beforeEach()` hook at the top of this spec file. We `.map()` over all of the user's contacts and store their `id`'s on the `ctx` object.
 
-```js
-cy.database("filter", "contacts", { userId: ctx.user!.id }).then((contacts: Contact[]) => {
-        ctx.contactIds = contacts.map((contact) => contact.contactUserId);
-      });
-
+```ts
+cy.database("filter", "contacts", { userId: ctx.user!.id }).then(
+  (contacts: Contact[]) => {
+    ctx.contactIds = contacts.map((contact) => contact.contactUserId)
+  }
+)
 ```
 
 ![](/images/real-world-examples/transaction-feeds/mine-feed-only-shows-personal-transactions/Screen_Shot_2021-09-16_at_9.31.36_AM.png)
@@ -45,14 +50,16 @@ cy.getBySelLike(feedViews.personal.tab).click()
 
 Then, we wait upon the `@personalTransactions` intercept, grab the `results` from the body of the response and iterate over each transaction. We then make an assertion to make sure the response only returns transactions associated with our user.
 
-```js
+```ts
 cy.wait("@personalTransactions")
-        .its("response.body.results")
-        .each((transaction: Transaction) => {
-          const transactionParticipants = [transaction.senderId, transaction.receiverId];
-          expect(transactionParticipants).to.include(ctx.user!.id);
-        });
-
+  .its("response.body.results")
+  .each((transaction: Transaction) => {
+    const transactionParticipants = [
+      transaction.senderId,
+      transaction.receiverId,
+    ]
+    expect(transactionParticipants).to.include(ctx.user!.id)
+  })
 ```
 
 ![Cypress Screenshot of Cypress App with the 'its' command highlighted in purple in the Cypress Command Log. There are several assertions in green verifying that the assertions expected certain text. The DevTools console is open displaying the `its` command properties including the details of the array yielded from the command.](/images/real-world-examples/transaction-feeds/mine-feed-only-shows-personal-transactions/Screen_Shot_2021-09-16_at_9.32.18_AM.png)

@@ -79,6 +79,12 @@ describe("TypeScript samples", () => {
     const code = "```ts\n// home.cy.ts\nconst id: string = getId()\n```"
     expect(mdxToMarkdown(code, "")).to.equal(code)
   })
+
+  it("don't show the tsOnly marker", () => {
+    expect(mdxToMarkdown("```ts tsOnly\nenum A {}\n```", "")).to.equal(
+      "```ts\nenum A {}\n```"
+    )
+  })
 })
 
 describe("Markdown pages", () => {

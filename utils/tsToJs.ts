@@ -101,7 +101,7 @@ const findEdits = (source: ts.SourceFile): Edit[] => {
 
   const unsupported = (node: ts.Node, what: string) => {
     throw new Error(
-      `This TypeScript sample uses ${what}, which has no JavaScript version:\n\n${node.getText(
+      `This TypeScript sample uses ${what}, which has no JavaScript version. Rewrite it, or mark the block \`\`\`ts tsOnly:\n\n${node.getText(
         source
       )}`
     )

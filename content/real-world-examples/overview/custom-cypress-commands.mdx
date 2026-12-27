@@ -6,7 +6,7 @@ This custom command exists to create a transaction without using the UI. Since w
 
 Located in `cypress/support/commands.ts` .
 
-```js
+```ts
 Cypress.Commands.add("createTransaction", (payload) => {
   const log = Cypress.log({
     name: "createTransaction",
@@ -47,7 +47,7 @@ Cypress.Commands.add("createTransaction", (payload) => {
 
 First, we use [Cypress.log()](https://on.cypress.io/cypress-log) to log out some custom information to the Cypress Command Log.
 
-```js
+```ts
 const log = Cypress.log({
   name: "createTransaction",
   displayName: "CREATE TRANSACTION",
@@ -114,7 +114,7 @@ This command is responsible for retrieving data from the database in the [RWA](h
 
 Located in `cypress/support/commands.ts` .
 
-```js
+```ts
 Cypress.Commands.add(
   "database",
   (operation, entity, query, logTask = false) => {
@@ -156,7 +156,7 @@ const params = {
 
 Next, we are creating a custom log with [Cypress.log()](https://on.cypress.io/cypress-log).
 
-```js
+```ts
 const log = Cypress.log({
   name: "database",
   displayName: "DATABASE",
@@ -276,7 +276,7 @@ cy.getBySelLike("transaction-item").first().click()
 
 Located in `cypress/support/commands.ts` .
 
-```js
+```ts
 Cypress.Commands.add(
   "login",
   (username, password, { rememberUser = false } = {}) => {
@@ -331,7 +331,7 @@ Cypress.Commands.add(
 
 First, we create a constant called `signinPath` with the path for our sign-in page and use [Cypress.log()](https://on.cypress.io/cypress-log) to log some additional information to the Cypress Command Log.
 
-```js
+```ts
 const signinPath = "/signin"
 const log = Cypress.log({
   name: "login",
@@ -384,7 +384,7 @@ if (rememberUser) {
 
 Finally, we click on the sign-in button and wait on the `@loginUser` intercept alias. We then use `log.set()` to set some of the login information in our [Cypress.log()](https://on.cypress.io/cypress-log). We then take a final DOM snapshot and use `log.end()` to finish our log.
 
-```js
+```ts
 cy.getBySel("signin-submit").click()
 cy.wait("@loginUser").then((loginUser: any) => {
   log.set({
@@ -442,7 +442,7 @@ Note how we handle our two kinds of configuration values differently (Cypress 15
 
 Located in `cypress/support/commands.ts` .
 
-```js
+```ts
 Cypress.Commands.add("loginByXstate", (username, password) => {
   const log = Cypress.log({
     name: "loginbyxstate",
@@ -550,7 +550,7 @@ cy.window({ log: false }).then((win) =>
 
 We are then using <apiLink apiName="wait" displayName="cy.wait()" /> on the `@loginUser` intercept alias and set some of the login data in our [Cypress.log()](https://on.cypress.io/cypress-log) declared above.
 
-```js
+```ts
 cy.wait("@loginUser").then((loginUser) => {
     log.set({
       consoleProps() {
@@ -588,7 +588,7 @@ return cy
 
 Located in `cypress/support/commands.ts` .
 
-```js
+```ts
 Cypress.Commands.add("logoutByXstate", () => {
   const log = Cypress.log({
     name: "logoutByXstate",
@@ -615,7 +615,7 @@ Cypress.Commands.add("logoutByXstate", () => {
 
 First, we are using [Cypress.log()](https://on.cypress.io/cypress-log) to log some custom information to the Cypress Command Log.
 
-```js
+```ts
 const log = Cypress.log({
   name: "logoutByXstate",
   displayName: "LOGOUT BY XSTATE",
@@ -654,7 +654,7 @@ return cy
 
 Located in `cypress/support/commands.ts` .
 
-```js
+```ts
 Cypress.Commands.add("nextTransactionFeedPage", (service, page) => {
   const log = Cypress.log({
     name: "nextTransactionFeedPage",
@@ -686,7 +686,7 @@ Cypress.Commands.add("nextTransactionFeedPage", (service, page) => {
 
 First, we are outputting some custom information to the Cypress Command Log.
 
-```js
+```ts
 const log = Cypress.log({
   name: "nextTransactionFeedPage",
   displayName: "NEXT TRANSACTION FEED PAGE",
@@ -710,7 +710,7 @@ We intentionally expose these services from our machines in Xstate to the `windo
 
 Then, we take one final DOM snapshot and end the log.
 
-```js
+```ts
 return cy
   .window({ log: false })
   .then((win) => {
@@ -732,7 +732,7 @@ This command is responsible for selecting dates from a 3rd party date picker. We
 
 Located in `cypress/support/commands.ts` .
 
-```js
+```ts
 Cypress.Commands.add("pickDateRange", (startDate, endDate) => {
   const log = Cypress.log({
     name: "pickDateRange",
@@ -776,7 +776,7 @@ Cypress.Commands.add("pickDateRange", (startDate, endDate) => {
 
 First, we are using [Cypress.log()](https://on.cypress.io/cypress-log) to output some custom information to the Cypress Command Log.
 
-```js
+```ts
 const log = Cypress.log({
   name: "pickDateRange",
   displayName: "PICK DATE RANGE",
@@ -796,7 +796,7 @@ const log = Cypress.log({
 
 Next, we create a convenience function called `selectDate`, which gets the date picker and selects the date passed into it.
 
-```js
+```ts
 const selectDate = (date: number) => {
   return cy
     .get(`[data-date='${formatDate(date, "yyyy-MM-dd")}']`)
@@ -806,7 +806,7 @@ const selectDate = (date: number) => {
 
 Then, we take a DOM snapshot and using <apiLink apiName="clock" displayName="cy.clock()" /> to set the current time based upon our start date.
 
-```js
+```ts
 log.snapshot("before")
 // Focus initial viewable date picker range around target start date
 // @ts-ignore
@@ -846,7 +846,7 @@ cy.get(".Cal__Header__root").should("not.exist")
 
 Located in `cypress/support/commands.ts` .
 
-```js
+```ts
 Cypress.Commands.add("reactComponent", { prevSubject: "element" }, ($el) => {
   if ($el.length !== 1) {
     throw new Error(
@@ -979,7 +979,7 @@ cy.getBySelLike("transaction-item").should("have.length.greaterThan", 1)
 
 Located in `cypress/support/commands.ts` .
 
-```js
+```ts
 Cypress.Commands.add("visualSnapshot", (maybeName) => {
   // @ts-ignore
   let snapshotTitle = cy.state("runnable").fullTitle()
@@ -1017,7 +1017,7 @@ It is important that we provide a name for each snapshot and that each name is u
 
 Finally, we take a snapshot using the `cy.percySnapshot()` command and pass in the `snapshotTitle`, `width` and `minheight` from our current viewport. The `cy.percySnapshot()` command comes from [`@percy/cypress`](https://github.com/percy/percy-cypress), a package created by the Percy team.
 
-```js
+```ts
 cy.percySnapshot(snapshotTitle, {
   // @ts-ignore
   widths: [cy.state("viewportWidth")],

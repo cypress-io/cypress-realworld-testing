@@ -6,7 +6,7 @@ Let's break down what is happening within the `beforeEach()` as it is essential 
 
 ## beforeEach()
 
-```js
+```ts
 beforeEach(() => {
   cy.task("db:seed")
 
@@ -92,7 +92,7 @@ Finally, we use a custom Cypress command `cy.database()` to query our database f
 
 Learn more about how [`cy.database()`](/real-world-examples/custom-cypress-commands#cydatabase) and [`cy.loginByXstate()`](/real-world-examples/custom-cypress-commands#cyloginbyxstate) work.
 
-```js
+```ts
 cy.database("find", "users").then((user: User) => {
   cy.loginByXstate(user.username)
 })
