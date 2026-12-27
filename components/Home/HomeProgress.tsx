@@ -77,11 +77,9 @@ export default function HomeProgress({
 
                     {/* Lesson Title */}
                     <span className="ml-2 flex w-full flex-row lg:ml-4">
-                      {/* An inline-block shrinks to fit a one-line title, so text-center centers it, while a wrapped title fills the row and stays left-aligned. */}
-                      <span className="grow text-center font-normal">
-                        <span className="inline-block text-left">
-                          {lesson.title}
-                        </span>
+                      {/* The inner span shrinks to fit a one-line title, so justify-center centers it, while a wrapped title fills the row and stays left-aligned. */}
+                      <span className="flex grow items-center justify-center font-normal">
+                        <span>{lesson.title}</span>
                       </span>
 
                       <img
