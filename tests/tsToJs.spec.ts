@@ -129,6 +129,22 @@ describe("tsToJs", () => {
     ).to.equal("const t = `\n// @ts-ignore\n`")
   })
 
+  it("removes abstract properties and accessors", () => {
+    expect(
+      tsToJs(
+        "abstract class A {\n  abstract name: string\n  abstract get id(): number\n  run() {}\n}"
+      )
+    ).to.equal("class A {\n  run() {}\n}")
+  })
+
+  it("keeps a file label that has more text after the path", () => {
+    expect(
+      tsToJs(
+        "// cypress/e2e/home.cy.ts (excerpt)\nimport type { User } from './m'\nconst u: User = load()"
+      )
+    ).to.equal("// cypress/e2e/home.cy.js (excerpt)\nconst u = load()")
+  })
+
   it("removes types from classes", () => {
     expect(
       tsToJs(

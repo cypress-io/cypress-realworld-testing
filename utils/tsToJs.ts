@@ -17,8 +17,8 @@ const COMMENTS_AND_STRINGS =
 
 const TYPE_ONLY_COMMENT = /^(?:\/\/\/ *<reference\b|\/\/ *@ts-)/
 
-// A comment that's only a path, such as `// cypress/support/commands.ts`
-const FILE_LABEL = /^\/\/ *[\w./@-]+\.[mc]?tsx?$/
+// A comment that starts with a path, such as `// cypress/support/commands.ts`
+const FILE_LABEL = /^\/\/ *[\w./@-]+\.[mc]?tsx?(?![\w.])/
 
 const ERASED_MODIFIERS = new Set([
   ts.SyntaxKind.AbstractKeyword,
@@ -42,11 +42,16 @@ const isTypeOnly = (node: ts.Node): boolean =>
   ts.isIndexSignatureDeclaration(node) ||
   isDeclared(node) ||
   (ts.isExportDeclaration(node) && node.isTypeOnly) ||
-  // Overloads and abstract methods
+  // Overloads, and abstract methods and accessors
   ((ts.isFunctionDeclaration(node) ||
     ts.isMethodDeclaration(node) ||
-    ts.isConstructorDeclaration(node)) &&
-    !node.body)
+    ts.isConstructorDeclaration(node) ||
+    ts.isAccessor(node)) &&
+    !node.body) ||
+  (ts.isPropertyDeclaration(node) &&
+    modifiersOf(node).some(
+      ({ kind }) => kind === ts.SyntaxKind.AbstractKeyword
+    ))
 
 const isEmptyExport = (node: ts.Node) =>
   ts.isExportDeclaration(node) &&
