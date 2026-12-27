@@ -2,6 +2,7 @@ import { useState } from "react"
 import { RadioGroup } from "@headlessui/react"
 import Image from "next/image"
 import dynamic from "next/dynamic"
+import { ChevronRightIcon } from "@heroicons/react/solid"
 import { fsLabel } from "../../utils/fullstory"
 
 const HomeProgress = dynamic(() => import("./HomeProgress"), {})
@@ -29,7 +30,7 @@ export default function HomeCoursesLayout({
       className="features mx-auto hidden w-full px-8 lg:block xl:py-28 xl:px-44"
     >
       <div className="mx-auto max-w-md px-4 sm:max-w-3xl sm:px-6 lg:max-w-full lg:px-8">
-        <h3 className="mt-2 py-8 text-center text-3xl font-bold tracking-tight text-gray-900 sm:text-5xl lg:py-12 xl:mb-24">
+        <h3 className="mt-2 py-8 text-center text-3xl font-bold tracking-tight text-ink sm:text-5xl lg:py-12 xl:mb-24">
           Courses
         </h3>
       </div>
@@ -48,8 +49,8 @@ export default function HomeCoursesLayout({
                     className={({ checked, active }) =>
                       classNames(
                         checked
-                          ? "border-2 border-indigo-400 shadow-2xl"
-                          : "border-2 border-gray-200 bg-white opacity-50",
+                          ? "border-2 border-accent shadow-2xl"
+                          : "border-2 border-line bg-page",
                         "flex cursor-pointer items-center justify-between rounded-lg px-6 py-4"
                       )
                     }
@@ -62,9 +63,8 @@ export default function HomeCoursesLayout({
                               as="p"
                               className={() =>
                                 classNames(
-                                  checked ? "text-gray-900" : "",
-                                  active ? "text-gray-900" : "",
-                                  "flex items-center justify-between text-lg font-normal text-gray-900"
+                                  checked || active ? "text-ink" : "text-quiet",
+                                  "flex items-center justify-between text-lg font-normal"
                                 )
                               }
                             >
@@ -80,7 +80,7 @@ export default function HomeCoursesLayout({
                             </RadioGroup.Label>
                             <RadioGroup.Description
                               as="div"
-                              className="text-gray-500"
+                              className="text-quiet"
                             ></RadioGroup.Description>
                           </div>
                         </div>
@@ -95,11 +95,12 @@ export default function HomeCoursesLayout({
                             })}
                             className="inline-flex px-4 py-2 text-base font-medium text-white"
                           >
-                            <img
-                              src={`/images/home/course-icons/chevron-right.svg`}
-                              alt="Right Arrow"
+                            <span className="sr-only">
+                              {content[course].title}
+                            </span>
+                            <ChevronRightIcon
                               aria-hidden="true"
-                              className="hidden lg:block"
+                              className="hidden h-6 w-6 text-ink lg:block"
                             />
                           </a>
                         </RadioGroup.Description>
@@ -122,7 +123,7 @@ export default function HomeCoursesLayout({
 
         {/* Course Progress */}
         <div className="course-progress lg:col-span-6">
-          <div className="relative overflow-hidden bg-white">
+          <div className="relative overflow-hidden bg-page">
             <div className="relative lg:px-8">
               <HomeProgress
                 course={selected}

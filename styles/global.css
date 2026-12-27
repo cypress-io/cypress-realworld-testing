@@ -1,9 +1,97 @@
 /*
+  Light and dark mode
+
+  The named colors in tailwind.config.js read these variables. Values come
+  from the Cypress Design System palette, as on docs.cypress.io: a gray-1000
+  page with gray-50 text in dark mode. Every text pair is 4.5:1 or more, and
+  control and line-art pairs 3:1 or more, on both the page and a card.
+*/
+
+:root,
+html[data-theme="light"] {
+  --color-page: 255 255 255; /* white */
+  --color-card: 243 244 250; /* gray-50 */
+  --color-line: 225 227 237; /* gray-100 */
+  --color-ink: 46 50 71; /* gray-900 */
+  --color-quiet: 90 95 122; /* gray-700 */
+  --color-link: 73 86 227; /* indigo-500 */
+  --color-accent: 73 86 227; /* indigo-500 */
+  --color-on-accent: 255 255 255;
+  --color-control: 116 121 148; /* gray-600 */
+  --color-done: 0 119 128; /* teal-500 */
+  --color-on-done: 255 255 255;
+  --color-focus: 100 112 243; /* indigo-400 */
+}
+
+html[data-theme="dark"] {
+  --color-page: 27 30 46; /* gray-1000 */
+  --color-card: 46 50 71; /* gray-900 */
+  --color-line: 67 72 97; /* gray-800 */
+  --color-ink: 243 244 250; /* gray-50 */
+  --color-quiet: 191 194 212; /* gray-300 */
+  --color-link: 197 201 253; /* indigo-200 */
+  --color-accent: 154 162 252; /* indigo-300 */
+  --color-on-accent: 27 30 46; /* gray-1000 */
+  --color-control: 144 149 173; /* gray-500 */
+  --color-done: 105 211 167; /* jade-300 */
+  --color-on-done: 27 30 46;
+  --color-focus: 154 162 252; /* indigo-300 */
+}
+
+html {
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Paint body too: iOS Safari tints its toolbars from it. */
+html,
+body {
+  background-color: rgb(var(--color-page));
+  color: rgb(var(--color-ink));
+}
+
+hr {
+  border-color: rgb(var(--color-line));
+}
+
+/*
   Lesson Content
 */
 
 .lesson-content h1 {
-  @apply mt-2 block text-center text-3xl font-extrabold leading-8 tracking-tight text-gray-900;
+  @apply mt-2 block text-center text-3xl font-extrabold leading-8 tracking-tight text-ink;
+}
+
+/* @tailwindcss/typography reads its colors from these variables. */
+html .prose {
+  --tw-prose-body: rgb(var(--color-quiet));
+  --tw-prose-headings: rgb(var(--color-ink));
+  --tw-prose-lead: rgb(var(--color-quiet));
+  --tw-prose-links: rgb(var(--color-link));
+  --tw-prose-bold: rgb(var(--color-ink));
+  --tw-prose-counters: rgb(var(--color-quiet));
+  --tw-prose-bullets: rgb(var(--color-control));
+  --tw-prose-hr: rgb(var(--color-line));
+  --tw-prose-quotes: rgb(var(--color-ink));
+  --tw-prose-quote-borders: rgb(var(--color-line));
+  --tw-prose-captions: rgb(var(--color-quiet));
+  --tw-prose-code: rgb(var(--color-ink));
+  --tw-prose-th-borders: rgb(var(--color-control));
+  --tw-prose-td-borders: rgb(var(--color-line));
+}
+
+/* Code blocks are dark in both modes. On the dark page, an outline keeps
+   them apart from it, as on docs.cypress.io. */
+html[data-theme="dark"] .prose pre,
+html[data-theme="dark"] .code-lang-tabs {
+  box-shadow: 0 0 0 1px rgb(var(--color-line));
+}
+
+html[data-theme="dark"] .code-lang-tabs pre {
+  box-shadow: none;
 }
 
 /*
@@ -22,9 +110,13 @@
   background-color: rgba(0, 0, 0, 0.5);
 }
 
+html[data-theme="dark"] #modal {
+  background-color: rgba(0, 0, 0, 0.75);
+}
+
 /* Modal Content/Box */
 .modal-content {
-  background-color: white;
+  background-color: rgb(var(--color-page));
   margin: 20px auto;
   padding: 20px;
   width: 90%;
@@ -32,7 +124,7 @@
 
 /* The Close Button */
 .close {
-  color: #aaa;
+  color: rgb(var(--color-quiet));
   float: right;
   font-size: 35px;
   font-weight: bold;
@@ -40,7 +132,7 @@
 
 .close:hover,
 .close:focus {
-  color: black;
+  color: rgb(var(--color-ink));
   text-decoration: none;
   cursor: pointer;
 }
@@ -54,9 +146,18 @@
   content: "";
 }
 
-.prose img {
+/* Screenshots keep their own colors in both modes. The border keeps a light
+   one's edge on the white page and stops it glaring on the dark one. */
+.prose img,
+.modal-content img {
   cursor: pointer;
   border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+html[data-theme="dark"] .prose img,
+html[data-theme="dark"] .modal-content img {
+  border-color: #5a5f7a; /* gray-700, 2.7:1 on the page */
+  border-radius: 4px;
 }
 
 /*
@@ -79,17 +180,31 @@ input[type="search"]:focus {
   display: none;
 }
 
+.pro-sidebar {
+  color: rgb(var(--color-quiet));
+}
+
 .pro-sidebar > .pro-sidebar-inner {
-  background: #ffffff !important;
+  background: rgb(var(--color-page)) !important;
+}
+
+/* react-pro-sidebar's own #adadad is 2.2:1 on white. */
+html .pro-sidebar .pro-menu .pro-menu-item > .pro-inner-item,
+html .pro-sidebar .pro-menu a {
+  color: rgb(var(--color-quiet));
+}
+
+html .pro-sidebar .pro-menu a:hover {
+  color: rgb(var(--color-ink));
 }
 
 .pro-sidebar .pro-sub-menu.open {
-  color: #007780 !important;
+  color: rgb(var(--color-done)) !important;
 }
 
 .pro-sidebar .pro-sub-menu.open a {
-  color: #007780 !important;
-  background: #f3f4fa;
+  color: rgb(var(--color-done)) !important;
+  background: rgb(var(--color-card));
   border-radius: 40px;
   padding: 20px 10px;
 }
@@ -163,18 +278,67 @@ input[type="search"]:focus {
   fill: #e67e22;
 }
 
+/* Tips and info boxes use the Cypress Design System alert colors, as on
+   docs.cypress.io: hue-50 with hue-800 text, and hue-1000 with hue-50 text in
+   dark mode. Every pair is 8:1 or more. */
 .admonition-tip {
-  background-color: rgba(46, 204, 113, 0.1);
-  border-left: 8px solid #25a259;
+  background-color: #e4fbf2; /* jade-50 */
+  border-left: 8px solid #1fa971; /* jade-400 */
 }
 
+.admonition-tip,
 .admonition-tip h5 {
-  color: #1d8147;
+  color: #003220; /* jade-800 */
 }
 
 .admonition-tip .admonition-icon svg {
-  stroke: #1d8147;
-  fill: #1d8147;
+  stroke: currentColor;
+  fill: currentColor;
+}
+
+.admonition-info {
+  background-color: #f0f1ff; /* indigo-50 */
+  border-left: 8px solid #6470f3; /* indigo-400 */
+}
+
+.admonition-info,
+.admonition-info h5 {
+  color: #252e8f; /* indigo-800 */
+}
+
+.admonition-info .admonition-icon svg {
+  stroke: currentColor;
+  fill: currentColor;
+}
+
+html[data-theme="dark"] .admonition-tip {
+  background-color: #00261a; /* jade-1000 */
+  border-left-color: #69d3a7; /* jade-300 */
+}
+
+html[data-theme="dark"] .admonition-info {
+  background-color: #151a50; /* indigo-1000 */
+  border-left-color: #9aa2fc; /* indigo-300 */
+}
+
+html[data-theme="dark"] .admonition-tip,
+html[data-theme="dark"] .admonition-tip h5 {
+  color: #e4fbf2; /* jade-50 */
+}
+
+html[data-theme="dark"] .admonition-info,
+html[data-theme="dark"] .admonition-info h5 {
+  color: #f0f1ff; /* indigo-50 */
+}
+
+/* Inside a tip, text and links take the box's color so they stay readable. */
+.admonition-tip .admonition-content,
+.admonition-info .admonition-content {
+  --tw-prose-body: currentColor;
+  --tw-prose-bold: currentColor;
+  --tw-prose-code: currentColor;
+  --tw-prose-links: currentColor;
+  color: inherit;
 }
 
 .admonition-warning {
@@ -284,4 +448,145 @@ html[data-code-lang] .code-lang-tabs pre {
 a[data-fs-element] *,
 button[data-fs-element] * {
   pointer-events: none;
+}
+
+/*
+  DocSearch
+
+  @docsearch/css has its own dark theme under html[data-theme="dark"]. These
+  set it to the site's palette and fix the pairs below 4.5:1, as
+  docs.cypress.io does.
+*/
+
+/* html:root outranks @docsearch/css, which loads after this file. */
+html:root {
+  --docsearch-primary-color: #4956e3; /* indigo-500 */
+  --docsearch-highlight-color: #4956e3;
+  --docsearch-muted-color: #5a5f7a; /* gray-700 */
+  --docsearch-text-color: #2e3247; /* gray-900 */
+}
+
+html:root[data-theme="dark"] {
+  --docsearch-primary-color: #9aa2fc; /* indigo-300 */
+  --docsearch-highlight-color: #9aa2fc;
+  --docsearch-muted-color: #bfc2d4; /* gray-300 */
+  --docsearch-text-color: #f3f4fa; /* gray-50 */
+  --docsearch-hit-color: #e1e3ed; /* gray-100 */
+  --docsearch-hit-active-color: #1b1e2e; /* gray-1000 on indigo-300 */
+  --docsearch-container-background: rgba(22, 24, 39, 0.8);
+  --docsearch-modal-background: #1b1e2e; /* gray-1000 */
+  --docsearch-searchbox-background: #161827; /* gray-1100 */
+  --docsearch-searchbox-focus-background: #161827;
+  --docsearch-hit-background: #2e3247; /* gray-900 */
+  --docsearch-footer-background: #2e3247;
+  --docsearch-modal-shadow: inset 0 0 0 1px #434861, 0 3px 8px 0 #000;
+  --docsearch-footer-shadow: inset 0 1px 0 0 #434861;
+}
+
+/* The header's search button sits on the page, so give it the card color. */
+html[data-theme="dark"] .DocSearch-Button {
+  background: rgb(var(--color-card));
+}
+
+html[data-theme="dark"] .DocSearch-Hit[aria-selected="true"] mark {
+  color: inherit;
+}
+
+/*
+  Osano cookie banner and preferences drawer in dark mode
+
+  Osano reads its colors from variables, so these redefine them on its
+  elements, the same way docs.cypress.io does.
+*/
+
+html[data-theme="dark"] .osano-cm-window .osano-cm-dialog {
+  --osano-dialog-background-color: #1b1e2e;
+  --osano-dialog-foreground-color: #e1e3ed;
+  --osano-button-close-color: #e1e3ed;
+  --osano-link-color: #e1e3ed;
+  --osano-link-color-contrast: #f3f4fa;
+  color: #e1e3ed;
+  box-shadow: 0 0 0 1px #434861;
+}
+
+html[data-theme="dark"]
+  .osano-cm-window
+  .osano-cm-dialog
+  .osano-cm-storage-policy {
+  color: #e1e3ed !important;
+}
+
+html[data-theme="dark"] .osano-cm-window .osano-cm-dialog .osano-cm-button {
+  border-color: #9aa2fc;
+  background-color: #1b1e2e;
+  color: #9aa2fc;
+}
+
+html[data-theme="dark"]
+  .osano-cm-window
+  .osano-cm-dialog
+  .osano-cm-button:hover {
+  background-color: #1c236d; /* indigo-900 */
+}
+
+html[data-theme="dark"] .osano-cm-window .osano-cm-info-dialog {
+  --osano-dialog-background-color: #1b1e2e;
+  --osano-info-dialog-background-color: #1b1e2e;
+  --osano-dialog-foreground-color: #e1e3ed;
+  --osano-info-dialog-foreground-color: #e1e3ed;
+  --osano-info-dialog-border-color: #434861;
+  --osano-button-close-color: #e1e3ed;
+  --osano-info-dialog-button-close-color: #e1e3ed;
+  --osano-link-color: #9aa2fc;
+  --osano-link-color-contrast: #c5c9fd;
+  --osano-focus-outline-color: #9aa2fc;
+  --osano-toggle-on-track-color: #69d3a7;
+  --osano-toggle-on-track-color-hover: #a3e7cb;
+  --osano-toggle-on-track-color-disabled: #69d3a7;
+  --osano-toggle-on-thumb-color: #1b1e2e;
+  --osano-toggle-on-thumb-color-hover: #1b1e2e;
+  --osano-toggle-on-thumb-color-disabled: #00442a;
+  --osano-toggle-off-track-color: #9095ad;
+  --osano-toggle-off-track-color-hover: #afb3c7;
+  --osano-toggle-off-thumb-color: #1b1e2e;
+  --osano-toggle-off-thumb-color-hover: #1b1e2e;
+}
+
+html[data-theme="dark"] .osano-cm-window .osano-cm-info-dialog .osano-cm-header,
+html[data-theme="dark"] .osano-cm-window .osano-cm-info-dialog .osano-cm-label {
+  color: #f3f4fa;
+}
+
+html[data-theme="dark"]
+  .osano-cm-window
+  .osano-cm-info-dialog
+  .osano-cm-drawer-item {
+  border-color: #434861;
+}
+
+html[data-theme="dark"]
+  .osano-cm-window
+  .osano-cm-info-dialog
+  .osano-cm-disclosure__list {
+  border-color: #434861;
+  background-color: #2e3247;
+}
+
+/*
+  Printing
+
+  utils/colorMode.ts switches the page to light mode while it prints. These
+  rules cover browsers without the beforeprint event.
+*/
+
+@media print {
+  html[data-theme="dark"] {
+    color-scheme: light;
+    --color-page: 255 255 255;
+    --color-card: 243 244 250;
+    --color-line: 225 227 237;
+    --color-ink: 46 50 71;
+    --color-quiet: 90 95 122;
+    --color-link: 73 86 227;
+  }
 }

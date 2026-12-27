@@ -1,6 +1,12 @@
 const defaultTheme = require("tailwindcss/defaultTheme")
 
+// Named colors for the parts of a page. Each reads a CSS variable that
+// styles/global.css sets for light and dark mode, so one class works in both.
+const themeColor = (name) => `rgb(var(--color-${name}) / <alpha-value>)`
+
 module.exports = {
+  // utils/colorMode.ts sets data-theme on <html>.
+  darkMode: ["class", '[data-theme="dark"]'],
   content: [
     "./pages/**/*.{js,ts,jsx,tsx}",
     "./components/**/*.{js,ts,jsx,tsx}",
@@ -9,7 +15,12 @@ module.exports = {
     extend: {
       backgroundImage: {
         "course-hero": "url('/images/course-page/course-hero.svg')",
+        "course-hero-dark": "url('/images/course-page/course-hero-dark.svg')",
         "home-features": "url('/images/home/features-bg.png')",
+      },
+
+      borderColor: {
+        DEFAULT: themeColor("line"),
       },
 
       fontFamily: {
@@ -17,6 +28,17 @@ module.exports = {
       },
 
       colors: {
+        page: themeColor("page"),
+        card: themeColor("card"),
+        line: themeColor("line"),
+        ink: themeColor("ink"),
+        quiet: themeColor("quiet"),
+        link: themeColor("link"),
+        accent: themeColor("accent"),
+        "on-accent": themeColor("on-accent"),
+        control: themeColor("control"),
+        done: themeColor("done"),
+        "on-done": themeColor("on-done"),
         gray: {
           50: "#F3F4FA",
           400: "#AFB3C7",
@@ -29,8 +51,11 @@ module.exports = {
         indigo: {
           50: "#F0F1FF",
           100: "#DADDFE",
+          200: "#C5C9FD",
+          300: "#9AA2FC",
           500: "#4956E3",
           900: "#1C236D",
+          1000: "#151A50",
         },
         jade: {
           50: "#E4FBF2",
@@ -39,6 +64,8 @@ module.exports = {
           300: "#69D3A7",
           700: "#00442A",
           800: "#003220",
+          900: "#00291B",
+          1000: "#00261A",
         },
         teal: {
           500: "#007780",

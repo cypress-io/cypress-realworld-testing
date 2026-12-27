@@ -31,14 +31,11 @@ export default function LessonChallenge({ progressService }: Props) {
           data-test="skip-challenge-input"
           name="answer"
           type="checkbox"
-          className="h-4 w-4 rounded border-gray-300 text-gray-500 focus:ring-indigo-500"
+          className="h-4 w-4 rounded border-control bg-page text-quiet focus:ring-accent focus:ring-offset-page"
           checked={progressService.state.context.disableChallenges}
           onChange={handleInputChange}
         />
-        <label
-          htmlFor="skip-challenge"
-          className="ml-4 leading-6 text-gray-700"
-        >
+        <label htmlFor="skip-challenge" className="ml-4 leading-6 text-quiet">
           Disable questions on upcoming lessons
         </label>
       </div>
