@@ -4,7 +4,7 @@ Cypress can run the same tests in different browsers and at different screen siz
 
 Why does this matter? Your users don't all share your browser or your screen. A page that works on your laptop can hide its menu on a phone, or behave differently in Firefox.
 
-The browser and header examples in this lesson use the [course application](/testing-your-first-application/app-install-and-overview) from “Testing Your First Application.” The mobile examples at the end come from the [Real World App (RWA)](https://github.com/cypress-io/cypress-realworld-app).
+The first examples in this lesson use the [course application](/testing-your-first-application/app-install-and-overview) from “Testing Your First Application.” The mobile examples at the end come from the [Real World App (RWA)](https://github.com/cypress-io/cypress-realworld-app).
 
 ## Which browsers does Cypress support?
 
@@ -112,22 +112,22 @@ Both tests run in Firefox, and both are skipped in any other browser.
 
 The default viewport is **1000 pixels wide and 660 pixels tall**. The viewport is the space your application has to draw in. Cypress keeps it at that size on every computer, however big the browser window is, and scales the page down if it doesn't fit your screen.
 
-That size is narrower than most laptops, so a responsive page may show you a layout you weren't expecting. Our course application is a good example. Its header, with the “Courses” menu, only appears when the page is at least 1024 pixels wide. At 1000 pixels, it's hidden:
+That size is narrower than most laptops, so a responsive page may show you a layout you weren't expecting. Our course application is a good example. Each lesson page has an “On this page” menu that lists the lesson's sections, and it only appears when the page is at least 1024 pixels wide. At 1000 pixels, it's hidden:
 
 ```ts
-// cypress/e2e/header.cy.ts
-describe("header", () => {
+// cypress/e2e/contents-menu.cy.ts
+describe("contents menu", () => {
   beforeEach(() => {
-    cy.visit("/")
+    cy.visit("/testing-your-first-application/app-install-and-overview")
   })
 
-  it("hides the Courses menu at the default size", () => {
-    cy.get('[data-test="courses-dropdown"]').should("not.be.visible")
+  it("is hidden at the default size", () => {
+    cy.get('[data-test="toc-sidebar"]').should("not.be.visible")
   })
 
-  it("shows the Courses menu on a laptop", () => {
+  it("is visible on a laptop", () => {
     cy.viewport(1280, 800)
-    cy.get('[data-test="courses-dropdown"]').should("be.visible")
+    cy.get('[data-test="toc-sidebar"]').should("be.visible")
   })
 })
 ```
@@ -144,7 +144,7 @@ Choose a size your users really have, then set it in the smallest place that cov
 
 ### During a test
 
-Use <apiLink apiName="viewport" displayName="cy.viewport()" /> to change the size partway through a test, as we did with `cy.viewport(1280, 800)` in the header test. It also accepts the name of a device, such as `cy.viewport("iphone-x")`, and `cy.viewport("iphone-x", "landscape")` turns that device on its side. Only the size changes. Your tests still run in the same browser, not in a real phone's browser.
+Use <apiLink apiName="viewport" displayName="cy.viewport()" /> to change the size partway through a test, as we did with `cy.viewport(1280, 800)` in the contents menu test. It also accepts the name of a device, such as `cy.viewport("iphone-x")`, and `cy.viewport("iphone-x", "landscape")` turns that device on its side. Only the size changes. Your tests still run in the same browser, not in a real phone's browser.
 
 The new size lasts until the end of the test. Cypress goes back to your configured size before the next one.
 
@@ -153,22 +153,22 @@ The new size lasts until the end of the test. Cypress goes back to your configur
 Pass `viewportWidth` and `viewportHeight` as options to `describe()` or `it()` when every step needs the same size. This is called [test configuration](https://on.cypress.io/configuration#Test-Configuration):
 
 ```ts
-// cypress/e2e/header-laptop.cy.ts
+// cypress/e2e/contents-menu-laptop.cy.ts
 describe(
-  "header on a laptop",
+  "contents menu on a laptop",
   { viewportWidth: 1280, viewportHeight: 800 },
   () => {
     beforeEach(() => {
-      cy.visit("/")
+      cy.visit("/testing-your-first-application/app-install-and-overview")
     })
 
-    it("shows the Courses menu", () => {
-      cy.get('[data-test="courses-dropdown"]').should("be.visible")
+    it("is visible", () => {
+      cy.get('[data-test="toc-sidebar"]').should("be.visible")
     })
 
-    it("opens the Courses menu", () => {
-      cy.get('[data-test="courses-dropdown"]').click()
-      cy.get('[data-test="courses-dropdown-menu"]').should("be.visible")
+    it("links to a section of the page", () => {
+      cy.get('[data-test="toc-sidebar"]').find("a").first().click()
+      cy.location("hash").should("not.be.empty")
     })
   }
 )
