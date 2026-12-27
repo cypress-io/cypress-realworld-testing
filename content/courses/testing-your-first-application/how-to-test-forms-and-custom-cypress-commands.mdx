@@ -19,6 +19,8 @@ For our use case, we want to create a custom Cypress command that will allow us 
 By default, this file will contain a bunch of code comments that provide some instructions on how to create a custom command. Add the following to the file:
 
 ```ts
+// cypress/support/commands.ts
+
 declare global {
   namespace Cypress {
     interface Chainable {
@@ -30,9 +32,12 @@ declare global {
 Cypress.Commands.add("getByData", (selector) => {
   return cy.get(`[data-test=${selector}]`)
 })
+
+// `declare global` is only valid in a module, and this file has no imports.
+export {}
 ```
 
-Since we are using TypeScript, we must add the type definition for our custom command. We wrap the declaration in `declare global` and extend the `Chainable` interface within the `Cypress` namespace. Because `cypress/support/commands.ts` is a module, `declare global` is what makes the type augmentation apply globally, which allows us to use (and provide code completion) for the `getByData()` method off of the `cy` object. This matches the [approach recommended in the Cypress docs](https://on.cypress.io/typescript-support#Types-for-Custom-Commands).
+Since we are using TypeScript, we must add the type definition for our custom command. We extend the `Chainable` interface within the `Cypress` namespace, and wrap it in `declare global` so the type is available in all of our spec files. This allows us to use (and provide code completion for) the `getByData()` method off of the `cy` object. Its return type, `Chainable<JQuery<HTMLElement>>`, tells TypeScript that the command gives you an element from the page, just like `cy.get()` does.
 
 After that, we add a custom command called “getByData” which will allow us to pass in the value only of any `data-test` attribute, like so:
 
@@ -46,6 +51,8 @@ instead of:
 cy.get("[data-test='hero-heading']")
 ```
 
+Finally, the `export {}` line doesn't export anything, but it turns the file into a module, and TypeScript only allows `declare global` inside a module. Your tests will still run without it, but your editor will show type errors. You can read more about this in [our TypeScript docs](https://on.cypress.io/typescript-support#declare-global-requires-a-TypeScript-module-file).
+
 Now that we have created our custom command, let's refactor our `cypress/e2e/home.cy.ts` test to use it and make sure our test is still passing.
 
 ```ts
@@ -58,7 +65,7 @@ it("the h1 contains the correct text", () => {
 })
 ```
 
-Now if we launch cypress and run our test should still be passing.
+Now if we launch Cypress and run our test, it should still be passing.
 
 ![Both home page tests passing now that they use the custom getByData() command.](/images/testing-your-first-application/how-to-test-forms-and-custom-cypress-commands/Screen_Shot_2022-07-11_at_9.17.04_AM.png)
 
@@ -83,7 +90,7 @@ One of the most common things you will find yourself writing tests for in any we
 
 In our course application, in the hero section of the home page, we have a single input field and button that allows users to signup for our newsletter.
 
-![The newsletter form on the home page, with its email field and Subscribe button outlined.](/images/testing-your-first-application/how-to-test-forms-and-custom-cypress-commands/Screen_Shot_2022-07-11_at_9.23.22_AM.png)
+![The newsletter form on the home page, with a “Subscribe for Updates” email field and a Subscribe button below the heading.](/images/testing-your-first-application/how-to-test-forms-and-custom-cypress-commands/Screen_Shot_2022-07-11_at_9.23.22_AM.png)
 
 On the surface, this simple form may seem like an easy thing to test, after all, there is only a single input field, right?
 
@@ -162,19 +169,17 @@ it("allows users to subscribe to the email list", () => {
 })
 ```
 
-Back in the Cypress app, we can inspect the type method and see the state of our application before we type in the email and after like so:
+Back in the Cypress app, we can inspect the type step and see the state of our application before and after we type in the email.
 
-![The type step selected in the command log, with the buttons for switching between before and after outlined.](/images/testing-your-first-application/how-to-test-forms-and-custom-cypress-commands/Screen_Shot_2022-07-11_at_10.15.09_AM.png)
-
-Cypress offers “time travel debugging” which is a powerful way of inspecting exactly what is going on inside of our tests. By clicking on the “type” step we can then click on “before” and “after” and see the state of our app before we type into the input field and after we type into the input field.
+Cypress offers “time travel debugging” which is a powerful way of inspecting exactly what is going on inside of our tests. By clicking on the “type” step in the command log, we pin it. We can then click on “before” and “after” below our app to see its state before we type into the input field and after we type into it. If the highlight makes the field hard to read, you can turn off “Highlights” next to those buttons.
 
 Before:
 
-![The page before the type step, with an empty email field.](/images/testing-your-first-application/how-to-test-forms-and-custom-cypress-commands/Screen_Shot_2022-07-11_at_10.17.20_AM.png)
+![The type step pinned with “before” selected, showing an empty email field.](/images/testing-your-first-application/how-to-test-forms-and-custom-cypress-commands/Screen_Shot_2022-07-11_at_10.17.20_AM.png)
 
 After:
 
-![The page after the type step, with tom@aol.com in the email field.](/images/testing-your-first-application/how-to-test-forms-and-custom-cypress-commands/Screen_Shot_2022-07-11_at_10.17.23_AM.png)
+![The type step pinned with “after” selected, showing tom@aol.com in the email field.](/images/testing-your-first-application/how-to-test-forms-and-custom-cypress-commands/Screen_Shot_2022-07-11_at_10.17.23_AM.png)
 
 Next, we need to get the “Subscribe” button so that we can click on it and submit the email and our form.
 
@@ -238,19 +243,17 @@ describe("Newsletter Subscribe Form", () => {
 
 If you have been following along up until this point and are confused as to how we are finding the `data-test` attributes on each element, remember you have two tools at your disposal. The first is the developer tools within your browser. You can open them by right-clicking on any element on the page and then selecting “inspect.” like so:
 
-![The menu that opens after right-clicking the success message, with Inspect selected.](/images/testing-your-first-application/how-to-test-forms-and-custom-cypress-commands/Screen_Shot_2022-07-11_at_10.27.57_AM.png)
+![The menu that opens after right-clicking the success message, with Inspect as the last option.](/images/testing-your-first-application/how-to-test-forms-and-custom-cypress-commands/Screen_Shot_2022-07-11_at_10.27.57_AM.png)
 
 ![The browser's dev tools with the success message highlighted, showing its data-test attribute, success-message.](/images/testing-your-first-application/how-to-test-forms-and-custom-cypress-commands/Screen_Shot_2022-07-11_at_10.28.38_AM.png)
 
 You can also open them with the keyboard shortcut `cmd + option + i` on a mac and `ctrl + shift + i` on windows.
 
-Or, you can also use the “selector playground” in the Cypress app like so:
+Or, you can also use the “selector playground” in the Cypress app. To open it, click the crosshair button to the right of the URL above your application.
 
-![An arrow pointing to the selector playground button, a crosshair icon to the left of the URL in Cypress.](/images/testing-your-first-application/how-to-test-forms-and-custom-cypress-commands/Screen_Shot_2022-07-11_at_10.29.04_AM.png)
+You can then select any element in the app and Cypress will give you the correct selector.
 
-Once you click on the “selector playground” button you can then select any element in the app and Cypress will give you the correct selector.
-
-![The selector playground suggesting a cy.get() command that uses the success message's data-test attribute and finds one match.](/images/testing-your-first-application/how-to-test-forms-and-custom-cypress-commands/Screen_Shot_2022-07-11_at_10.31.42_AM.png)
+![The selector playground open below the URL, suggesting a cy.get() command that uses the success message's data-test attribute and finds one match.](/images/testing-your-first-application/how-to-test-forms-and-custom-cypress-commands/Screen_Shot_2022-07-11_at_10.31.42_AM.png)
 
 ## Test: Invalid email address
 
@@ -288,7 +291,7 @@ it("does NOT allow an invalid email address", () => {
 
 First, we are getting the input field and then type in our invalid email address. Then we click on the submit button. Finally, we write an assertion that says that our success element message should not exist.
 
-![The invalid email test passing, with “tom” in the email field and a check that the success message does not exist.](/images/testing-your-first-application/how-to-test-forms-and-custom-cypress-commands/Screen_Shot_2022-07-11_at_1.56.06_PM.png)
+![The invalid email test passing, with “tom” in the email field, the browser's message that the address is missing an “@”, and a check that the success message does not exist.](/images/testing-your-first-application/how-to-test-forms-and-custom-cypress-commands/Screen_Shot_2022-07-11_at_1.56.06_PM.png)
 
 ## Practice
 
