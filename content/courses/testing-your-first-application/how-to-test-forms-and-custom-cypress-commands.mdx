@@ -39,8 +39,6 @@ export {}
 
 Since we are using TypeScript, we must add the type definition for our custom command. We extend the `Chainable` interface within the `Cypress` namespace, and wrap it in `declare global` so the type is available in all of our spec files. This allows us to use (and provide code completion for) the `getByData()` method off of the `cy` object. Its return type, `Chainable<JQuery<HTMLElement>>`, tells TypeScript that the command gives you an element from the page, just like `cy.get()` does.
 
-The `export {}` line doesn't export anything, but it turns the file into a module, and TypeScript only allows `declare global` inside a module. Your tests will still run without it, but your editor will show type errors. You can read more about this in [our TypeScript docs](https://on.cypress.io/typescript-support#declare-global-requires-a-TypeScript-module-file).
-
 After that, we add a custom command called “getByData” which will allow us to pass in the value only of any `data-test` attribute, like so:
 
 ```ts
@@ -52,6 +50,8 @@ instead of:
 ```ts
 cy.get("[data-test='hero-heading']")
 ```
+
+Finally, the `export {}` line doesn't export anything, but it turns the file into a module, and TypeScript only allows `declare global` inside a module. Your tests will still run without it, but your editor will show type errors. You can read more about this in [our TypeScript docs](https://on.cypress.io/typescript-support#declare-global-requires-a-TypeScript-module-file).
 
 Now that we have created our custom command, let's refactor our `cypress/e2e/home.cy.ts` test to use it and make sure our test is still passing.
 
@@ -171,7 +171,7 @@ it("allows users to subscribe to the email list", () => {
 
 Back in the Cypress app, we can inspect the type step and see the state of our application before and after we type in the email.
 
-Cypress offers “time travel debugging” which is a powerful way of inspecting exactly what is going on inside of our tests. By clicking on the “type” step in the Command Log, we pin it. We can then click on “before” and “after” below our app to see its state before we type into the input field and after we type into it. If the highlight makes the field hard to read, you can turn off “Highlights” next to those buttons.
+Cypress offers “time travel debugging” which is a powerful way of inspecting exactly what is going on inside of our tests. By clicking on the “type” step in the command log, we pin it. We can then click on “before” and “after” below our app to see its state before we type into the input field and after we type into it. If the highlight makes the field hard to read, you can turn off “Highlights” next to those buttons.
 
 Before:
 
@@ -251,7 +251,7 @@ You can also open them with the keyboard shortcut `cmd + option + i` on a mac an
 
 Or, you can also use the “selector playground” in the Cypress app. To open it, click the crosshair button to the right of the URL above your application.
 
-Once you click on the “selector playground” button you can then select any element in the app and Cypress will give you the correct selector.
+You can then select any element in the app and Cypress will give you the correct selector.
 
 ![The selector playground open below the URL, suggesting a cy.get() command that uses the success message's data-test attribute and finds one match.](/images/testing-your-first-application/how-to-test-forms-and-custom-cypress-commands/Screen_Shot_2022-07-11_at_10.31.42_AM.png)
 
