@@ -312,9 +312,14 @@
         "challenges": [
           {
             "challengeType": "multiple-choice",
-            "question": "Which browser can Cypress test?",
-            "answers": ["Chrome", "Firefox", "Edge", "All of the above"],
-            "correctAnswerIndex": 3
+            "question": "How do you run one group of tests at a mobile size?",
+            "answers": [
+              "Call Cypress.config(\"viewportWidth\", 375) inside each test",
+              "Pass viewportWidth and viewportHeight as options to describe()",
+              "Pass { browser: \"mobile\" } to describe()",
+              "Make the browser window smaller before the run"
+            ],
+            "correctAnswerIndex": 1
           }
         ]
       },
