@@ -5,14 +5,14 @@ export default function RWEHero() {
     <>
       <div className="relative overflow-hidden">
         <div>
-          <div className="bg-center bg-no-repeat bg-cover bg-jade-300 bg-course-hero py-28">
-            <div className="w-full mx-auto lg:pl-8">
+          <div className="bg-jade-300 bg-course-hero bg-cover bg-center bg-no-repeat py-28 dark:bg-jade-1000 dark:bg-course-hero-dark">
+            <div className="mx-auto w-full lg:pl-8">
               <div className="lg:grid lg:grid-cols-2 lg:gap-8">
-                <div className="max-w-md px-4 mx-auto sm:max-w-2xl sm:px-6 sm:text-center lg:flex lg:items-center lg:px-0 lg:text-left">
+                <div className="mx-auto max-w-md px-4 sm:max-w-2xl sm:px-6 sm:text-center lg:flex lg:items-center lg:px-0 lg:text-left">
                   <div className="lg:py-24">
                     <h1
                       data-test="hero-heading"
-                      className="mt-4 text-5xl font-bold leading-tight text-center text-gray-1000 lg:text-left"
+                      className="mt-4 text-center text-5xl font-bold leading-tight text-ink lg:text-left"
                     >
                       Real World Examples
                     </h1>

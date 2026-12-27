@@ -198,6 +198,18 @@ html .pro-sidebar .pro-menu a:hover {
   color: rgb(var(--color-ink));
 }
 
+/* react-pro-sidebar turns focused items #d8d8d8 (1.4:1 on white) with no outline. */
+html .pro-sidebar .pro-menu .pro-menu-item > .pro-inner-item:focus {
+  color: rgb(var(--color-ink));
+}
+
+html .pro-sidebar .pro-menu .pro-menu-item > .pro-inner-item:focus-visible,
+html .pro-sidebar .pro-menu a:focus-visible {
+  outline: 2px solid rgb(var(--color-accent));
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
 .pro-sidebar .pro-sub-menu.open {
   color: rgb(var(--color-done)) !important;
 }
@@ -464,6 +476,9 @@ html:root {
   --docsearch-highlight-color: #4956e3;
   --docsearch-muted-color: #5a5f7a; /* gray-700 */
   --docsearch-text-color: #2e3247; /* gray-900 */
+  --docsearch-key-gradient: linear-gradient(-225deg, #e1e3ed, #f3f4fa);
+  --docsearch-key-shadow: inset 0 -2px 0 0 #d0d2e0, inset 0 0 1px 1px #fff,
+    0 1px 2px 1px rgba(30, 35, 90, 0.4);
 }
 
 html:root[data-theme="dark"] {
@@ -481,6 +496,21 @@ html:root[data-theme="dark"] {
   --docsearch-footer-background: #2e3247;
   --docsearch-modal-shadow: inset 0 0 0 1px #434861, 0 3px 8px 0 #000;
   --docsearch-footer-shadow: inset 0 1px 0 0 #434861;
+  --docsearch-key-gradient: linear-gradient(-26.5deg, #434861, #2e3247);
+  --docsearch-key-shadow: inset 0 -2px 0 0 #1b1e2e, inset 0 0 1px 1px #5a5f7a,
+    0 2px 2px 0 rgba(3, 4, 9, 0.3);
+}
+
+/* Key labels sit on a gradient, so they use the text color, not the muted one. */
+html .DocSearch-Button-Key,
+html .DocSearch-Commands-Key {
+  color: rgb(var(--color-ink));
+}
+
+/* DocSearch shows no focus on its clear button. */
+html .DocSearch-Reset:focus-visible {
+  outline: 2px solid rgb(var(--color-accent));
+  outline-offset: 2px;
 }
 
 /* The header's search button sits on the page, so give it the card color. */
@@ -493,7 +523,79 @@ html[data-theme="dark"] .DocSearch-Hit[aria-selected="true"] mark {
 }
 
 /*
-  Osano cookie banner and preferences drawer in dark mode
+  Osano cookie banner and preferences drawer
+
+  Osano's dashboard text color, #838391 on #edeff5, is 3.24:1. Osano injects
+  its colors after this file, so these rules are scoped under .osano-cm-window
+  to win, as on docs.cypress.io.
+*/
+
+.osano-cm-window .osano-cm-dialog {
+  color: #5a5f7a; /* gray-700 */
+}
+
+.osano-cm-window .osano-cm-dialog .osano-cm-storage-policy {
+  color: #5a5f7a !important;
+}
+
+.osano-cm-window button:focus-visible,
+.osano-cm-window a:focus-visible {
+  outline: 2px solid rgb(var(--color-accent));
+  outline-offset: 2px;
+}
+
+/*
+  The preferences drawer remaps Osano's generic variables on itself, so these
+  are set on the drawer. The toggle tracks are 3:1 against the panel and the
+  thumbs against their track.
+*/
+.osano-cm-window .osano-cm-info-dialog {
+  --osano-dialog-background-color: #ffffff;
+  --osano-info-dialog-background-color: #ffffff;
+  --osano-dialog-foreground-color: #434861; /* gray-800 */
+  --osano-info-dialog-foreground-color: #434861;
+  --osano-info-dialog-border-color: #e1e3ed;
+  --osano-button-close-color: #434861;
+  --osano-info-dialog-button-close-color: #434861;
+  --osano-link-color: #4956e3; /* indigo-500 */
+  --osano-link-color-contrast: #3a46cc; /* indigo-600 */
+  --osano-focus-outline-color: #3a46cc;
+  --osano-toggle-on-track-color: #00814d; /* jade-500 */
+  --osano-toggle-on-track-color-hover: #005f39;
+  --osano-toggle-on-track-color-disabled: #00814d;
+  --osano-toggle-on-thumb-color: #ffffff;
+  --osano-toggle-on-thumb-color-hover: #ffffff;
+  --osano-toggle-on-thumb-color-disabled: #c2f1de;
+  --osano-toggle-off-track-color: #747994; /* gray-600 */
+  --osano-toggle-off-track-color-hover: #5a5f7a;
+  --osano-toggle-off-thumb-color: #ffffff;
+  --osano-toggle-off-thumb-color-hover: #ffffff;
+}
+
+.osano-cm-window .osano-cm-info-dialog .osano-cm-header,
+.osano-cm-window .osano-cm-info-dialog .osano-cm-label {
+  color: #2e3247; /* gray-900 */
+}
+
+.osano-cm-window .osano-cm-info-dialog .osano-cm-storage-policy {
+  color: var(--osano-link-color) !important;
+}
+
+/* The drawer's only action. Osano's hover and focus turn it white on #ebebeb. */
+.osano-cm-window .osano-cm-info-dialog .osano-cm-button.osano-cm-save,
+.osano-cm-window .osano-cm-info-dialog .osano-cm-button.osano-cm-save:hover,
+.osano-cm-window .osano-cm-info-dialog .osano-cm-button.osano-cm-save:focus {
+  border-color: rgb(var(--color-accent));
+  background-color: rgb(var(--color-accent));
+  color: rgb(var(--color-on-accent));
+}
+
+.osano-cm-window .osano-cm-info-dialog .osano-cm-button.osano-cm-save:hover {
+  filter: brightness(0.9);
+}
+
+/*
+  Osano in dark mode
 
   Osano reads its colors from variables, so these redefine them on its
   elements, the same way docs.cypress.io does.

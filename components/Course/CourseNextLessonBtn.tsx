@@ -1,5 +1,4 @@
 import Link from "next/link"
-import Image from "next/image"
 import { isLessonCompleted } from "../../utils/machineUtils"
 import { Lesson } from "common"
 import { fsLabel } from "../../utils/fullstory"
@@ -48,15 +47,18 @@ export default function CourseNextLessonBtn({
       <a
         data-test="next-lesson-button"
         {...fsLabel(`Learn Course - ${buttonText()}`)}
-        className="inline-flex items-center rounded-md border border-transparent bg-indigo-500 px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+        className="inline-flex items-center rounded-md border border-transparent bg-accent px-4 py-2 text-base font-medium text-on-accent shadow-sm hover:brightness-90 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-page"
       >
         {incompleteLessons.length === lessons.length && (
-          <Image
-            src="/images/course-page/course-play-icon.svg"
-            alt="Play Icon"
-            width={16}
-            height={16}
-          />
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="currentColor"
+          >
+            <path d="M12.2854 8.42875L3.75725 13.5457C3.42399 13.7456 3 13.5056 3 13.1169V2.8831C3 2.49445 3.42399 2.25439 3.75725 2.45435L12.2854 7.57125C12.6091 7.76546 12.6091 8.23455 12.2854 8.42875Z" />
+          </svg>
         )}
 
         <span className="ml-2">{buttonText()}</span>

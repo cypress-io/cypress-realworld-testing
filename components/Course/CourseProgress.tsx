@@ -28,15 +28,16 @@ export default function CourseProgress({
 }: Props) {
   return (
     <>
-      <h2 className="text-3xl font-bold tracking-tight text-gray-700">
+      <h2 className="text-3xl font-bold tracking-tight text-quiet">
         {lessons.length} Lessons
       </h2>
 
-      <nav 
-        role="navigation" 
-        aria-label="Progress" 
-        className="mt-12" 
-        data-test="course-steps">
+      <nav
+        role="navigation"
+        aria-label="Progress"
+        className="mt-12"
+        data-test="course-steps"
+      >
         <ol className="overflow-hidden">
           {lessons.map((lesson, index) => (
             <li
@@ -59,8 +60,8 @@ export default function CourseProgress({
                 ) && <IncompleteLesson index={index} />}
 
                 {/* Lesson Title */}
-                <span className="flex flex-col min-w-0 ml-4">
-                  <span className="text-xs font-semibold tracking-wide uppercase">
+                <span className="ml-4 flex min-w-0 flex-col">
+                  <span className="text-xs font-semibold uppercase tracking-wide">
                     <Link href={`/${course}/${lesson.slug}`}>
                       <a data-test={`lesson-progress-link-${index}`}>
                         {lesson.title}

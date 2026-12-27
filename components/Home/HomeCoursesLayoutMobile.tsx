@@ -42,7 +42,7 @@ export default function HomeCoursesLayoutMobile({
               {({ open }) => (
                 <>
                   <Disclosure.Button
-                    className="flex w-full items-center justify-between border-b-2 bg-page px-4 py-6 text-left text-lg font-medium text-ink focus:outline-none focus-visible:ring"
+                    className="flex w-full items-center justify-between border-b-2 bg-page px-4 py-6 text-left text-lg font-medium text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
                     data-test={`mobile-course-${index}`}
                   >
                     <Image
