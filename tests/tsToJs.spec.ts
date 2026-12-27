@@ -76,6 +76,59 @@ describe("tsToJs", () => {
     expect(tsToJs("(this.user as User).id")).to.equal("this.user.id")
   })
 
+  it("keeps the semicolon that guards the next line", () => {
+    expect(
+      tsToJs("const a = b()\ntype Id = string\n;[1, 2].forEach(run)")
+    ).to.equal("const a = b()\n;[1, 2].forEach(run)")
+  })
+
+  it("removes imports and exports of names that are only types", () => {
+    expect(
+      tsToJs('import { D } from "./d"\nclass A implements D {\n  run() {}\n}')
+    ).to.equal("class A {\n  run() {}\n}")
+    expect(
+      tsToJs("const a = 1\ninterface User { id: string }\nexport { a, User }")
+    ).to.equal("const a = 1\nexport { a }")
+    expect(tsToJs("const a = 1\nexport { type User, a }")).to.equal(
+      "const a = 1\nexport { a }"
+    )
+  })
+
+  it("keeps every file's name in a sample that shows several files", () => {
+    expect(
+      tsToJs(
+        [
+          "// cypress/e2e/home.cy.ts",
+          'cy.getByData("hero")',
+          "",
+          "// cypress/support/commands.ts",
+          "declare global {",
+          "  namespace Cypress {",
+          "    interface Chainable {",
+          "      getByData(selector: string): Chainable",
+          "    }",
+          "  }",
+          "}",
+          'Cypress.Commands.add("getByData", (selector) => cy.get(selector))',
+        ].join("\n")
+      )
+    ).to.equal(
+      [
+        "// cypress/e2e/home.cy.js",
+        'cy.getByData("hero")',
+        "",
+        "// cypress/support/commands.js",
+        'Cypress.Commands.add("getByData", (selector) => cy.get(selector))',
+      ].join("\n")
+    )
+  })
+
+  it("leaves comment-like text in a string alone", () => {
+    expect(
+      tsToJs("// @ts-ignore\nconst t: string = `\n// @ts-ignore\n`")
+    ).to.equal("const t = `\n// @ts-ignore\n`")
+  })
+
   it("removes types from classes", () => {
     expect(
       tsToJs(

@@ -15,8 +15,10 @@ export const toJsFileNames = (text: string): string =>
 const COMMENTS_AND_STRINGS =
   /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`/g
 
-const TYPE_ONLY_COMMENT =
-  /^[ \t]*(?:\/\/\/ *<reference\b|\/\/ *@ts-)[^\n]*(?:\n|$)/gm
+const TYPE_ONLY_COMMENT = /^(?:\/\/\/ *<reference\b|\/\/ *@ts-)/
+
+// A comment that's only a path, such as `// cypress/support/commands.ts`
+const FILE_LABEL = /^\/\/ *[\w./@-]+\.[mc]?tsx?$/
 
 const ERASED_MODIFIERS = new Set([
   ts.SyntaxKind.AbstractKeyword,
@@ -53,6 +55,9 @@ const isEmptyExport = (node: ts.Node) =>
   ts.isNamedExports(node.exportClause) &&
   !node.exportClause.elements.length
 
+const isImplements = (node: ts.Node) =>
+  ts.isHeritageClause(node) && node.token === ts.SyntaxKind.ImplementsKeyword
+
 /** A name like `User` in `body.User` or `{ User: 1 }`, which doesn't refer to an import. */
 const isMemberName = (node: ts.Identifier): boolean => {
   const { parent } = node
@@ -74,6 +79,7 @@ const findTypeNames = (source: ts.SourceFile): Set<string> => {
   const values = new Set<string>()
   const visit = (node: ts.Node, inType: boolean) => {
     if (ts.isImportDeclaration(node)) return
+    if (ts.isExportSpecifier(node)) return
     if (ts.isIdentifier(node) && !isMemberName(node)) {
       ;(inType ? types : values).add(node.text)
     }
@@ -84,6 +90,7 @@ const findTypeNames = (source: ts.SourceFile): Set<string> => {
     const isType =
       inType ||
       isTypeOnly(node) ||
+      isImplements(node) ||
       (ts.isTypeNode(node) && !ts.isExpressionWithTypeArguments(node))
     ts.forEachChild(node, (child) => visit(child, isType))
   }
@@ -112,13 +119,30 @@ const findEdits = (source: ts.SourceFile): Edit[] => {
 
   const erase = (start: number, end: number) => edits.push({ start, end })
 
+  /**
+   * Where a statement ends. TypeScript counts the `;` that starts the next
+   * line, as in `;[1, 2].forEach(run)`, as this statement's, but it guards the
+   * next one.
+   */
+  const endOf = (node: ts.Node): number => {
+    const tokens = node.getChildren(source)
+    const last = tokens[tokens.length - 1]
+    const before = tokens[tokens.length - 2]
+    return last?.kind === ts.SyntaxKind.SemicolonToken &&
+      before &&
+      code.slice(before.end, last.getStart(source)).includes("\n")
+      ? before.end
+      : node.end
+  }
+
   /** Erases whole lines, the comment that sits directly above, and the blank lines after. */
   const eraseLines = (node: ts.Node) => {
+    const nodeEnd = endOf(node)
     let start = code.lastIndexOf("\n", node.getStart(source) - 1) + 1
     const before = code.slice(start, node.getStart(source))
     if (before.trim()) {
-      const [after] = code.slice(node.end).match(/^;?[ \t]*/)
-      const end = node.end + after.length
+      const [after] = code.slice(nodeEnd).match(/^;?[ \t]*/)
+      const end = nodeEnd + after.length
       const endsLine = end === code.length || code[end] === "\n"
       erase(start + (endsLine ? before.trimEnd() : before).length, end)
       return
@@ -127,12 +151,11 @@ const findEdits = (source: ts.SourceFile): Edit[] => {
     for (const comment of comments.reverse()) {
       const text = code.slice(comment.pos, comment.end)
       const isAttached = !/\n[ \t]*\n/.test(code.slice(comment.end, start))
-      const isFileName = comment.pos === 0 && text !== toJsFileNames(text)
-      if (!isAttached || isFileName) break
+      if (!isAttached || FILE_LABEL.test(text)) break
       start = code.lastIndexOf("\n", comment.pos - 1) + 1
     }
-    const rest = code.slice(node.end).match(/^;?[ \t]*(?:\n[ \t]*(?=\n|$))*\n?/)
-    erase(start, node.end + rest[0].length)
+    const rest = code.slice(nodeEnd).match(/^;?[ \t]*(?:\n[ \t]*(?=\n|$))*\n?/)
+    erase(start, nodeEnd + rest[0].length)
   }
 
   const eraseAngleBrackets = (list?: ts.NodeArray<ts.Node>) => {
@@ -181,8 +204,49 @@ const findEdits = (source: ts.SourceFile): Edit[] => {
     })
   }
 
+  const visitExport = (node: ts.ExportDeclaration) => {
+    const named = node.exportClause
+    if (node.moduleSpecifier || !named || !ts.isNamedExports(named)) return
+    const kept = named.elements.filter(
+      (element) =>
+        !element.isTypeOnly &&
+        !typeNames.has((element.propertyName ?? element.name).getText(source))
+    )
+    if (kept.length === named.elements.length) return
+    if (!kept.length) return eraseLines(node)
+    edits.push({
+      start: named.getStart(source),
+      end: named.end,
+      text: `{ ${kept.map((element) => element.getText(source)).join(", ")} }`,
+    })
+  }
+
+  /** Lines that hold only `// @ts-ignore` or `/// <reference ...>`. */
+  const eraseTypeOnlyComments = () => {
+    const visitTokens = (node: ts.Node) => {
+      if (ts.isJsxText(node)) return
+      const children = node.getChildren(source)
+      if (children.length) return children.forEach(visitTokens)
+      for (const comment of ts.getLeadingCommentRanges(code, node.pos) ?? []) {
+        const start = code.lastIndexOf("\n", comment.pos - 1) + 1
+        const text = code.slice(comment.pos, comment.end)
+        if (
+          code.slice(start, comment.pos).trim() ||
+          !TYPE_ONLY_COMMENT.test(text)
+        ) {
+          continue
+        }
+        erase(start, comment.end + (code[comment.end] === "\n" ? 1 : 0))
+      }
+    }
+    visitTokens(source)
+  }
+
   const visit = (node: ts.Node): void => {
     if (ts.isImportDeclaration(node)) return visitImport(node)
+    if (ts.isExportDeclaration(node) && !isEmptyExport(node)) {
+      visitExport(node)
+    }
     if (isTypeOnly(node) || (declaresGlobal && isEmptyExport(node))) {
       return eraseLines(node)
     }
@@ -239,12 +303,7 @@ const findEdits = (source: ts.SourceFile): Edit[] => {
     ) {
       eraseAngleBrackets(node.typeArguments)
     }
-    if (
-      ts.isHeritageClause(node) &&
-      node.token === ts.SyntaxKind.ImplementsKeyword
-    ) {
-      return void erase(node.pos, node.end)
-    }
+    if (isImplements(node)) return void erase(node.pos, node.end)
 
     if (
       ts.isAsExpression(node) ||
@@ -285,6 +344,7 @@ const findEdits = (source: ts.SourceFile): Edit[] => {
     })
   }
   visit(source)
+  eraseTypeOnlyComments()
 
   return edits.sort((a, b) => a.start - b.start)
 }
@@ -328,7 +388,7 @@ export const tsToJs = (
     js += code.slice(position, Math.max(start, position)) + text
     position = Math.max(end, position)
   }
-  js = (js + code.slice(position)).replace(TYPE_ONLY_COMMENT, "")
+  js += code.slice(position)
   if (js !== code) js = js.trimEnd()
   js = js.replace(COMMENTS_AND_STRINGS, toJsFileNames)
 
