@@ -22,6 +22,10 @@ learn.cypress.io: a Next.js 12 site (pages router, SSG). Before committing, run 
 - **Quizzes:** give every new course lesson one entry in `challenges`: `challengeType: "multiple-choice"`, `question`, `answers`, and `correctAnswerIndex` (counts from 0). `machines/progressMachine.ts` accepts no other type: the quiz still shows, but the right answer never completes the lesson. Only the first challenge is used, and Real World Examples don't show quizzes.
 - **Never rename a slug or move a lesson to another course.** Learners' progress is saved in their browser as `<course>/<slug>` (`real-world-examples/<slug>` for examples), so they'd lose it. Example slugs must also be unique across sections.
 - **Sources of truth, in order:** what happens when you run it on the latest Cypress (compare `npx cypress --version` with `npm view cypress version`), then the docs (`cypress-io/cypress-documentation`, indexed at https://docs.cypress.io/llms.txt), then the `cypress-io/cypress` source. Run every code sample you add or change. If the sources disagree, say so.
+- **Teach what to do:** show the way that works, then move on. Leave out what the reader shouldn't do or can't do, and what goes wrong if they try it, unless the lesson is about fixing that problem.
+- **Stay on topic:** keep only what helps the reader do what the heading says. Leave out side notes about configuration precedence, how another repo is set up, or a second way to do the same thing.
+- **Realistic examples:** test something a real app does. If a function belongs to an app and isn't part of Cypress, say whose it is.
+- **Viewport sizes:** use pixels (`cy.viewport(375, 667)`), not device names.
 - **Voice:** friendly and plain. Talk to the reader as "you", and use "we" when working through something together. Open with why the topic matters, introduce each code sample with a sentence, then explain what it did. Link to related lessons and the docs instead of repeating them. For example:
   - "You do **not** need any prior experience with Cypress. We will teach you everything you need to know."
   - "Let's take a look at an example of what this looks like in practice."
@@ -33,7 +37,7 @@ AI agents and search engines read the same lessons people do. Write for people f
 - **Answer early:** start each lesson and each section with one or two sentences that answer its heading. Then explain.
 - **Sections stand alone:** a reader may land on one section and nothing else. Name the thing ("`cy.session()`"), not "this" or "as we saw above".
 - **Headings:** say what the section answers ("How to wait for a network request"), keep the levels in order, and use one `#` per page. Use a question only when people really ask it.
-- **Facts in text:** write out every step and error message. Don't leave one only in a video or a screenshot.
+- **Facts in text:** write out every step, and every error message the lesson is about. Don't leave one only in a video or a screenshot.
 - **Code:** complete and labeled with its language, and its file name in a comment on the first line (in the sentence before it for JSON, which can't have comments). Don't write the Cypress version you ran it with in the lesson, where it goes out of date. Put it in the commit message or pull request.
 - **Be specific:** link to the source, usually the docs, and leave out promotional wording.
 - **One page per topic:** docs.cypress.io is the reference, and lessons teach. Link to a topic that already has a page instead of explaining it again.
