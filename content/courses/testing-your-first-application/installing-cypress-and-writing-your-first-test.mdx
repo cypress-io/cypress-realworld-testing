@@ -47,7 +47,13 @@ Cypress will show you the configuration files it added to set up E2E testing:
 - `cypress/fixtures/example.json` is an example of a file that holds test data
 
 :::info
-Following along in JavaScript? The course application uses TypeScript, so Cypress adds `.ts` files. You can leave `cypress.config.ts` and `cypress/support/e2e.ts` as they are, because the JavaScript samples work in them too. When you create your own spec files, end their names in `.cy.js` instead of `.cy.ts`.
+Following along in JavaScript? The course application uses TypeScript, so Cypress adds `.ts` files. Rename them before you go on:
+
+1. Close Cypress.
+2. Rename `cypress.config.ts` to `cypress.config.js`, `cypress/support/e2e.ts` to `cypress/support/e2e.js`, and `cypress/support/commands.ts` to `cypress/support/commands.js`. Their code is already valid JavaScript, so you only change the names.
+3. Run `npx cypress open` again, click “E2E Testing,” and carry on from the “Choose a Browser” screen below.
+
+From here on, choose the JavaScript tab on the code samples. When you create your own spec files, end their names in `.cy.js` instead of `.cy.ts`.
 :::
 
 Click the “Continue” button at the bottom.
@@ -658,7 +664,7 @@ Right now we are hardcoding the full URL `http://localhost:3000` inside of our `
 
 With `baseUrl`, we only define that address in one place. Setting a `baseUrl` is also a [Cypress best practice](https://on.cypress.io/best-practices#Setting-a-Global-baseUrl): in addition to removing the hardcoded URLs, it allows us to easily switch between environments (for example, local development vs. a deployed staging server) and it speeds up the very first command in our tests by removing an initial page reload.
 
-When we set up E2E testing earlier in this lesson, Cypress created a `cypress.config.ts` file for us in the root of our project. Open it and add a `baseUrl` to the `e2e` object:
+When we set up E2E testing earlier in this lesson, Cypress created a `cypress.config.ts` file for us in the root of our project (`cypress.config.js` if you're following along in JavaScript). Open it and add a `baseUrl` to the `e2e` object:
 
 ```ts
 // cypress.config.ts
@@ -703,7 +709,7 @@ Cypress will automatically prepend the `baseUrl` to the relative path, so `cy.vi
 
 To run your tests in the same browser every time, set `defaultBrowser` in your Cypress configuration. So far, we have picked Chrome by hand every time we opened Cypress, and everyone else on our team would have to remember to do the same.
 
-While you still have `cypress.config.ts` open, add [defaultBrowser](https://on.cypress.io/configuration#Browser) just above the `e2e` object:
+While you still have your Cypress configuration file open, add [defaultBrowser](https://on.cypress.io/configuration#Browser) just above the `e2e` object:
 
 ```ts
 // cypress.config.ts
