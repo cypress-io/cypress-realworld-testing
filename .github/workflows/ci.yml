@@ -47,10 +47,8 @@ jobs:
         with:
           runTests: false
           build: yarn build
-      # Cloudflare Pages runs `yarn build && yarn export` and serves out/. The UI
-      # tests run against `yarn start`, which allows things the static export
-      # rejects (getServerSideProps, API routes, ISR), so check the export here
-      # and fail before merge instead of in the production deploy.
+      # `yarn build` and the UI tests' `yarn start` accept what a static export
+      # rejects, such as getServerSideProps and API routes.
       - name: Export the static site, as Cloudflare Pages does
         run: yarn export
       - uses: actions/upload-artifact@v7
