@@ -6,12 +6,6 @@ Why does this matter? Your users don't all share your browser or your screen. A 
 
 The first examples in this lesson use the [course application](/testing-your-first-application/app-install-and-overview) from “Testing Your First Application.” The mobile examples at the end come from the [Real World App (RWA)](https://github.com/cypress-io/cypress-realworld-app).
 
-## Which browsers does Cypress support?
-
-Cypress [supports](https://on.cypress.io/launching-browsers) Chrome-family browsers (including Edge and Chrome for Testing) and Firefox, plus experimental WebKit.
-
-WebKit is Safari's browser engine. Because its support is _experimental_, you may encounter issues, and you have to [turn it on](https://on.cypress.io/webkit-experiment) before you can use it.
-
 ## How to choose a browser
 
 Pass a browser's name to `--browser` to use it for a single run. In [How to make Chrome the default browser](/testing-your-first-application/installing-cypress-and-writing-your-first-test#how-to-make-chrome-the-default-browser), we set `defaultBrowser` to `"chrome"`, so a plain `npx cypress run` uses Chrome. That's a good everyday choice, and `--browser` lets you check another browser without changing it.
