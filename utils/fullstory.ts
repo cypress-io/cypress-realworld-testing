@@ -10,9 +10,15 @@
 /** Every FullStory event this site sends, with its properties. */
 export interface FullStoryEvents {
   "Code Block Copied": {
-    /** The block's language tag, such as `js`, or an empty string. */
+    /** The language of the version on screen, such as `ts` or `js`, or an empty string. */
     language: string
     pagePath: string
+  }
+  /** A visitor changed a tab. Restoring a saved choice sends nothing. Same name and shape as docs.cypress.io's. */
+  "Tab Selected": {
+    /** The set of tabs that switch together. `cypress-lang` is TypeScript and JavaScript, as in the docs. */
+    groupId: string
+    value: string
   }
   "Challenge Answered": {
     /** The lesson's progress id, `<course>/<lesson>`, as the progress machine stores it. */

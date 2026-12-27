@@ -1,4 +1,5 @@
 import Document, { Html, Head, Main, NextScript } from "next/document"
+import { codeLangScript } from "../utils/codeLang"
 import {
   fullStoryConsentGate,
   fullStorySnippet,
@@ -27,6 +28,7 @@ class MyDocument extends Document {
           {/* eslint-disable-next-line @next/next/no-sync-scripts */}
           <script src={OSANO_SCRIPT} />
           <script dangerouslySetInnerHTML={{ __html: osanoFullStoryLabels }} />
+          <script dangerouslySetInnerHTML={{ __html: codeLangScript }} />
           {fullStoryOrgId && (
             <>
               <script

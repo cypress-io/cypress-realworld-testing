@@ -22,12 +22,14 @@ import {
   allContentFilePaths,
   getToCForMarkdown,
 } from "../../utils/mdxUtils"
+import { remarkCodeLangTabs } from "../../utils/remarkCodeLangTabs"
 import { isLessonCompleted } from "../../utils/machineUtils"
 import { getVideoIds, lessonJsonLd } from "../../utils/structuredData"
 import coursesJson from "../../data/courses.json"
 import { useActor } from "@xstate/react"
 import CopyToClipboard from "@/components/CopyToClipboard"
 import ContentLink from "@/components/Markdown/ContentLink"
+import CodeLangTabs from "@/components/CodeLangTabs"
 import Disclosure from "@/components/Disclosure"
 import YouTube from "@/components/YouTube"
 
@@ -58,6 +60,7 @@ const components = {
   Head,
   apiLink,
   pre: CopyToClipboard,
+  CodeLangTabs,
   Disclosure,
   YouTube,
 }
@@ -168,7 +171,7 @@ export const getStaticProps = async ({ params }) => {
   const mdxSource = await serialize(content, {
     // Optionally pass remark/rehype plugins
     mdxOptions: {
-      remarkPlugins: [remarkAdmonitions],
+      remarkPlugins: [remarkAdmonitions, remarkCodeLangTabs],
       // @ts-ignore
       rehypePlugins: [rehypeSlug, rehypePrism],
     },

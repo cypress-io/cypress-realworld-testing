@@ -22,10 +22,12 @@ import {
   getToCForMarkdown,
   getRealWorldExamplePath,
 } from "../../utils/mdxUtils"
+import { remarkCodeLangTabs } from "../../utils/remarkCodeLangTabs"
 import { REAL_WORLD_EXAMPLES_PAGE } from "../../utils/sitePages"
 import { lessonJsonLd } from "../../utils/structuredData"
 import rweJson from "../../data/real-world-examples.json"
 import CopyToClipboard from "@/components/CopyToClipboard"
+import CodeLangTabs from "@/components/CodeLangTabs"
 import ContentLink from "@/components/Markdown/ContentLink"
 
 const CompleteLessonBtn = dynamic(
@@ -48,6 +50,7 @@ const components = {
   Head,
   apiLink,
   pre: CopyToClipboard,
+  CodeLangTabs,
 }
 
 type Props = {
@@ -130,7 +133,7 @@ export const getStaticProps = async ({ params }) => {
   const mdxSource = await serialize(content, {
     // Optionally pass remark/rehype plugins
     mdxOptions: {
-      remarkPlugins: [remarkAdmonitions],
+      remarkPlugins: [remarkAdmonitions, remarkCodeLangTabs],
       // @ts-ignore
       rehypePlugins: [rehypeSlug, rehypePrism],
     },
