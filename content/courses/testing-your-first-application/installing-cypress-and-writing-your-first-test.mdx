@@ -72,9 +72,9 @@ Click the “Create new spec” button.
 
 Cypress suggests a file named `cypress/e2e/spec.cy.ts`. We are going to test the application's home page, so change the path to `cypress/e2e/home.cy.ts`.
 
-![The same dialog with the path changed to cypress/e2e/home.cy.ts and the “Create Spec” button below it.](/images/testing-your-first-application/installing-cypress-and-writing-your-first-test/Screen_Shot_2022-06-28_at_9.03.26_AM.png)
+![The same dialog with the path changed to cypress/e2e/home.cy.ts and the “Create spec” button below it.](/images/testing-your-first-application/installing-cypress-and-writing-your-first-test/Screen_Shot_2022-06-28_at_9.03.26_AM.png)
 
-Then click “Create Spec.”
+Then click “Create spec.”
 
 ![The message “Great! The spec was successfully added” above the generated code, with an “Okay, run the spec” button.](/images/testing-your-first-application/installing-cypress-and-writing-your-first-test/Screen_Shot_2022-06-28_at_9.03.44_AM.png)
 
@@ -98,7 +98,7 @@ This is the default test Cypress generated for us. We will rewrite it to test ou
 
 ```ts
 // cypress/e2e/home.cy.ts
-describe("empty spec", () => {
+describe("template spec", () => {
   it("passes", () => {
     cy.visit("https://example.cypress.io")
   })
@@ -108,7 +108,7 @@ describe("empty spec", () => {
 The first line is what's commonly called a “describe block.”
 
 ```ts
-describe("empty spec", () => {})
+describe("template spec", () => {})
 ```
 
 The `describe()` function takes two arguments: a string describing the tests it contains, and a [callback function](https://developer.mozilla.org/en-US/docs/Glossary/Callback_function). Since this file will hold tests for our home page, let's change the description to “home page.”
@@ -176,7 +176,7 @@ Click “E2E Testing.”
 
 Then click “Chrome,” followed by the “Start E2E Testing in Chrome” button.
 
-![The “Choose a Browser” screen with Chrome selected and the “Start E2E Testing in Chrome” button below it.](/images/testing-your-first-application/installing-cypress-and-writing-your-first-test/Screen_Shot_2022-06-28_at_9.22.30_AM.png)
+![The “Choose a browser” screen with Chrome selected and the “Start E2E Testing in Chrome” button below it.](/images/testing-your-first-application/installing-cypress-and-writing-your-first-test/Screen_Shot_2022-06-28_at_9.22.30_AM.png)
 
 Next, click the “home.cy.ts” spec file.
 
@@ -210,7 +210,7 @@ If the dev server is still running from the previous lesson (you started it with
 
 Cypress is currently running in our terminal, so we can't type anything else there:
 
-![The VSCode terminal filled with output from Cypress, so it can't be used to start the dev server.](/images/testing-your-first-application/installing-cypress-and-writing-your-first-test/Screen_Shot_2022-06-28_at_9.25.52_AM.png)
+![The VSCode terminal running npx cypress open, with no prompt below it to type a new command.](/images/testing-your-first-application/installing-cypress-and-writing-your-first-test/Screen_Shot_2022-06-28_at_9.25.52_AM.png)
 
 So we need a second terminal window to run the dev server. In VSCode, open one via Terminal > New Terminal in the menu bar.
 
@@ -218,7 +218,7 @@ So we need a second terminal window to run the dev server. In VSCode, open one v
 
 This opens a new terminal inside VSCode along with a small sidebar on the right. You can switch between terminals by clicking the icons in that sidebar.
 
-![Two terminals open in VSCode, with the sidebar for switching between them outlined on the right.](/images/testing-your-first-application/installing-cypress-and-writing-your-first-test/Screen_Shot_2022-06-28_at_9.26.49_AM.png)
+![Two terminals open in VSCode, with the sidebar for switching between them on the right.](/images/testing-your-first-application/installing-cypress-and-writing-your-first-test/Screen_Shot_2022-06-28_at_9.26.49_AM.png)
 
 In the new terminal, start the dev server:
 
@@ -226,9 +226,9 @@ In the new terminal, start the dev server:
 npm run dev
 ```
 
-Then return to the Cypress App and re-run the test by clicking the “Run all tests” button at the top.
+Then return to the Cypress App and re-run the test by clicking the “Run All Tests” button at the top, the one with a circular arrow.
 
-![The failed test in Cypress with the “Run All Tests” button outlined at the top of the command log.](/images/testing-your-first-application/installing-cypress-and-writing-your-first-test/Screen_Shot_2022-06-28_at_9.29.01_AM.png)
+![The failed test in Cypress, with the pointer over the circular arrow at the top of the command log and a tooltip that says “Run All Tests.”](/images/testing-your-first-application/installing-cypress-and-writing-your-first-test/Screen_Shot_2022-06-28_at_9.29.01_AM.png)
 
 You can also press `r` for the same result. Once the test re-runs, it should pass.
 
@@ -385,7 +385,7 @@ When an element has no `data-test` attribute and you can't add one, select it by
 
 We'll try this with one more test. The top of our home page lists three features: “4 Courses,” “25+ Lessons,” and “Free and Open Source.” Let's check that they're correct.
 
-![The course application's home page with three features outlined below the heading: 4 Courses, 25+ Lessons, and Free and Open Source.](/images/testing-your-first-application/installing-cypress-and-writing-your-first-test/Screen_Shot_2022-06-28_at_2.37.45_PM.png)
+![The course application's home page with three features listed below the heading: 4 Courses, 25+ Lessons, and Free and Open Source.](/images/testing-your-first-application/installing-cypress-and-writing-your-first-test/Screen_Shot_2022-06-28_at_2.37.45_PM.png)
 
 Using dev tools to inspect one of these features reveals the following markup:
 
@@ -478,13 +478,13 @@ it.only("the features on the homepage are correct", () => {
 })
 ```
 
-![The get dt step in the command log, with an arrow pointing to the number 3 beside it, which is how many elements matched.](/images/testing-your-first-application/installing-cypress-and-writing-your-first-test/Screen_Shot_2022-06-28_at_2.54.16_PM.png)
+![The get dt step in the command log, with the number 3 at the end of its row, which is how many elements matched.](/images/testing-your-first-application/installing-cypress-and-writing-your-first-test/Screen_Shot_2022-06-28_at_2.54.16_PM.png)
 
 Look closely at the get step in the Cypress command log and you'll see a small “3” next to it. That means Cypress grabbed three elements, because there are three `<dt>` elements on the page.
 
 You can see this in more detail by clicking the step and opening the dev tools:
 
-![The get dt step selected in the command log, with the browser's console showing that it yielded an array of three dt elements.](/images/testing-your-first-application/installing-cypress-and-writing-your-first-test/Screen_Shot_2022-06-28_at_2.56.26_PM.png)
+![The get dt step selected in the command log, with the browser's console showing that it yielded three dt elements.](/images/testing-your-first-application/installing-cypress-and-writing-your-first-test/Screen_Shot_2022-06-28_at_2.56.26_PM.png)
 
 A list of three `<dt>` elements is printed to the console as the returned value.
 
