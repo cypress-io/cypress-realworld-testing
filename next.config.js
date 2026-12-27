@@ -93,11 +93,6 @@ module.exports = {
         destination: "/advanced-cypress-concepts/running-cypress-in-ci",
         permanent: true,
       },
-      {
-        source: "/tutorials/deploying-to-vercel",
-        destination: "/testing-your-first-application",
-        permanent: true,
-      },
     ]
     // Cloudflare Pages matches a redirect's source exactly, so each one also
     // needs a trailing-slash version.
