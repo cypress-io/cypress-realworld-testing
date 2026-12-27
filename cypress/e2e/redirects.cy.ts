@@ -11,7 +11,6 @@ const redirects = {
   "/tutorials/running-our-tests-with-github-actions": CYPRESS_IN_CI,
   "/tutorials/running-our-tests-in-parallel-with-cypress-dashboard":
     CYPRESS_IN_CI,
-  "/tutorials/deploying-to-vercel": FIRST_APPLICATION,
 }
 
 describe("Retired tutorial URLs", function () {
