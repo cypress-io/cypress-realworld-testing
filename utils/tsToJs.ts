@@ -12,9 +12,6 @@ export const toJsFileNames = (text: string): string =>
       : word.replace(FILE_NAME, "$1.$2js$3")
   )
 
-const COMMENTS_AND_STRINGS =
-  /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`/g
-
 const TYPE_ONLY_COMMENT = /^(?:\/\/\/ *<reference\b|\/\/ *@ts-)/
 
 // A comment that starts with a path, such as `// cypress/support/commands.ts`
@@ -253,11 +250,15 @@ const findEdits = (
 
   const visitExport = (node: ts.ExportDeclaration) => {
     const named = node.exportClause
-    if (node.moduleSpecifier || !named || !ts.isNamedExports(named)) return
+    if (!named || !ts.isNamedExports(named)) return
+    // A name re-exported from another file could be a type or a value.
     const kept = named.elements.filter(
       (element) =>
         !element.isTypeOnly &&
-        !typeNames.has((element.propertyName ?? element.name).getText(source))
+        (node.moduleSpecifier ||
+          !typeNames.has(
+            (element.propertyName ?? element.name).getText(source)
+          ))
     )
     if (kept.length === named.elements.length) return
     if (!kept.length) return eraseLines(node)
@@ -291,8 +292,12 @@ const findEdits = (
 
   const visit = (node: ts.Node): void => {
     if (ts.isImportDeclaration(node)) return visitImport(node)
-    if (ts.isExportDeclaration(node) && !isEmptyExport(node)) {
-      visitExport(node)
+    if (
+      ts.isExportDeclaration(node) &&
+      !node.isTypeOnly &&
+      !isEmptyExport(node)
+    ) {
+      return visitExport(node)
     }
     if (isTypeOnly(node) || (declaresGlobal && isEmptyExport(node))) {
       return eraseLines(node)
@@ -405,6 +410,42 @@ const findEdits = (
 const parse = (code: string, extension: string): ts.SourceFile =>
   ts.createSourceFile(`sample.${extension}`, code, ts.ScriptTarget.ESNext, true)
 
+const TEXT_TOKENS = new Set([
+  ts.SyntaxKind.StringLiteral,
+  ts.SyntaxKind.NoSubstitutionTemplateLiteral,
+  ts.SyntaxKind.TemplateHead,
+  ts.SyntaxKind.TemplateMiddle,
+  ts.SyntaxKind.TemplateTail,
+])
+
+/** Renames `.ts` files in strings and comments, but not in code such as `${obj.ts}`. */
+const renameFileNames = (code: string, extension: string): string => {
+  const source = parse(code, extension)
+  const ranges = new Map<number, number>()
+  const visit = (node: ts.Node) => {
+    if (ts.isJsxText(node)) return
+    const children = node.getChildren(source)
+    if (children.length) return children.forEach(visit)
+    if (TEXT_TOKENS.has(node.kind)) ranges.set(node.getStart(source), node.end)
+    const comments = [
+      ...(ts.getLeadingCommentRanges(code, node.pos) ?? []),
+      ...(ts.getTrailingCommentRanges(code, node.end) ?? []),
+    ]
+    for (const { pos, end } of comments) ranges.set(pos, end)
+  }
+  visit(source)
+
+  let renamed = ""
+  let position = 0
+  for (const [start, end] of Array.from(ranges).sort(([a], [b]) => a - b)) {
+    if (start < position) continue
+    renamed +=
+      code.slice(position, start) + toJsFileNames(code.slice(start, end))
+    position = end
+  }
+  return renamed + code.slice(position)
+}
+
 const syntaxErrors = (code: string, extension: string): ts.Diagnostic[] =>
   ts.transpileModule(code, {
     fileName: `sample.${extension}`,
@@ -444,7 +485,7 @@ export const tsToJs = (
   }
   js += code.slice(position)
   if (js !== code) js = js.trimEnd()
-  js = js.replace(COMMENTS_AND_STRINGS, toJsFileNames)
+  js = renameFileNames(js, extension === "tsx" ? "jsx" : "js")
 
   const jsExtension = extension === "tsx" ? "jsx" : "js"
   if (source.statements.length && !parse(js, jsExtension).statements.length) {

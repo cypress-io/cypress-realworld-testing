@@ -172,6 +172,24 @@ describe("tsToJs", () => {
     expect(tsToJs("const o = { run?() {} }")).to.equal("const o = { run() {} }")
   })
 
+  it("removes type-only exports and re-exports", () => {
+    expect(
+      tsToJs("interface Foo { a: number }\nexport type { Foo }\nconst x = 1")
+    ).to.equal("const x = 1")
+    expect(tsToJs('export { type Foo, bar } from "./x"')).to.equal(
+      'export { bar } from "./x"'
+    )
+  })
+
+  it("renames files in strings and comments, but not in code", () => {
+    expect(tsToJs("const s: string = `${obj.ts} in home.cy.ts`")).to.equal(
+      "const s = `${obj.ts} in home.cy.js`"
+    )
+    expect(
+      tsToJs("const re: RegExp = /'/; const a = x.ts; run('y.ts')")
+    ).to.equal("const re = /'/; const a = x.ts; run('y.js')")
+  })
+
   it("removes types from classes", () => {
     expect(
       tsToJs(
