@@ -81,7 +81,9 @@ export default function HomeProgress({
 
                     {/* Lesson Title */}
                     <span className="ml-2 flex w-full flex-row lg:ml-4">
-                      <span className="grow font-normal">{lesson.title}</span>
+                      <span className="flex grow items-center font-normal">
+                        {lesson.title}
+                      </span>
 
                       <img
                         className="mr-4"

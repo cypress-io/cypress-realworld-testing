@@ -27,6 +27,22 @@ describe("RWT Home", function () {
       })
     })
   })
+
+  _.each(
+    [
+      [375, 667],
+      [1280, 800],
+    ],
+    ([width, height]) => {
+      it(`Start Learning scrolls to the courses at ${width}px wide`, function () {
+        cy.viewport(width, height)
+        cy.contains("a", "Start Learning").click()
+        cy.location("hash").should("eq", "#courses")
+        cy.window().its("scrollY").should("be.greaterThan", 0)
+        cy.get("#courses h3:visible").should("have.text", "Courses")
+      })
+    }
+  )
 })
 
 export {}
