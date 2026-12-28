@@ -1,3 +1,4 @@
+import { COLOR_MODE_STORAGE_KEY } from "../../utils/colorMode"
 import { isMobile, setSystemColorScheme } from "../support/utils"
 
 describe("Color mode", () => {
@@ -11,13 +12,12 @@ describe("Color mode", () => {
       .and("have.css", "color-scheme", mode)
   }
 
-  // `theme` is the localStorage key the switch saves its choice under, as on
-  // docs.cypress.io.
   const visit = (savedTheme?: "light" | "dark") => {
     cy.visit(PAGE, {
       onBeforeLoad(win) {
-        if (savedTheme) win.localStorage.setItem("theme", savedTheme)
-        else win.localStorage.removeItem("theme")
+        if (savedTheme)
+          win.localStorage.setItem(COLOR_MODE_STORAGE_KEY, savedTheme)
+        else win.localStorage.removeItem(COLOR_MODE_STORAGE_KEY)
       },
     })
   }
@@ -83,7 +83,7 @@ describe("Color mode", () => {
     expectMode("light")
     cy.window()
       .its("localStorage")
-      .invoke("getItem", "theme")
+      .invoke("getItem", COLOR_MODE_STORAGE_KEY)
       .should("eq", "light")
 
     cy.reload()

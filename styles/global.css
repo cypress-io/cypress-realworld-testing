@@ -84,7 +84,7 @@ html .prose {
 }
 
 /* Code blocks are dark in both modes. On the dark page, an outline keeps
-   them apart from it, as on docs.cypress.io. */
+   them apart from it. */
 html[data-theme="dark"] .prose pre,
 html[data-theme="dark"] .code-lang-tabs {
   box-shadow: 0 0 0 1px rgb(var(--color-line));
@@ -156,7 +156,7 @@ html[data-theme="dark"] #modal {
 
 html[data-theme="dark"] .prose img,
 html[data-theme="dark"] .modal-content img {
-  border-color: #5a5f7a; /* gray-700, 2.7:1 on the page */
+  border-color: #5a5f7a; /* gray-700 */
   border-radius: 4px;
 }
 
@@ -188,7 +188,7 @@ input[type="search"]:focus {
   background: rgb(var(--color-page)) !important;
 }
 
-/* react-pro-sidebar's own #adadad is 2.2:1 on white. */
+/* react-pro-sidebar's own #adadad is too faint to read on white. */
 html .pro-sidebar .pro-menu .pro-menu-item > .pro-inner-item,
 html .pro-sidebar .pro-menu a {
   color: rgb(var(--color-quiet));
@@ -198,7 +198,7 @@ html .pro-sidebar .pro-menu a:hover {
   color: rgb(var(--color-ink));
 }
 
-/* react-pro-sidebar turns focused items #d8d8d8 (1.4:1 on white) with no outline. */
+/* react-pro-sidebar turns focused items a near-invisible #d8d8d8 with no outline. */
 html .pro-sidebar .pro-menu .pro-menu-item > .pro-inner-item:focus {
   color: rgb(var(--color-ink));
 }
@@ -290,9 +290,8 @@ html .pro-sidebar .pro-menu a:focus-visible {
   fill: #e67e22;
 }
 
-/* Tips and info boxes use the Cypress Design System alert colors, as on
-   docs.cypress.io: hue-50 with hue-800 text, and hue-1000 with hue-50 text in
-   dark mode. Every pair is 8:1 or more. */
+/* Tips and info boxes use the Cypress Design System alert colors: hue-50 with
+   hue-800 text, and hue-1000 with hue-50 text in dark mode. */
 .admonition-tip {
   background-color: #e4fbf2; /* jade-50 */
   border-left: 8px solid #1fa971; /* jade-400 */
@@ -466,8 +465,8 @@ button[data-fs-element] * {
   DocSearch
 
   @docsearch/css has its own dark theme under html[data-theme="dark"]. These
-  set it to the site's palette and fix the pairs below 4.5:1, as
-  docs.cypress.io does.
+  set it to the site's palette and fix the text that's too faint in either
+  mode.
 */
 
 /* html:root outranks @docsearch/css, which loads after this file. */
@@ -525,9 +524,9 @@ html[data-theme="dark"] .DocSearch-Hit[aria-selected="true"] mark {
 /*
   Osano cookie banner and preferences drawer
 
-  Osano's dashboard text color, #838391 on #edeff5, is 3.24:1. Osano injects
-  its colors after this file, so these rules are scoped under .osano-cm-window
-  to win, as on docs.cypress.io.
+  Osano's dashboard text color, #838391 on #edeff5, is too faint to read.
+  Osano injects its colors after this file, so these rules are scoped under
+  .osano-cm-window to win.
 */
 
 .osano-cm-window .osano-cm-dialog {
@@ -598,7 +597,7 @@ html[data-theme="dark"] .DocSearch-Hit[aria-selected="true"] mark {
   Osano in dark mode
 
   Osano reads its colors from variables, so these redefine them on its
-  elements, the same way docs.cypress.io does.
+  elements.
 */
 
 html[data-theme="dark"] .osano-cm-window .osano-cm-dialog {
