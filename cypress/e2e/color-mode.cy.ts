@@ -116,6 +116,35 @@ describe("Color mode", () => {
     expectMode("light")
   })
 
+  it("loads both versions of the logo, so printing from dark mode shows it", () => {
+    setSystemColorScheme("dark")
+    visit()
+    cy.get("img").should(($imgs) => {
+      const light = $imgs
+        .toArray()
+        .filter(
+          (img: HTMLImageElement) =>
+            img.currentSrc.includes("/images/logo/logo.svg") &&
+            img.complete &&
+            img.naturalWidth > 1
+        )
+      expect(light, "light logos loaded").to.have.length.greaterThan(0)
+    })
+    // Printing doesn't wait for images, so the logo has to be there the
+    // moment the page turns light.
+    cy.window().then((win) => {
+      win.dispatchEvent(new win.Event("beforeprint"))
+      const shown = [...win.document.querySelectorAll("img")].filter(
+        (img) =>
+          img.getBoundingClientRect().width > 0 &&
+          img.currentSrc.includes("/images/logo/")
+      )
+      win.dispatchEvent(new win.Event("afterprint"))
+      expect(shown, "logos shown while printing").to.have.length.greaterThan(0)
+      for (const img of shown) expect(img.naturalWidth).to.be.greaterThan(1)
+    })
+  })
+
   it("saves the switch's choice and keeps it across a reload", () => {
     setSystemColorScheme("dark")
     visit()
