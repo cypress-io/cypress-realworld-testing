@@ -11,7 +11,7 @@ You'll need the course application from the [previous lesson](/testing-your-firs
 
 ## How to install and open Cypress
 
-Cypress is an npm package, so you add it to your project like any other. From your terminal, run:
+Cypress is an npm package, so you add it to your project like any other. Install it inside the course application's folder, the one you opened in VSCode in the previous lesson. From a terminal in that folder, run:
 
 ```bash
 npm install cypress --save-dev
@@ -514,7 +514,7 @@ it.only("the features on the homepage are correct", () => {
 
 ![The eq 0 step selected in the command log, with only the “4 Courses” feature highlighted on the page.](/images/testing-your-first-application/installing-cypress-and-writing-your-first-test/Screen_Shot_2022-06-28_at_3.00.52_PM.png)
 
-We're now getting only the first `<dt>` element. Next, we need an assertion that it contains the correct text.
+We're now getting only the first `<dt>` element. Next, we'll check that it contains the correct text by chaining `.contains()`.
 
 ## Why can't .contains() find my text?
 

@@ -71,8 +71,10 @@ input[type="search"]:focus {
   Lesson Page Sidebar
 */
 
+/* react-pro-sidebar sets min-width: 270px, wider than the sidebar column on small desktops. */
 .pro-sidebar {
   width: 100% !important;
+  min-width: 0 !important;
 }
 
 .pro-sidebar .pro-arrow-wrapper {
