@@ -6,18 +6,18 @@ export default function HomeHero() {
     <>
       <div className="relative overflow-hidden">
         <div>
-          <div className="bg-jade-300 bg-course-hero bg-cover bg-center bg-no-repeat pt-14 md:py-28">
+          <div className="bg-jade-300 bg-course-hero bg-cover bg-center bg-no-repeat pt-14 dark:bg-jade-1000 dark:bg-course-hero-dark md:py-28">
             <div className="mx-auto w-full lg:pl-8">
               <div className="lg:grid lg:grid-cols-2 lg:gap-8">
                 <div className="mx-auto max-w-md px-4 sm:max-w-2xl sm:px-6 sm:text-center lg:flex lg:items-center lg:px-0 lg:text-left">
                   <div className="lg:pb-32">
                     <h1
                       data-test="hero-heading"
-                      className="mt-4 text-5xl font-bold leading-tight text-gray-1000"
+                      className="mt-4 text-5xl font-bold leading-tight text-ink"
                     >
                       Real World Testing with Cypress
                     </h1>
-                    <p className="mt-3 text-base text-jade-700 sm:mt-5 sm:text-xl lg:text-lg xl:text-2xl">
+                    <p className="mt-3 text-base text-jade-700 dark:text-jade-100 sm:mt-5 sm:text-xl lg:text-lg xl:text-2xl">
                       Learn from top industry experts and level-up your e2e
                       testing knowledge — for free!
                     </p>
@@ -26,28 +26,28 @@ export default function HomeHero() {
                     <div className="mt-8 overflow-hidden">
                       <dl className="-mx-8 -mt-8 flex flex-wrap">
                         <div className="flex flex-col px-8 pt-8">
-                          <dt className="order-2 text-base font-normal text-jade-700">
+                          <dt className="order-2 text-base font-normal text-jade-700 dark:text-jade-100">
                             Courses
                           </dt>
-                          <dd className="order-1 text-3xl font-semibold text-jade-800 sm:text-4xl">
+                          <dd className="order-1 text-3xl font-semibold text-jade-800 dark:text-jade-50 sm:text-4xl">
                             4
                           </dd>
                         </div>
 
                         <div className="flex flex-col px-8 pt-8">
-                          <dt className="order-2 text-base font-normal text-jade-700">
+                          <dt className="order-2 text-base font-normal text-jade-700 dark:text-jade-100">
                             Lessons
                           </dt>
-                          <dd className="order-1 text-3xl font-semibold text-jade-800 sm:text-4xl">
+                          <dd className="order-1 text-3xl font-semibold text-jade-800 dark:text-jade-50 sm:text-4xl">
                             25+
                           </dd>
                         </div>
 
                         <div className="flex flex-col px-8 pt-8">
-                          <dt className="order-2 text-base font-normal text-jade-700">
+                          <dt className="order-2 text-base font-normal text-jade-700 dark:text-jade-100">
                             Examples
                           </dt>
-                          <dd className="order-1 text-3xl font-semibold text-jade-800 sm:text-4xl">
+                          <dd className="order-1 text-3xl font-semibold text-jade-800 dark:text-jade-50 sm:text-4xl">
                             30+
                           </dd>
                         </div>
@@ -56,7 +56,7 @@ export default function HomeHero() {
 
                     <div className="mt-10 sm:mt-12">
                       <a
-                        className="inline-flex items-center rounded-md bg-indigo-500 px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                        className="inline-flex items-center rounded-md bg-accent px-4 py-2 text-base font-medium text-on-accent shadow-sm hover:brightness-90 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-page"
                         href="#courses"
                         {...fsLabel("Learn Home - Hero - Start Learning")}
                       >
@@ -78,7 +78,7 @@ export default function HomeHero() {
                     <div className="hidden sm:block"></div>
                     <div className="relative -mr-40 pl-4 sm:mx-auto sm:max-w-3xl sm:px-0 lg:h-full lg:max-w-none lg:pl-12">
                       <Image
-                        className="w-full rounded-md shadow-xl ring-1 ring-black ring-opacity-5 lg:h-full lg:w-auto lg:max-w-none"
+                        className="w-full rounded-md shadow-xl ring-1 ring-black ring-opacity-5 dark:ring-line dark:ring-opacity-100 lg:h-full lg:w-auto lg:max-w-none"
                         src="/images/home/hero/home-rwa-hero.svg"
                         alt="Home Page Hero Image"
                         width={938}

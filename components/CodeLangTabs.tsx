@@ -101,7 +101,7 @@ export default function CodeLangTabs({ id, children }: Props) {
           aria-labelledby={`${id}-${lang}-tab`}
           tabIndex={0}
           data-code-lang-panel={lang}
-          className="rounded-b-md focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+          className="rounded-b-md focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page"
         >
           {blocks[index]}
         </div>

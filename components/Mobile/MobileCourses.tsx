@@ -14,7 +14,7 @@ type Props = {
 
 export default function Courses({ courses, content, progressService }: Props) {
   return (
-    <div className="relative overflow-hidden bg-white">
+    <div className="relative overflow-hidden bg-page">
       {courses.map((course, index) => (
         <div key={course} data-test={`course-${index}`}>
           <div className="relative">
@@ -28,7 +28,7 @@ export default function Courses({ courses, content, progressService }: Props) {
                         {...fsLabel("Learn Header - Courses - Course", {
                           "course-slug": content[course].slug,
                         })}
-                        className="text-base font-extrabold tracking-tight text-gray-900"
+                        className="text-base font-extrabold tracking-tight text-ink"
                       >
                         {content[course].title}
                       </a>

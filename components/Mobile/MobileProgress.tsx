@@ -18,10 +18,7 @@ export default function MobileProgress({
   progressService,
 }: Props) {
   return (
-    <nav
-      role="navigation"
-      aria-label="Progress"
-      className="mt-4">
+    <nav role="navigation" aria-label="Progress" className="mt-4">
       <ol className="overflow-hidden">
         {content?.lessons.map((lesson, index) => (
           <li
@@ -37,27 +34,27 @@ export default function MobileProgress({
               <div
                 className={`absolute top-4 left-2 -ml-px mt-0.5 h-full w-0.5 ${
                   isLessonCompleted(progressService, `${course}/${lesson.slug}`)
-                    ? "bg-indigo-600"
-                    : "bg-gray-300"
+                    ? "bg-accent"
+                    : "bg-line"
                 }`}
                 aria-hidden="true"
               />
             ) : null}
 
-            <div className="relative flex items-center group">
+            <div className="group relative flex items-center">
               {/* "completed" */}
 
               {isLessonCompleted(
                 progressService,
                 `${course}/${lesson.slug}`
               ) && (
-                <span className="flex items-center h-9">
+                <span className="flex h-9 items-center">
                   <span
                     data-test={`lesson-complete-${index}`}
-                    className="relative z-10 flex items-center justify-center w-4 h-4 bg-indigo-600 rounded-full group-hover:bg-indigo-800"
+                    className="relative z-10 flex h-4 w-4 items-center justify-center rounded-full bg-accent group-hover:brightness-90"
                   >
                     <CheckIcon
-                      className="w-5 h-5 text-white"
+                      className="h-5 w-5 text-on-accent"
                       aria-hidden="true"
                     />
                   </span>
@@ -69,19 +66,19 @@ export default function MobileProgress({
                 progressService,
                 `${course}/${lesson.slug}`
               ) && (
-                <span className="flex items-center h-9" aria-hidden="true">
+                <span className="flex h-9 items-center" aria-hidden="true">
                   <span
                     data-test={`lesson-upcoming-${index}`}
-                    className="relative z-10 flex items-center justify-center w-4 h-4 bg-white border-2 border-gray-300 rounded-full group-hover:border-gray-400"
+                    className="relative z-10 flex h-4 w-4 items-center justify-center rounded-full border-2 border-control bg-page group-hover:border-ink"
                   >
-                    <span className="h-2.5 w-2.5 rounded-full bg-transparent group-hover:bg-gray-300" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-transparent group-hover:bg-control" />
                   </span>
                 </span>
               )}
 
               {/* Lesson Title */}
-              <span className="flex flex-col min-w-0 ml-4">
-                <span className="text-xs font-semibold tracking-wide uppercase">
+              <span className="ml-4 flex min-w-0 flex-col">
+                <span className="text-xs font-semibold uppercase tracking-wide">
                   <a href={`/${course}/${lesson.slug}`}>{lesson.title}</a>
                 </span>
               </span>

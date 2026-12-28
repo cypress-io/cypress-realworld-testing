@@ -39,13 +39,13 @@ export default function LessonChallenge({
       <div data-test="multiple-choice-challenge" className="pt-12 pb-20">
         <div className="mx-auto max-w-3xl sm:px-6 lg:grid lg:max-w-full lg:grid-cols-12 lg:gap-8 lg:px-8">
           <div className="text-center lg:col-span-3 xl:col-span-2">
-            <p className="text-base text-gray-800">Unlock the next lesson</p>
+            <p className="text-base text-ink">Unlock the next lesson</p>
           </div>
 
           <div className="lesson-content lg:col-span-9 xl:col-span-7">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="text-center">
-                <p className="mt-6 text-3xl font-extrabold leading-8 tracking-tight text-gray-900 sm:text-3xl">
+                <p className="mt-6 text-3xl font-extrabold leading-8 tracking-tight text-ink sm:text-3xl">
                   {lessonData.challenges[0].question}
                 </p>
               </div>
@@ -63,9 +63,9 @@ export default function LessonChallenge({
                             type="checkbox"
                             className={`${
                               isIncorrectAnswer(index)
-                                ? "text-gray-300 focus:ring-gray-300"
-                                : ""
-                            } h-8 w-8 rounded border-gray-300 text-indigo-500 focus:ring-indigo-500`}
+                                ? "text-control focus:ring-control"
+                                : "text-accent focus:ring-accent"
+                            } h-8 w-8 rounded border-control bg-page focus:ring-offset-page`}
                             onClick={() => {
                               if (!answerIndicies.includes(index)) {
                                 trackFullStoryEvent("Challenge Answered", {
@@ -89,10 +89,8 @@ export default function LessonChallenge({
                         <label
                           htmlFor={`answer-${index}`}
                           className={`${
-                            isIncorrectAnswer(index)
-                              ? "text-gray-300 line-through"
-                              : ""
-                          } ml-16 text-lg font-medium leading-6 text-gray-700`}
+                            isIncorrectAnswer(index) ? "line-through" : ""
+                          } ml-16 text-lg font-medium leading-6 text-quiet`}
                         >
                           {answer}
                         </label>

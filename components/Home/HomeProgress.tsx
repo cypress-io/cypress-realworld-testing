@@ -3,6 +3,7 @@ import Link from "next/link"
 import { isLessonCompleted } from "../../utils/machineUtils"
 import { Course } from "common"
 import { CheckIcon } from "@heroicons/react/outline"
+import ModeImage from "../ModeImage"
 
 const CompletedLesson = dynamic(() => import("../Progress/CompletedLesson"), {
   ssr: false,
@@ -30,23 +31,26 @@ export default function HomeProgress({
   return (
     <>
       <nav aria-label="Progress" className="" data-test="course-progress">
-        <div className="what-you-will-learn my-8 rounded bg-jade-50 p-8 lg:mb-8 lg:mt-0">
-          <img
-            src={`/images/home/course-icons/book-icon.svg`}
+        <div className="what-you-will-learn my-8 rounded bg-jade-50 p-8 dark:bg-jade-1000 lg:mb-8 lg:mt-0">
+          <ModeImage
+            src="/images/home/course-icons/book-icon.svg"
+            darkSrc="/images/home/course-icons/book-icon-dark.svg"
             alt="book icon"
+            width={72}
+            height={73}
           />
-          <p className="py-6 font-bold text-gray-800">YOU WILL LEARN</p>
+          <p className="py-6 font-bold text-ink">YOU WILL LEARN</p>
 
-          <div className="font-normal text-gray-600">
+          <div className="font-normal text-quiet">
             <dl className="">
               {content.learnFeatures.map((feature, index) => (
                 <div key={index} className="relative mb-6">
                   <dt>
                     <CheckIcon
-                      className="absolute h-6 w-6 text-gray-500"
+                      className="absolute h-6 w-6 text-quiet"
                       aria-hidden="true"
                     />
-                    <p className="ml-9 text-lg font-medium leading-6 text-gray-700">
+                    <p className="ml-9 text-lg font-medium leading-6 text-quiet">
                       {feature}
                     </p>
                   </dt>

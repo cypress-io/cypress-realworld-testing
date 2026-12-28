@@ -26,7 +26,7 @@ export default function Footer() {
   return (
     <>
       <hr />
-      <footer className="bg-indigo-500 p-4 md:p-0">
+      <footer className="bg-indigo-500 p-4 dark:border-t dark:border-line dark:bg-card md:p-0">
         {/* Email Subscription */}
         {/* <div className="py-8 lg:mx-auto lg:flex lg:max-w-7xl lg:items-center lg:justify-center xl:mt-0">
           <div>
@@ -70,7 +70,7 @@ export default function Footer() {
               <div key={item.name} className="px-5 py-2">
                 <a
                   href={item.href}
-                  className="text-base text-gray-50 hover:text-gray-900"
+                  className="text-base text-gray-50 hover:underline"
                 >
                   {item.name}
                 </a>
@@ -78,7 +78,7 @@ export default function Footer() {
             ))}
             <div className="px-5 py-2">
               <a
-                className="cursor-pointer text-base text-gray-50 hover:text-gray-900"
+                className="cursor-pointer text-base text-gray-50 hover:underline"
                 {...fsLabel("Cookie Consent - Open Preferences")}
                 onClick={() =>
                   // Osano is missing when an ad blocker stops osano.js.

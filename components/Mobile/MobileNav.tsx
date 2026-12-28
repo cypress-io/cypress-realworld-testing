@@ -1,5 +1,6 @@
 import Link from "next/link"
-import Image from "next/image"
+import Logo from "../Logo"
+import ColorModeSwitch from "../ColorModeSwitch"
 import { Fragment } from "react"
 import dynamic from "next/dynamic"
 import { Popover, Transition } from "@headlessui/react"
@@ -23,20 +24,14 @@ export default function MobileProgressMenu({
   progressService,
 }: Props) {
   return (
-    <Popover className="relative bg-white lg:hidden">
+    <Popover className="relative bg-page lg:hidden">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="flex items-center justify-between border-b-2 border-gray-100 py-6 md:space-x-10 lg:justify-start">
+        <div className="flex items-center justify-between border-b-2 border-line py-6 md:space-x-10 lg:justify-start">
           <div className="flex justify-start lg:w-0 lg:flex-1">
             <Link href="/">
               <a className="flex" {...fsLabel("Learn Header - Logo")}>
                 <span className="sr-only">Workflow</span>
-                <Image
-                  className="h-8 w-auto sm:h-10"
-                  src="/images/logo/logo.svg"
-                  alt="Cypress Logo"
-                  height={40}
-                  width={120}
-                />
+                <Logo />
               </a>
             </Link>
           </div>
@@ -44,7 +39,7 @@ export default function MobileProgressMenu({
           <div className="flex items-center gap-2 lg:hidden">
             <Search placement="mobile" />
             <Popover.Button
-              className="inline-flex items-center justify-center rounded-md bg-white p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500"
+              className="inline-flex items-center justify-center rounded-md bg-page p-2 text-quiet hover:bg-card hover:text-ink focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent"
               data-test="mobile-menu-button"
             >
               <span className="sr-only">Open menu</span>
@@ -80,20 +75,14 @@ export default function MobileProgressMenu({
           focus
           className="absolute inset-x-0 top-0 z-30 origin-top-right transform p-2 transition lg:hidden"
         >
-          <div className="divide-y-2 divide-gray-50 rounded-lg bg-white shadow-lg ring-1 ring-black ring-opacity-5">
+          <div className="divide-y-2 divide-line rounded-lg bg-page shadow-lg ring-1 ring-black ring-opacity-5 dark:ring-line dark:ring-opacity-100">
             <div className="px-5 pt-5 pb-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <Image
-                    className="h-8 w-auto sm:h-10"
-                    src="/images/logo/logo.svg"
-                    alt="Cypress Logo"
-                    height={40}
-                    width={120}
-                  />
+                  <Logo />
                 </div>
                 <div className="-mr-2">
-                  <Popover.Button className="inline-flex items-center justify-center rounded-md bg-white p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500">
+                  <Popover.Button className="inline-flex items-center justify-center rounded-md bg-page p-2 text-quiet hover:bg-card hover:text-ink focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent">
                     <span className="sr-only">Close menu</span>
                     <XIcon className="h-6 w-6" aria-hidden="true" />
                   </Popover.Button>
@@ -107,7 +96,7 @@ export default function MobileProgressMenu({
                 />
               </div>
 
-              <hr className="my-8" />
+              <hr className="my-8 border-line" />
               <div>
                 <Link href="/real-world-examples">
                   <a>
@@ -119,12 +108,22 @@ export default function MobileProgressMenu({
               <div className="">
                 <Link href="/real-world-examples">
                   <a
-                    className="text-base font-medium text-gray-900 hover:text-gray-700"
+                    className="text-base font-medium text-ink hover:text-quiet"
                     {...fsLabel("Learn Header - Real World Examples")}
                   >
                     Real World Examples
                   </a>
                 </Link>
+              </div>
+
+              <div className="mt-8 flex items-center justify-between">
+                <span
+                  aria-hidden="true"
+                  className="text-base font-medium text-ink"
+                >
+                  Theme
+                </span>
+                <ColorModeSwitch placement="mobile" />
               </div>
             </div>
           </div>

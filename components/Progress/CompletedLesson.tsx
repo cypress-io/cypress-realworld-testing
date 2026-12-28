@@ -10,9 +10,9 @@ export default function CompletedLesson({ index }: Props) {
       <span className="flex h-9 items-center">
         <span
           data-test={`lesson-complete-${index}`}
-          className="relative z-10 flex h-6 w-6 items-center justify-center rounded-full bg-teal-500 group-hover:bg-indigo-800"
+          className="relative z-10 flex h-6 w-6 items-center justify-center rounded-full bg-done group-hover:brightness-90"
         >
-          <CheckIcon className="h-5 w-5 text-white" aria-hidden="true" />
+          <CheckIcon className="h-5 w-5 text-on-done" aria-hidden="true" />
         </span>
       </span>
     </>

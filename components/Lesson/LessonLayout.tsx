@@ -53,7 +53,7 @@ export default function LessonLayout({
             {/* Course Progress */}
             <div
               aria-label="Sidebar"
-              className="sticky top-6 divide-y divide-gray-300"
+              className="sticky top-6 divide-y divide-line"
             >
               <LessonCourseProgress
                 course={course}
@@ -65,7 +65,7 @@ export default function LessonLayout({
 
           {/* Main Content */}
           <div className="lg:col-span-9 xl:col-span-8">
-            <div className="prose prose-lg prose-indigo mx-auto px-4 text-gray-500 sm:px-0">
+            <div className="prose prose-lg prose-indigo mx-auto px-4 text-quiet sm:px-0">
               <MDXRemote
                 {...source}
                 components={{ img: LazyImage, ...components }}

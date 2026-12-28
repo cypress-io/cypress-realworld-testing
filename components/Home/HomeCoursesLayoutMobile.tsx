@@ -2,7 +2,7 @@ import { useState } from "react"
 import { RadioGroup } from "@headlessui/react"
 import { Disclosure } from "@headlessui/react"
 import { ChevronDownIcon } from "@heroicons/react/solid"
-import Image from "next/image"
+import CourseIcon from "./CourseIcon"
 import dynamic from "next/dynamic"
 
 const HomeProgress = dynamic(() => import("./HomeProgress"), {})
@@ -28,7 +28,7 @@ export default function HomeCoursesLayoutMobile({
     <div className="lg:hidden">
       <div className="features mx-auto w-full px-8  lg:py-28 lg:px-44">
         <div className="mx-auto max-w-md px-4 sm:max-w-3xl sm:px-6 lg:max-w-full lg:px-8">
-          <h3 className="mt-2 py-8 text-center text-3xl font-bold tracking-tight text-gray-900 sm:text-5xl lg:mb-24">
+          <h3 className="mt-2 py-8 text-center text-3xl font-bold tracking-tight text-ink sm:text-5xl lg:mb-24">
             Courses
           </h3>
         </div>
@@ -36,18 +36,18 @@ export default function HomeCoursesLayoutMobile({
 
       {/* Accordions */}
       <div className="w-full px-4 pb-8">
-        <div className="mx-auto w-full max-w-3xl rounded-2xl bg-white p-2">
+        <div className="mx-auto w-full max-w-3xl rounded-2xl bg-page p-2">
           {courses.map((course, index) => (
             <Disclosure key={index}>
               {({ open }) => (
                 <>
                   <Disclosure.Button
-                    className="flex w-full items-center justify-between border-b-2 bg-white px-4 py-6 text-left text-lg font-medium text-gray-900 focus:outline-none focus-visible:ring"
+                    className="flex w-full items-center justify-between border-b-2 bg-page px-4 py-6 text-left text-lg font-medium text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
                     data-test={`mobile-course-${index}`}
                   >
-                    <Image
+                    <CourseIcon
                       className="h-8 w-auto sm:h-10"
-                      src={`/images/home/course-icons/${course}.svg`}
+                      course={course}
                       alt="Cypress Logo"
                       height={62}
                       width={75}
@@ -56,10 +56,10 @@ export default function HomeCoursesLayoutMobile({
                     <ChevronDownIcon
                       className={`${
                         open ? "rotate-180 transform" : ""
-                      } h-5 w-5 text-gray-900`}
+                      } h-5 w-5 text-ink`}
                     />
                   </Disclosure.Button>
-                  <Disclosure.Panel className="px-4 pt-4 pb-2 text-sm text-gray-500">
+                  <Disclosure.Panel className="px-4 pt-4 pb-2 text-sm text-quiet">
                     <HomeProgress
                       course={course}
                       content={content[course]}
