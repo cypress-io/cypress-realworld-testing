@@ -38,11 +38,8 @@ export const colorModeScript = `(function () {
   })
   window.addEventListener("afterprint", apply)
   if (query) {
-    var onChange = function () {
-      if (!saved()) apply()
-    }
-    if (query.addEventListener) query.addEventListener("change", onChange)
-    else if (query.addListener) query.addListener(onChange)
+    if (query.addEventListener) query.addEventListener("change", apply)
+    else if (query.addListener) query.addListener(apply)
   }
 })()`
 

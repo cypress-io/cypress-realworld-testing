@@ -59,6 +59,15 @@ AI agents and search engines read the same lessons people do. Write for people f
 - Every video needs an entry in `data/videos.json` with a `title`, a `description`, and a `duration` (`PT4M38S` is 4:38). `uploadDate` is the day it was published (`2022-07-21`). Leave it out if you don't know it, and the video is left out of the JSON-LD.
 - `public/robots.txt` is written by hand. Its `Content-Signal` line says AI companies can train on, search, and answer from the lessons, the same as docs.cypress.io. Don't change that line or name a crawler without asking. That's a policy decision.
 
+## Light and dark mode
+
+The site follows the system's light or dark setting until someone uses the switch in the header, then keeps their choice (`localStorage` key `theme`, as on docs.cypress.io). `utils/colorMode.ts` sets `data-theme` and `color-scheme` on `<html>` from an inline script in `pages/_document.js`, right after Osano.
+
+- **Use the named colors**, which change with the mode: `page`, `card`, `line` (the default border), `ink` (text), `quiet` (secondary text), `link`, `accent` (buttons, focus rings), `on-accent` (text on `accent`), `control` (checkbox and marker outlines), `done`, and `on-done`. For example, `bg-card text-quiet`. Their values are in `styles/global.css`.
+- **Use `dark:` only** for brand surfaces that keep their own colors in both modes, such as the jade and indigo bands, and to swap an image for its dark version.
+- **Check new components in both modes:** text at 4.5:1 (3:1 for large text), and controls and focus rings at 3:1. Check hover and focus too, and give screenshots a border, never a filter.
+- `cypress/support/e2e.ts` pins the system setting to light for every spec. `cypress/e2e/color-mode.cy.ts` covers the modes and the switch.
+
 ## Verify with Cypress
 
 Check your work in a live Cypress session with `npx cypress tap`. Prefer `--json`.
