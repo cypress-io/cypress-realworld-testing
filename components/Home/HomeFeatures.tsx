@@ -1,4 +1,4 @@
-import Image from "next/image"
+import ModeImage from "../ModeImage"
 
 const features = [
   {
@@ -50,9 +50,10 @@ export default function HomeFeatures() {
             {features.map((feature) => (
               <div key={feature.name} className="pt-6">
                 <div className="h-full rounded-lg bg-card px-6 py-8">
-                  <Image
+                  <ModeImage
                     className="h-8 w-auto sm:h-10"
-                    src={`/images/home/course-icons/book-icon.svg`}
+                    src="/images/home/course-icons/book-icon.svg"
+                    darkSrc="/images/home/course-icons/book-icon-dark.svg"
                     alt="Cypress Logo"
                     height={62}
                     width={75}

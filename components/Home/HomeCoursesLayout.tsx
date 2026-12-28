@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { RadioGroup } from "@headlessui/react"
-import Image from "next/image"
+import CourseIcon from "./CourseIcon"
 import dynamic from "next/dynamic"
 import { ChevronRightIcon } from "@heroicons/react/solid"
 import { fsLabel } from "../../utils/fullstory"
@@ -68,9 +68,9 @@ export default function HomeCoursesLayout({
                                 )
                               }
                             >
-                              <Image
+                              <CourseIcon
                                 className="h-8 w-auto sm:h-10"
-                                src={`/images/home/course-icons/${course}.svg`}
+                                course={course}
                                 alt=""
                                 aria-hidden="true"
                                 height={62}

@@ -134,6 +134,38 @@ describe("Color mode", () => {
   })
 })
 
+describe("Home page icons in each color mode", () => {
+  const expectIcons = (mode: "light" | "dark") => {
+    setSystemColorScheme(mode)
+    cy.visit("/")
+    // next/image loads an image only once it's near the viewport.
+    cy.scrollTo("bottom", { duration: 1000 })
+    cy.get("img:visible").should(($imgs) => {
+      const icons = $imgs
+        .toArray()
+        .map((img) => (img as HTMLImageElement).currentSrc)
+        .filter((src) =>
+          /course-icons\/(testing-foundations|book-icon)/.test(src)
+        )
+      expect(icons, "icons on the page").to.have.length.greaterThan(1)
+      for (const src of icons) {
+        if (mode === "dark") expect(src).to.include("-dark.svg")
+        else expect(src).not.to.include("-dark.svg")
+      }
+    })
+  }
+
+  afterEach(() => setSystemColorScheme())
+
+  it("shows the dark versions of the outlined icons in dark mode", () => {
+    expectIcons("dark")
+  })
+
+  it("shows the original icons in light mode", () => {
+    expectIcons("light")
+  })
+})
+
 describe("Checkboxes in each color mode", () => {
   const checkMarkColor = (mode: "light" | "dark", color: string) => {
     setSystemColorScheme(mode)

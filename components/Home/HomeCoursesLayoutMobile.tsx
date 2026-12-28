@@ -2,7 +2,7 @@ import { useState } from "react"
 import { RadioGroup } from "@headlessui/react"
 import { Disclosure } from "@headlessui/react"
 import { ChevronDownIcon } from "@heroicons/react/solid"
-import Image from "next/image"
+import CourseIcon from "./CourseIcon"
 import dynamic from "next/dynamic"
 
 const HomeProgress = dynamic(() => import("./HomeProgress"), {})
@@ -45,9 +45,9 @@ export default function HomeCoursesLayoutMobile({
                     className="flex w-full items-center justify-between border-b-2 bg-page px-4 py-6 text-left text-lg font-medium text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
                     data-test={`mobile-course-${index}`}
                   >
-                    <Image
+                    <CourseIcon
                       className="h-8 w-auto sm:h-10"
-                      src={`/images/home/course-icons/${course}.svg`}
+                      course={course}
                       alt="Cypress Logo"
                       height={62}
                       width={75}
