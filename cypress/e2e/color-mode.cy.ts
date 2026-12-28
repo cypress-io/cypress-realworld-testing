@@ -28,6 +28,24 @@ describe("Color mode", () => {
     return cy.get("[data-test=color-mode-switch]:visible")
   }
 
+  // The page's own listener runs first, so each counted change has already
+  // reached it. Waiting for each one also keeps the browser from merging two
+  // quick changes into none.
+  const watchSystemSetting = () => {
+    let changes = 0
+    let expected = 0
+    cy.window().then((win) => {
+      win
+        .matchMedia("(prefers-color-scheme: dark)")
+        .addEventListener("change", () => changes++)
+    })
+    return (scheme: "light" | "dark") => {
+      const target = ++expected
+      setSystemColorScheme(scheme)
+      cy.wrap(null).should(() => expect(changes).to.eq(target))
+    }
+  }
+
   afterEach(() => setSystemColorScheme())
 
   it("matches a dark system setting when nothing is saved", () => {
@@ -54,23 +72,47 @@ describe("Color mode", () => {
   })
 
   it("keeps a saved choice over the system setting", () => {
-    let systemChanges = 0
     setSystemColorScheme("dark")
     visit("light")
     expectMode("light")
-    // The page's own listener runs first, so each counted change has already
-    // reached it. Waiting for each one also keeps the browser from merging
-    // the two changes into none.
-    cy.window().then((win) => {
-      win
-        .matchMedia("(prefers-color-scheme: dark)")
-        .addEventListener("change", () => systemChanges++)
-    })
-    setSystemColorScheme("light")
-    cy.wrap(null).should(() => expect(systemChanges).to.eq(1))
+    const changeSystemTo = watchSystemSetting()
+    changeSystemTo("light")
     expectMode("light")
+    changeSystemTo("dark")
+    expectMode("light")
+  })
+
+  it("keeps the switch's choice on the page when storage is blocked", () => {
     setSystemColorScheme("dark")
-    cy.wrap(null).should(() => expect(systemChanges).to.eq(2))
+    cy.visit(PAGE, {
+      onBeforeLoad(win) {
+        const blocked = new win.DOMException(
+          "Storage is blocked",
+          "SecurityError"
+        )
+        cy.stub(win.Storage.prototype, "getItem")
+          .callThrough()
+          .withArgs(COLOR_MODE_STORAGE_KEY)
+          .throws(blocked)
+        cy.stub(win.Storage.prototype, "setItem")
+          .callThrough()
+          .withArgs(COLOR_MODE_STORAGE_KEY)
+          .throws(blocked)
+      },
+    })
+    expectMode("dark")
+    colorModeSwitch().click()
+    expectMode("light")
+
+    const changeSystemTo = watchSystemSetting()
+    changeSystemTo("light")
+    changeSystemTo("dark")
+    expectMode("light")
+
+    cy.window().then((win) => {
+      win.dispatchEvent(new Event("beforeprint"))
+      win.dispatchEvent(new Event("afterprint"))
+    })
     expectMode("light")
   })
 
@@ -89,6 +131,29 @@ describe("Color mode", () => {
     cy.reload()
     expectMode("light")
     colorModeSwitch().should("have.attr", "aria-label", "Switch to dark mode")
+  })
+})
+
+describe("Checkboxes in each color mode", () => {
+  const checkMarkColor = (mode: "light" | "dark", color: string) => {
+    setSystemColorScheme(mode)
+    cy.visit("/testing-foundations/testing-is-a-mindset")
+    cy.get("#answer-1").click().should("be.checked")
+    cy.get("#skip-challenge").check()
+    cy.get("#answer-1, #skip-challenge").each(($box) => {
+      expect(getComputedStyle($box[0]).backgroundImage).to.contain(color)
+    })
+  }
+
+  afterEach(() => setSystemColorScheme())
+
+  // A white check on the light dark-mode fills is too faint to see.
+  it("draws the check mark in the page color in dark mode", () => {
+    checkMarkColor("dark", "fill='%231b1e2e'")
+  })
+
+  it("draws the check mark in white in light mode", () => {
+    checkMarkColor("light", "fill='white'")
   })
 })
 

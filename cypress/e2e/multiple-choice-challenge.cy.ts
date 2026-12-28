@@ -3,11 +3,12 @@ describe("Multiple Choice Challenge", () => {
     cy.visit("/testing-foundations/testing-is-a-mindset")
   })
 
-  it("gray's out and strikes through an incorrect answer", () => {
+  it("strikes through an incorrect answer and dims its checkbox", () => {
     cy.get("#answer-0").click()
-    cy.get("label[for='answer-0']")
-      .should("have.class", "line-through")
-      .and("have.class", "text-quiet")
+    cy.get("label[for='answer-0']").should("have.class", "line-through")
+    cy.get("#answer-0").should("have.class", "text-control")
+    cy.get("label[for='answer-1']").should("not.have.class", "line-through")
+    cy.get("#answer-1").should("not.have.class", "text-control")
   })
 
   it("it displays the next lesson button when an answer is correct and updates the progress sidebar", () => {

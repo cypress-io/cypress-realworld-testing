@@ -6,10 +6,12 @@ export const COLOR_MODE_STORAGE_KEY = "theme"
 
 const DARK_QUERY = "(prefers-color-scheme: dark)"
 const CHANGE_EVENT = "colormodechange"
+const CHOICE_ATTRIBUTE = "data-theme-choice"
 
 /**
  * Runs in the <head>, before the first paint, so the page never flashes the
- * other mode. A saved choice wins; without one, the page follows the system
+ * other mode. The switch's choice wins: the saved one, or the one made on
+ * this page if storage is blocked. Without one, the page follows the system
  * setting, including changes made while it's open. `color-scheme` makes
  * scrollbars and form fields match. Printing always uses light mode, for dark
  * text on white paper.
@@ -25,8 +27,12 @@ export const colorModeScript = `(function () {
       return null
     }
   }
+  var chosen = function () {
+    var mode = root.getAttribute("${CHOICE_ATTRIBUTE}")
+    return mode === "light" || mode === "dark" ? mode : null
+  }
   var apply = function () {
-    var mode = saved() || (query && query.matches ? "dark" : "light")
+    var mode = chosen() || saved() || (query && query.matches ? "dark" : "light")
     root.dataset.theme = mode
     root.style.colorScheme = mode
     window.dispatchEvent(new Event("${CHANGE_EVENT}"))
@@ -51,9 +57,10 @@ export const setColorMode = (mode: ColorMode): void => {
   const root = document.documentElement
   root.dataset.theme = mode
   root.style.colorScheme = mode
+  root.setAttribute(CHOICE_ATTRIBUTE, mode)
   try {
     window.localStorage.setItem(COLOR_MODE_STORAGE_KEY, mode)
-  } catch {} // Storage can be blocked. The choice still applies to this page.
+  } catch {} // Storage can be blocked; the attribute keeps the choice for this page.
   window.dispatchEvent(new Event(CHANGE_EVENT))
 }
 

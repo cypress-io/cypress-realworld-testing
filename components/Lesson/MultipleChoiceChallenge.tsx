@@ -89,9 +89,7 @@ export default function LessonChallenge({
                         <label
                           htmlFor={`answer-${index}`}
                           className={`${
-                            isIncorrectAnswer(index)
-                              ? "text-quiet line-through"
-                              : ""
+                            isIncorrectAnswer(index) ? "line-through" : ""
                           } ml-16 text-lg font-medium leading-6 text-quiet`}
                         >
                           {answer}
