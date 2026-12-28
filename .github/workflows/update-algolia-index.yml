@@ -1,9 +1,19 @@
 name: Update Algolia index
 
-# Replaces every record in the live search index. The CircleCI config meant this
-# to be nightly, but its schedule was never active, so it only runs by hand.
+# Replaces every record in the live search index.
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - content/**
+      - scripts/search/**
+      - scripts/updateAlgoliaIndex.ts
   workflow_dispatch:
+
+# Two runs at once could leave the older content in the index.
+concurrency:
+  group: update-algolia-index
 
 permissions:
   contents: read
